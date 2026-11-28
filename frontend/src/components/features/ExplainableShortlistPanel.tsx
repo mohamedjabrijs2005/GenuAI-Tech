@@ -91,9 +91,20 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
   const [missingSkill, setMissingSkill] = useState('');
   const [trainableOnly, setTrainableOnly] = useState(false);
 
-  // Comparison
+  // Comparison & multi-select assessment invite
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompare, setShowCompare] = useState(false);
+  const [selectedForInvite, setSelectedForInvite] = useState<string[]>([]);
+  const [inviteModalCandidates, setInviteModalCandidates] = useState<ShortlistCandidate[] | null>(null);
+  const [inviteEmailOverrides, setInviteEmailOverrides] = useState<Record<string, string>>({});
+  const [assessmentSetup, setAssessmentSetup] = useState({
+    title: 'Technical Skills Assessment',
+    questionCount: 10,
+    durationMinutes: 45,
+    passMark: 60,
+    attemptsAllowed: 2,
+    instructions: 'Complete all questions within the time limit. Make sure you have a stable connection before starting.',
+  });
 
   const loadShortlist = useCallback(async () => {
     setLoading(true);
@@ -171,23 +182,63 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
     }
   };
 
-  const handleInviteAssessment = async (cand: ShortlistCandidate) => {
-    const email = cand.candidateEmail || window.prompt(`Enter email for ${cand.displayName} to send assessment invite:`);
-    if (!email || !email.trim()) return;
+  const openInviteModal = (targets: ShortlistCandidate[]) => {
+    if (targets.length === 0) {
+      toast.error('Select at least one candidate first.');
+      return;
+    }
+    const overrides: Record<string, string> = {};
+    targets.forEach((c) => {
+      overrides[c.targetId] = c.candidateEmail || '';
+    });
+    setInviteEmailOverrides(overrides);
+    setInviteModalCandidates(targets);
+  };
+
+  const handleSendAssessmentInvites = async () => {
+    if (!inviteModalCandidates || inviteModalCandidates.length === 0) return;
+    for (const c of inviteModalCandidates) {
+      if (!inviteEmailOverrides[c.targetId]?.trim()) {
+        toast.error(`Please enter an email address for ${c.displayName}.`);
+        return;
+      }
+    }
     setSaving(true);
+    let sent = 0;
     try {
-      await api.post('/assessments/company/invite', {
-        candidateEmail: email.trim(),
-        vacancyId,
-        targetId: cand.targetId,
-      });
-      toast.success(`Assessment invitation sent to ${cand.displayName}`);
+      for (const c of inviteModalCandidates) {
+        await api.post('/assessments/company/invite', {
+          candidateEmail: inviteEmailOverrides[c.targetId].trim(),
+          candidateName: c.displayName,
+          vacancyId,
+          targetId: c.targetId,
+          durationMinutes: Number(assessmentSetup.durationMinutes) || 45,
+          assessmentConfig: {
+            title: assessmentSetup.title.trim() || 'Technical Skills Assessment',
+            questionCount: Number(assessmentSetup.questionCount) || 10,
+            durationMinutes: Number(assessmentSetup.durationMinutes) || 45,
+            passMark: Number(assessmentSetup.passMark) || 60,
+            attemptsAllowed: Number(assessmentSetup.attemptsAllowed) || 2,
+            instructions: assessmentSetup.instructions.trim(),
+          },
+        });
+        sent++;
+      }
+      toast.success(`Assessment invitation sent to ${sent} candidate${sent !== 1 ? 's' : ''}`);
+      setInviteModalCandidates(null);
+      setSelectedForInvite([]);
       await loadShortlist();
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to send assessment invite');
+      toast.error(err.response?.data?.error || 'Failed to send assessment invitation');
     } finally {
       setSaving(false);
     }
+  };
+
+  const toggleSelectForInvite = (targetId: string) => {
+    setSelectedForInvite((prev) =>
+      prev.includes(targetId) ? prev.filter((id) => id !== targetId) : [...prev, targetId]
+    );
   };
 
   const toggleCompare = (targetId: string) => {
@@ -220,7 +271,17 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          {selectedForInvite.length > 0 && (
+            <button
+              type="button"
+              onClick={() => openInviteModal((data?.candidates || []).filter((c) => selectedForInvite.includes(c.targetId)))}
+              className="btn btn-gold btn-sm"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36 }}
+            >
+              <Send size={13} /> Invite selected candidates to assessment ({selectedForInvite.length})
+            </button>
+          )}
           {compareIds.length === 2 && (
             <button type="button" onClick={() => setShowCompare(true)} className="btn btn-gold btn-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <Columns size={13} /> Compare Selected (2)
@@ -293,6 +354,13 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
               <div key={cand.targetId} style={{ border: isCompared ? '1.5px solid #b45309' : '1px solid var(--border)', borderRadius: 12, padding: 18, background: '#fcfcfd' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <input
+                      type="checkbox"
+                      checked={selectedForInvite.includes(cand.targetId)}
+                      onChange={() => toggleSelectForInvite(cand.targetId)}
+                      aria-label={`Select ${cand.displayName} for assessment`}
+                      style={{ width: 16, height: 16, cursor: 'pointer' }}
+                    />
                     <span style={{ fontSize: 12, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#fef3c7', color: '#854d0e' }}>
                       #{index + 1}
                     </span>
@@ -328,12 +396,12 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleInviteAssessment(cand)}
+                      onClick={() => openInviteModal([cand])}
                       disabled={saving}
                       className="btn btn-secondary btn-xs"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 32 }}
                     >
-                      <Send size={12} /> {cand.assessmentInvitedAt ? 'Re-invite' : 'Invite Assessment'}
+                      <Send size={12} /> {cand.assessmentInvitedAt ? 'Re-invite' : 'Invite to assessment'}
                     </button>
                     <select
                       value={cand.interviewStage || 'not_started'}
@@ -491,6 +559,135 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Invite to Assessment Setup Modal */}
+      {inviteModalCandidates && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div style={{ background: '#ffffff', borderRadius: 16, maxWidth: 560, width: '100%', maxHeight: '90vh', overflowY: 'auto', padding: 24, boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Invite Selected Candidates to Assessment</h3>
+                <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                  Timed assessment · {inviteModalCandidates.length} candidate{inviteModalCandidates.length !== 1 ? 's' : ''} selected
+                </p>
+              </div>
+              <button type="button" onClick={() => setInviteModalCandidates(null)} className="btn btn-secondary btn-xs" style={{ minWidth: 36, minHeight: 36 }}>
+                <X size={14} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Assessment Title</label>
+                <input
+                  className="form-input"
+                  style={{ minHeight: 44 }}
+                  value={assessmentSetup.title}
+                  onChange={(e) => setAssessmentSetup((s) => ({ ...s, title: e.target.value }))}
+                  placeholder="e.g. Backend Skills Assessment"
+                />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Number of Questions</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    className="form-input"
+                    style={{ minHeight: 44 }}
+                    value={assessmentSetup.questionCount}
+                    onChange={(e) => setAssessmentSetup((s) => ({ ...s, questionCount: Number(e.target.value) }))}
+                  />
+                </div>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Time Limit (minutes)</label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={180}
+                    className="form-input"
+                    style={{ minHeight: 44 }}
+                    value={assessmentSetup.durationMinutes}
+                    onChange={(e) => setAssessmentSetup((s) => ({ ...s, durationMinutes: Number(e.target.value) }))}
+                  />
+                  <div className="form-hint">Timed assessment.</div>
+                </div>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Pass Mark (%)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    className="form-input"
+                    style={{ minHeight: 44 }}
+                    value={assessmentSetup.passMark}
+                    onChange={(e) => setAssessmentSetup((s) => ({ ...s, passMark: Number(e.target.value) }))}
+                  />
+                  <div className="form-hint">Candidates must score at least {assessmentSetup.passMark || 60}% to pass.</div>
+                </div>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Attempts Allowed</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={5}
+                    className="form-input"
+                    style={{ minHeight: 44 }}
+                    value={assessmentSetup.attemptsAllowed}
+                    onChange={(e) => setAssessmentSetup((s) => ({ ...s, attemptsAllowed: Number(e.target.value) }))}
+                  />
+                  <div className="form-hint">
+                    {assessmentSetup.attemptsAllowed === 2
+                      ? 'Candidates receive two attempts.'
+                      : `Candidates receive ${assessmentSetup.attemptsAllowed} attempt${assessmentSetup.attemptsAllowed !== 1 ? 's' : ''}.`}
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label className="form-label">Candidate Instructions</label>
+                <textarea
+                  className="form-input"
+                  rows={3}
+                  value={assessmentSetup.instructions}
+                  onChange={(e) => setAssessmentSetup((s) => ({ ...s, instructions: e.target.value }))}
+                  placeholder="Share clear guidance for candidates taking this assessment..."
+                />
+              </div>
+
+              {inviteModalCandidates.some((c) => !c.candidateEmail) && (
+                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid var(--border)' }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>Confirm Candidate Email(s)</div>
+                  {inviteModalCandidates.map((c) => (
+                    <div key={c.targetId} style={{ marginBottom: 8 }}>
+                      <label style={{ fontSize: 11.5, fontWeight: 600, display: 'block', marginBottom: 3 }}>{c.displayName}</label>
+                      <input
+                        type="email"
+                        className="form-input"
+                        style={{ minHeight: 40 }}
+                        value={inviteEmailOverrides[c.targetId] || ''}
+                        onChange={(e) => setInviteEmailOverrides((prev) => ({ ...prev, [c.targetId]: e.target.value }))}
+                        placeholder="candidate@example.com"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
+              <button type="button" onClick={() => setInviteModalCandidates(null)} className="btn btn-secondary" style={{ minHeight: 44 }}>
+                Cancel
+              </button>
+              <button type="button" onClick={handleSendAssessmentInvites} disabled={saving} className="btn btn-gold" style={{ minHeight: 44 }}>
+                {saving ? 'Sending...' : `Send Assessment Invite (${inviteModalCandidates.length})`}
+              </button>
+            </div>
           </div>
         </div>
       )}

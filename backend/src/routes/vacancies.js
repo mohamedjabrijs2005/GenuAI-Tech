@@ -362,7 +362,19 @@ const handleUpdateVacancy = async (req, res) => {
   try {
     const companyId = req.companyMembership.company_id;
     const { id } = req.params;
-    const { title, jobDescription, workMode, salaryRange, vacancyCount, closingDate } = req.body;
+    const {
+      title,
+      departmentId,
+      jobDescription,
+      workMode,
+      location,
+      experienceLevel,
+      employmentType,
+      salaryRange,
+      vacancyCount,
+      closingDate,
+      eligibility,
+    } = req.body;
 
     const checkRes = await pool.query(
       'SELECT status FROM company_roles WHERE id = $1 AND company_id = $2',
@@ -379,17 +391,44 @@ const handleUpdateVacancy = async (req, res) => {
       });
     }
 
+    const normalizedEligibility =
+      eligibility === undefined
+        ? null
+        : typeof eligibility === 'string'
+        ? eligibility
+        : JSON.stringify(eligibility);
+
     const result = await pool.query(
       `UPDATE company_roles SET
          title = COALESCE($1, title),
-         job_description = COALESCE($2, job_description),
-         work_mode = COALESCE($3, work_mode),
-         salary_range = COALESCE($4, salary_range),
-         vacancy_count = COALESCE($5, vacancy_count),
-         closing_date = COALESCE($6, closing_date),
+         department_id = COALESCE($2, department_id),
+         job_description = COALESCE($3, job_description),
+         work_mode = COALESCE($4, work_mode),
+         location = COALESCE($5, location),
+         experience_level = COALESCE($6, experience_level),
+         employment_type = COALESCE($7, employment_type),
+         salary_range = COALESCE($8, salary_range),
+         vacancy_count = COALESCE($9, vacancy_count),
+         closing_date = COALESCE($10, closing_date),
+         application_deadline = COALESCE($10, application_deadline),
+         eligibility = COALESCE($11, eligibility),
          updated_at = NOW()
-       WHERE id = $7 AND company_id = $8 RETURNING *`,
-      [title, jobDescription, workMode ? normalizeWorkMode(workMode) : null, salaryRange, vacancyCount, closingDate, id, companyId]
+       WHERE id = $12 AND company_id = $13 RETURNING *`,
+      [
+        title || null,
+        departmentId || null,
+        jobDescription !== undefined ? jobDescription : null,
+        workMode ? normalizeWorkMode(workMode) : null,
+        location || null,
+        experienceLevel ? normalizeExperienceLevel(experienceLevel) : null,
+        employmentType ? normalizeEmploymentType(employmentType) : null,
+        salaryRange !== undefined ? salaryRange : null,
+        vacancyCount || null,
+        closingDate || null,
+        normalizedEligibility,
+        id,
+        companyId,
+      ]
     );
 
     await pool.query(
@@ -842,5 +881,15 @@ router.get('/:id/requirements', [uuidParam('id'), handleValidationErrors], vacan
 // POST /api/vacancies/:id/requirements — Add requirement
 // ============================================================
 router.post('/:id/requirements', vacancyRequirementValidator, vacancyController.createRequirement);
+
+// ============================================================
+// PUT /api/vacancies/:id/requirements/:reqId — Update requirement
+// ============================================================
+router.put('/:id/requirements/:reqId', [uuidParam('id'), uuidParam('reqId'), handleValidationErrors], vacancyController.updateRequirement);
+
+// ============================================================
+// DELETE /api/vacancies/:id/requirements/:reqId — Delete requirement
+// ============================================================
+router.delete('/:id/requirements/:reqId', [uuidParam('id'), uuidParam('reqId'), handleValidationErrors], vacancyController.deleteRequirement);
 
 module.exports = router;

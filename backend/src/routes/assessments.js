@@ -489,7 +489,7 @@ router.post('/company/attempts/:attemptId/evaluate', async (req, res) => {
 // ============================================================
 router.post('/company/invite', requireApprovedCompany, async (req, res) => {
   const companyId = req.companyMembership.company_id;
-  const { candidateEmail, candidateName, vacancyId, targetId, durationMinutes } = req.body;
+  const { candidateEmail, candidateName, vacancyId, targetId, durationMinutes, assessmentConfig } = req.body;
 
   if (!candidateEmail || !vacancyId) {
     return res.status(400).json({ error: 'candidateEmail and vacancyId are required' });
@@ -509,6 +509,39 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
     }
 
     const vac = vacRes.rows[0];
+    const effectiveDuration = Number(assessmentConfig?.durationMinutes || durationMinutes) || 45;
+    const assessmentTitle = (assessmentConfig?.title || `${vac.title} Assessment`).trim();
+
+    // Create assessment_groups configuration lazily only when recruiter invites candidate(s)
+    let assessmentGroupId = null;
+    try {
+      const existingAg = await pool.query(
+        `SELECT id FROM assessment_groups WHERE role_id = $1 AND company_id = $2 ORDER BY created_at DESC LIMIT 1`,
+        [vacancyId, companyId]
+      );
+      if (existingAg.rowCount === 0) {
+        const descParts = [];
+        if (assessmentConfig?.questionCount) descParts.push(`${assessmentConfig.questionCount} questions`);
+        if (assessmentConfig?.passMark) descParts.push(`Pass mark: ${assessmentConfig.passMark}%`);
+        if (assessmentConfig?.attemptsAllowed) descParts.push(`Attempts: ${assessmentConfig.attemptsAllowed}`);
+        if (assessmentConfig?.instructions) descParts.push(assessmentConfig.instructions);
+        const agInsert = await pool.query(
+          `INSERT INTO assessment_groups (role_id, company_id, name, type, duration, description)
+           VALUES ($1, $2, $3, 'Timed Assessment', $4, $5) RETURNING id`,
+          [vacancyId, companyId, assessmentTitle, effectiveDuration, descParts.join(' · ') || `Assessment for ${vac.title}`]
+        );
+        assessmentGroupId = agInsert.rows[0]?.id || null;
+      } else {
+        assessmentGroupId = existingAg.rows[0].id;
+        if (assessmentConfig) {
+          await pool.query(
+            `UPDATE assessment_groups SET name = $1, duration = $2 WHERE id = $3`,
+            [assessmentTitle, effectiveDuration, assessmentGroupId]
+          );
+        }
+      }
+    } catch (_) {}
+
     const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
     const assessmentUrl = targetId
       ? `${frontendUrl}/candidate/targets/${targetId}/assessment`
@@ -537,7 +570,7 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
         await createCandidateNotification(pool, {
           candidateId: candIdForNotif,
           title: `Assessment Invitation: ${vac.title}`,
-          message: `${vac.company_name} invited you to complete the official assessment for ${vac.title}.`,
+          message: `${vac.company_name} invited you to complete "${assessmentTitle}" (${effectiveDuration} min timed assessment) for ${vac.title}.`,
           type: 'ASSESSMENT_INVITE',
           link: targetId ? `/candidate/targets/${targetId}/assessment` : `/candidate/vacancies/${vacancyId}`,
         });
@@ -551,7 +584,7 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
       vacancyTitle: vac.title,
       companyName: vac.company_name,
       assessmentUrl,
-      durationMinutes: durationMinutes || 60,
+      durationMinutes: effectiveDuration,
     });
 
     await logAudit(pool, {
@@ -561,7 +594,7 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
       action: 'ASSESSMENT_INVITED',
       entityType: targetId ? 'Target' : 'Vacancy',
       entityId: targetId || vacancyId,
-      details: { candidateEmail, vacancyId, targetId: targetId || null },
+      details: { candidateEmail, vacancyId, targetId: targetId || null, assessmentGroupId, assessmentTitle },
       ipAddress: req.ip || null,
     }).catch(() => {});
 
@@ -577,6 +610,7 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
     return res.json({
       success: true,
       message: 'Assessment invitation dispatched successfully',
+      assessmentGroupId,
       delivery: result,
     });
   } catch (err) {

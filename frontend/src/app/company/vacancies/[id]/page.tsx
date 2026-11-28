@@ -295,24 +295,13 @@ export default function VacancyDetailPage() {
       {/* Tab 3: Assessments */}
       {activeTab === 'assessments' && (
         <div className="card" style={{ padding: 24 }}>
-          <div className="card-title" style={{ marginBottom: 12 }}>Assessment Battery Configuration</div>
+          <div className="card-title" style={{ marginBottom: 8 }}>Candidate Assessments</div>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16 }}>
-            Candidates are automatically dispatched a 3-part assessment module upon passing initial screening.
+            Assessments are set up when you invite selected candidates from the Role Readiness Shortlist. Candidates can apply freely without taking an assessment upfront.
           </p>
-          <div className="grid-3" style={{ gap: 14 }}>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>1. Algorithmic Sandbox</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>45 mins • 3 coding challenges</div>
-            </div>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>2. System Design Scenario</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>30 mins • Interactive architecture simulation</div>
-            </div>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 'var(--r-md)', border: '1px solid var(--border)' }}>
-              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>3. Rubric Interview Defense</div>
-              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>45 mins • Calibrated interviewer session</div>
-            </div>
-          </div>
+          <Link href={`/company/vacancies/${id}/readiness`} className="btn btn-gold btn-sm">
+            <Users size={14} /> Open Shortlist &amp; Invite Candidates
+          </Link>
         </div>
       )}
 

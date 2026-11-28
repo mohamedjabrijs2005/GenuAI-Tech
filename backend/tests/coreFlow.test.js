@@ -561,4 +561,103 @@ describe('Integration: Core Product Spine & Tenant Isolation', () => {
       `Expected recruiter decision notification, got: ${JSON.stringify(titles)}`
     );
   });
+
+  test('10. Recruiter-first wizard flow: draft create/update, requirement CRUD, submit check, lazy assessment group on invite', async () => {
+    // 1. Step 1 creates DRAFT vacancy with zero assessment_groups created yet
+    const draftRes = await requestJson(baseUrl, 'POST', '/api/vacancies', {
+      token: tokens.ownerA,
+      body: {
+        title: 'Recruiter Wizard Test Role',
+        workMode: 'Hybrid',
+        location: 'Remote',
+        experienceLevel: 'mid',
+        employmentType: 'full_time',
+        vacancyCount: 2,
+      },
+    });
+    assert.equal(draftRes.status, 201, JSON.stringify(draftRes.data));
+    const draftId = draftRes.data.vacancy.id;
+    assert.equal(draftRes.data.vacancy.status, 'DRAFT');
+
+    const agBefore = await pool.query('SELECT id FROM assessment_groups WHERE role_id = $1', [draftId]);
+    assert.equal(agBefore.rowCount, 0, 'Draft vacancy creation should not create assessment_groups');
+
+    // 2. Submitting without requirements fails cleanly
+    const submitEmpty = await requestJson(baseUrl, 'POST', `/api/vacancies/${draftId}/submit`, {
+      token: tokens.ownerA,
+    });
+    assert.equal(submitEmpty.status, 400);
+
+    // 3. Step 2: Add requirement without template, update it, add another & delete one
+    const req1 = await requestJson(baseUrl, 'POST', `/api/vacancies/${draftId}/requirements`, {
+      token: tokens.ownerA,
+      body: {
+        name: 'PostgreSQL',
+        reqType: 'Required',
+        proficiency: 'Advanced',
+        evalMethod: 'Official Technical Assessment',
+        description: 'Query tuning and indexing',
+      },
+    });
+    assert.equal(req1.status, 201, JSON.stringify(req1.data));
+    const req1Id = req1.data.requirement.id;
+
+    const req2 = await requestJson(baseUrl, 'POST', `/api/vacancies/${draftId}/requirements`, {
+      token: tokens.ownerA,
+      body: { name: 'Docker', reqType: 'Preferred' },
+    });
+    assert.equal(req2.status, 201);
+    const req2Id = req2.data.requirement.id;
+
+    const updReq1 = await requestJson(baseUrl, 'PUT', `/api/vacancies/${draftId}/requirements/${req1Id}`, {
+      token: tokens.ownerA,
+      body: { proficiency: 'Expert' },
+    });
+    assert.equal(updReq1.status, 200);
+    assert.equal(updReq1.data.requirement.proficiency, 'Expert');
+
+    const delReq2 = await requestJson(baseUrl, 'DELETE', `/api/vacancies/${draftId}/requirements/${req2Id}`, {
+      token: tokens.ownerA,
+    });
+    assert.equal(delReq2.status, 200);
+
+    const listReqs = await requestJson(baseUrl, 'GET', `/api/vacancies/${draftId}/requirements`, {
+      token: tokens.ownerA,
+    });
+    assert.equal(listReqs.status, 200);
+    assert.equal(listReqs.data.requirements.length, 1);
+
+    // 4. Step 3: Persist eligibility settings via PUT /api/vacancies/:id
+    const updVac = await requestJson(baseUrl, 'PUT', `/api/vacancies/${draftId}`, {
+      token: tokens.ownerA,
+      body: { eligibility: { candidateType: 'All', maxApplications: 1, allowMessaging: true } },
+    });
+    assert.equal(updVac.status, 200);
+    assert.ok(updVac.data.vacancy.eligibility);
+
+    // 5. Invite candidate to assessment creates assessment_groups lazily on invite
+    const invRes = await requestJson(baseUrl, 'POST', '/api/assessments/company/invite', {
+      token: tokens.ownerA,
+      body: {
+        candidateEmail: `cand-a-${runTag}@genuai.test`,
+        vacancyId: draftId,
+        durationMinutes: 45,
+        assessmentConfig: {
+          title: 'Backend Practical',
+          questionCount: 10,
+          durationMinutes: 45,
+          passMark: 60,
+          attemptsAllowed: 2,
+          instructions: 'Timed assessment.',
+        },
+      },
+    });
+    assert.equal(invRes.status, 200, JSON.stringify(invRes.data));
+    assert.ok(invRes.data.assessmentGroupId, 'Expected assessmentGroupId created on invite');
+
+    const agAfter = await pool.query('SELECT name, duration FROM assessment_groups WHERE role_id = $1', [draftId]);
+    assert.equal(agAfter.rowCount, 1);
+    assert.equal(agAfter.rows[0].name, 'Backend Practical');
+    assert.equal(agAfter.rows[0].duration, 45);
+  });
 });

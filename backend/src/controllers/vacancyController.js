@@ -142,10 +142,11 @@ async function createRequirement(req, res) {
       return res.status(409).json({ error: 'Checklist is locked and cannot be modified' });
     }
 
-    const normalizedReqType = reqType || (importance ? (importance.toUpperCase() === 'REQUIRED' ? 'Required' : 'Preferred') : 'Required');
-    const normalizedImportance = importance || (reqType ? reqType.toUpperCase() : 'REQUIRED');
+    const normalizedReqType = reqType || req.body.type || (importance ? (importance.toUpperCase() === 'REQUIRED' ? 'Required' : 'Preferred') : 'Required');
+    const normalizedImportance = importance || (normalizedReqType ? normalizedReqType.toUpperCase() : 'REQUIRED');
     const normalizedType = requirementType || (category ? category.toUpperCase() : 'SKILL');
-    const normalizedEvalMethods = evaluationMethods || [evalMethod || 'ASSESSMENT'];
+    const finalEvalMethod = evalMethod || req.body.method || 'Official Technical Assessment';
+    const normalizedEvalMethods = evaluationMethods || [finalEvalMethod || 'ASSESSMENT'];
 
     const result = await pool.query(
       `INSERT INTO requirements
@@ -161,7 +162,7 @@ async function createRequirement(req, res) {
         normalizedReqType,
         priority || 'High',
         proficiency || 'Intermediate',
-        evalMethod || 'Official Technical Assessment',
+        finalEvalMethod,
         normalizedType,
         normalizedImportance,
         JSON.stringify(normalizedEvalMethods),
@@ -176,6 +177,95 @@ async function createRequirement(req, res) {
   }
 }
 
+async function updateRequirement(req, res) {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { id: roleId, reqId } = req.params;
+    const { name, description, category, reqType, type, priority, proficiency, evalMethod, method, importance } = req.body;
+
+    const vacCheck = await pool.query(
+      'SELECT id FROM company_roles WHERE id = $1 AND company_id = $2',
+      [roleId, companyId]
+    );
+    if (vacCheck.rowCount === 0) {
+      return res.status(404).json({ error: 'Vacancy not found in your company' });
+    }
+
+    const clCheck = await pool.query(
+      `SELECT status FROM vacancy_skill_checklists WHERE vacancy_id = $1 ORDER BY version DESC LIMIT 1`,
+      [roleId]
+    );
+    if (clCheck.rowCount > 0 && clCheck.rows[0].status === 'locked') {
+      return res.status(409).json({ error: 'Checklist is locked and cannot be modified' });
+    }
+
+    const nextReqType = reqType || type || null;
+    const nextImportance = importance || (nextReqType ? nextReqType.toUpperCase() : null);
+    const nextEval = evalMethod || method || null;
+
+    const result = await pool.query(
+      `UPDATE requirements SET
+         name = COALESCE($1, name),
+         description = COALESCE($2, description),
+         category = COALESCE($3, category),
+         req_type = COALESCE($4, req_type),
+         importance = COALESCE($5, importance),
+         priority = COALESCE($6, priority),
+         proficiency = COALESCE($7, proficiency),
+         eval_method = COALESCE($8, eval_method),
+         updated_at = NOW()
+       WHERE id = $9 AND role_id = $10 AND company_id = $11 RETURNING *`,
+      [
+        name ? String(name).trim() : null,
+        description !== undefined ? description : null,
+        category || null,
+        nextReqType,
+        nextImportance,
+        priority || null,
+        proficiency || null,
+        nextEval,
+        reqId,
+        roleId,
+        companyId,
+      ]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Requirement not found' });
+    }
+    return sendSuccess(res, { requirement: result.rows[0] });
+  } catch (err) {
+    console.error('Update requirement error:', err);
+    return sendError(res, { statusCode: 500, error: 'Failed to update requirement' });
+  }
+}
+
+async function deleteRequirement(req, res) {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { id: roleId, reqId } = req.params;
+
+    const clCheck = await pool.query(
+      `SELECT status FROM vacancy_skill_checklists WHERE vacancy_id = $1 ORDER BY version DESC LIMIT 1`,
+      [roleId]
+    );
+    if (clCheck.rowCount > 0 && clCheck.rows[0].status === 'locked') {
+      return res.status(409).json({ error: 'Checklist is locked and cannot be modified' });
+    }
+
+    const result = await pool.query(
+      `DELETE FROM requirements WHERE id = $1 AND role_id = $2 AND company_id = $3 RETURNING id`,
+      [reqId, roleId, companyId]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Requirement not found' });
+    }
+    return sendSuccess(res, { deletedId: reqId });
+  } catch (err) {
+    console.error('Delete requirement error:', err);
+    return sendError(res, { statusCode: 500, error: 'Failed to delete requirement' });
+  }
+}
+
 module.exports = {
   getChecklist,
   generateChecklist,
@@ -184,4 +274,6 @@ module.exports = {
   lockChecklist,
   getRequirements,
   createRequirement,
+  updateRequirement,
+  deleteRequirement,
 };

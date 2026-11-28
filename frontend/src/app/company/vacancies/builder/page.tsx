@@ -1,30 +1,32 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft, ArrowRight, Check, Plus, Trash2, Shield, AlertCircle,
-  FileText, Target, ClipboardList, Users as UsersIcon, CheckCircle2, Loader2, Sparkles,
-  Layers, BookOpen, Award, FileCheck, ArrowUp, ArrowDown, RefreshCw, Info, Edit3, X
+  FileText, Target, Users as UsersIcon, CheckCircle2, Loader2,
+  ChevronDown, ChevronUp, Eye, EyeOff, Briefcase, Info, Edit3, X,
 } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
 
+// ─── Types ──────────────────────────────────────────────────────
 interface Requirement {
   id: string;
+  persisted?: boolean;
   name: string;
-  category: 'Technical' | 'Problem Solving' | 'Communication' | 'Domain' | 'Infrastructure';
   type: 'Required' | 'Preferred';
-  priority: 'High' | 'Medium' | 'Low';
   proficiency: 'Basic' | 'Intermediate' | 'Advanced' | 'Expert';
-  method: 'Official Technical Assessment' | 'Structured Interview' | 'Project Evaluation' | 'Credential' | 'Candidate Submission';
+  method: 'Assessment' | 'Interview' | 'Project' | 'Credential' | 'Submission';
+  description: string;
 }
 
-interface Department {
+interface Blueprint {
   id: string;
-  name: string;
-  is_active: boolean;
+  role_title: string;
+  suggested_skills: Array<{ name: string; category?: string; importance?: string; description?: string }>;
+  created_at?: string;
 }
 
 interface RoleMasterItem {
@@ -33,2341 +35,1465 @@ interface RoleMasterItem {
   job_description?: string;
   department_id?: string;
   department_name?: string;
-  approved_role_blueprint_id?: string;
+  approved_role_blueprint_id?: string | null;
+  status?: string;
 }
 
-interface SkillItem {
-  name: string;
-  category: 'Technical' | 'Problem Solving' | 'Communication' | 'Domain' | 'Infrastructure';
-  importance: 'Must-have' | 'Good-to-have';
-  description: string;
-}
+interface Department { id: string; name: string; is_active: boolean; }
 
-interface LearningItem {
-  skill: string;
-  title: string;
-  url: string;
-  duration: string;
-  type: string;
-}
-
-interface FlashcardItem {
-  front: string;
-  back: string;
-}
-
-interface PracticeTaskItem {
-  title: string;
-  prompt: string;
-  difficulty: string;
-  expectedDeliverable: string;
-}
-
-interface AssessmentIdeaItem {
-  question: string;
-  type: string;
-}
-
-interface EvidenceTypeItem {
-  name: string;
-  description: string;
-}
-
+// ─── Constants ───────────────────────────────────────────────────
 const STEPS = [
-  { id: 1, title: 'Role & Vacancy Info', shortTitle: 'Role Info', icon: FileText },
-  { id: 2, title: 'Requirements Matrix & AI Blueprint', shortTitle: 'Requirements', icon: Target },
-  { id: 3, title: 'Assessment', shortTitle: 'Assessment', icon: ClipboardList },
-  { id: 4, title: 'Candidate Settings', shortTitle: 'Candidates', icon: UsersIcon },
-  { id: 5, title: 'Review & Submit', shortTitle: 'Review', icon: Shield },
+  { id: 1, title: 'Job Details',           short: 'Job',      icon: FileText },
+  { id: 2, title: 'Skills & Requirements', short: 'Skills',   icon: Target },
+  { id: 3, title: 'Application Settings',  short: 'Settings', icon: UsersIcon },
+  { id: 4, title: 'Review & Submit',       short: 'Review',   icon: Shield },
+  { id: 5, title: 'Done',                  short: 'Done',     icon: CheckCircle2 },
 ];
 
 const EXP_OPTIONS = [
   { value: 'entry', label: 'Entry Level' },
-  { value: 'mid', label: 'Mid Level' },
+  { value: 'mid',   label: 'Mid Level' },
   { value: 'senior', label: 'Senior' },
-  { value: 'lead', label: 'Lead' },
+  { value: 'lead',  label: 'Lead' },
   { value: 'executive', label: 'Executive' },
 ];
 
 const EMP_OPTIONS = [
-  { value: 'full_time', label: 'Full Time' },
-  { value: 'part_time', label: 'Part Time' },
-  { value: 'contract', label: 'Contract' },
+  { value: 'full_time',  label: 'Full Time' },
+  { value: 'part_time',  label: 'Part Time' },
+  { value: 'contract',   label: 'Contract' },
   { value: 'internship', label: 'Internship' },
-  { value: 'freelance', label: 'Freelance' },
+  { value: 'freelance',  label: 'Freelance' },
 ];
 
-export default function VacancyBuilderPage() {
+const METHOD_OPTIONS: Array<{ value: Requirement['method']; label: string; apiValue: string }> = [
+  { value: 'Assessment', label: 'Timed Assessment',         apiValue: 'Official Technical Assessment' },
+  { value: 'Interview',  label: 'Structured Interview',     apiValue: 'Structured Interview' },
+  { value: 'Project',    label: 'Project / Work Sample',    apiValue: 'Project Evaluation' },
+  { value: 'Credential', label: 'Certificate / Credential', apiValue: 'Credential' },
+  { value: 'Submission', label: 'Candidate Submission',     apiValue: 'Candidate Submission' },
+];
+
+function mapApiMethodToUi(apiMethod?: string): Requirement['method'] {
+  const m = String(apiMethod || '').toLowerCase();
+  if (m.includes('interview')) return 'Interview';
+  if (m.includes('project')) return 'Project';
+  if (m.includes('credential')) return 'Credential';
+  if (m.includes('submission')) return 'Submission';
+  return 'Assessment';
+}
+
+function mapUiMethodToApi(uiMethod: Requirement['method']): string {
+  return METHOD_OPTIONS.find((m) => m.value === uiMethod)?.apiValue || 'Official Technical Assessment';
+}
+
+const localDateStr = (offsetDays = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function FieldError({ msg }: { msg?: string }) {
+  if (!msg) return null;
+  return (
+    <div className="flex items-center gap-1 mt-1 text-xs text-red-600 font-semibold">
+      <AlertCircle size={12} className="shrink-0" /> <span>{msg}</span>
+    </div>
+  );
+}
+
+function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => void }) {
+  return (
+    <div className="card mb-6 p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+          Step {current} of 5 — {STEPS[current - 1].title}
+        </span>
+        <span className="text-[11px] font-semibold text-slate-500">
+          {Math.round((current / 5) * 100)}%
+        </span>
+      </div>
+      <div className="h-1.5 bg-slate-200 rounded-full mb-3.5 overflow-hidden">
+        <div
+          className="h-full bg-amber-500 rounded-full transition-all duration-300"
+          style={{ width: `${(current / 5) * 100}%` }}
+        />
+      </div>
+      <div className="flex gap-1.5 flex-wrap">
+        {STEPS.map((step) => {
+          const done = current > step.id;
+          const active = current === step.id;
+          return (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => done && onGoTo(step.id)}
+              disabled={!done && !active}
+              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                active
+                  ? 'border-2 border-amber-500 bg-amber-50 text-amber-800'
+                  : done
+                  ? 'border border-slate-200 bg-slate-100 text-slate-700 cursor-pointer hover:bg-slate-200'
+                  : 'border border-slate-200 bg-white text-slate-400 cursor-default'
+              }`}
+            >
+              <span
+                className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
+                  active ? 'bg-amber-600 text-white' : done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'
+                }`}
+              >
+                {done ? <Check size={10} /> : step.id}
+              </span>
+              <span className="hidden sm:inline">{step.title}</span>
+              <span className="sm:hidden">{step.short}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function VacancyBuilderContent() {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [savedSuccess, setSavedSuccess] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [stepErrors, setStepErrors] = useState<Record<string, string>>({});
+  const searchParams = useSearchParams();
+  const initialVacancyId = searchParams?.get('vacancyId') || null;
 
-  // Departments loaded from API
+  const [step, setStep] = useState(1);
+  const [loadingDraft, setLoadingDraft] = useState(Boolean(initialVacancyId));
+  const [saving, setSaving] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const [vacancyId, setVacancyId] = useState<string | null>(initialVacancyId);
+  const [submitted, setSubmitted] = useState(false);
+
+  // Step 1 state
   const [departments, setDepartments] = useState<Department[]>([]);
-  // Role Masters loaded from API
   const [roleMasters, setRoleMasters] = useState<RoleMasterItem[]>([]);
-  const [selectedRoleMasterId, setSelectedRoleMasterId] = useState<string>('');
-  const [existingApprovedBlueprint, setExistingApprovedBlueprint] = useState<any | null>(null);
-
-  // Approved blueprints loaded from API (for legacy or direct import)
-  const [approvedBlueprints, setApprovedBlueprints] = useState<any[]>([]);
-
-  // AI Role Blueprint Studio state
-  const [blueprintSuggestionId, setBlueprintSuggestionId] = useState<string | null>(null);
-  const [blueprintStatus, setBlueprintStatus] = useState<'NONE' | 'DRAFT' | 'APPROVED'>('NONE');
-  const [approvedBlueprintId, setApprovedBlueprintId] = useState<string | null>(null);
-  const [includeCommonSkills, setIncludeCommonSkills] = useState<boolean>(true);
-  const [aiGenerating, setAiGenerating] = useState<boolean>(false);
-  const [aiSavingDraft, setAiSavingDraft] = useState<boolean>(false);
-  const [aiApproving, setAiApproving] = useState<boolean>(false);
-  const [activeBlueprintTab, setActiveBlueprintTab] = useState<'skills' | 'learning' | 'flashcards' | 'practice' | 'assessment' | 'evidence'>('skills');
-
-  // Blueprint draft content
-  const [draftSkills, setDraftSkills] = useState<SkillItem[]>([]);
-  const [draftLearningPaths, setDraftLearningPaths] = useState<LearningItem[]>([]);
-  const [draftFlashcards, setDraftFlashcards] = useState<FlashcardItem[]>([]);
-  const [draftPracticeTasks, setDraftPracticeTasks] = useState<PracticeTaskItem[]>([]);
-  const [draftAssessmentIdeas, setDraftAssessmentIdeas] = useState<AssessmentIdeaItem[]>([]);
-  const [draftEvidenceTypes, setDraftEvidenceTypes] = useState<EvidenceTypeItem[]>([]);
-
-  // New item inputs in Blueprint Studio
-  const [newSkill, setNewSkill] = useState<SkillItem>({
-    name: '',
-    category: 'Technical',
-    importance: 'Must-have',
-    description: '',
-  });
-  const [newLearning, setNewLearning] = useState<LearningItem>({
-    skill: '',
-    title: '',
-    url: '',
-    duration: '45 mins',
-    type: 'GUIDE',
-  });
-  const [newFlashcard, setNewFlashcard] = useState<FlashcardItem>({ front: '', back: '' });
-  const [newPractice, setNewPractice] = useState<PracticeTaskItem>({
-    title: '',
-    prompt: '',
-    difficulty: 'Intermediate',
-    expectedDeliverable: '',
-  });
-  const [newAssessment, setNewAssessment] = useState<AssessmentIdeaItem>({ question: '', type: 'Multiple Choice' });
-  const [newEvidence, setNewEvidence] = useState<EvidenceTypeItem>({ name: '', description: '' });
-
-  // STEP 1 State — deadline defaults to today + 30 days (local date, not UTC-shifted)
-  const _localDateStr = (offsetDays: number) => { const d = new Date(); d.setDate(d.getDate() + offsetDays); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  const _defaultDeadline = _localDateStr(30);
-  const _minDeadline = _localDateStr(0);
-  // No arbitrary upper deadline cap — any future date is allowed (product rule: none defined).
-  const [basicInfo, setBasicInfo] = useState({
+  const [showAdvancedRoleMaster, setShowAdvancedRoleMaster] = useState(false);
+  const [selectedRoleMasterId, setSelectedRoleMasterId] = useState('');
+  const [job, setJob] = useState({
     title: '',
     departmentId: '',
     departmentName: '',
-    location: 'Remote',
-    city: '',
     workMode: 'Hybrid',
-    employmentType: 'full_time',
+    location: '',
     openings: 1,
-    experienceLevel: 'senior',
+    experienceLevel: 'mid',
+    employmentType: 'full_time',
     salaryRange: '',
-    deadline: _defaultDeadline,
+    deadline: localDateStr(30),
     description: '',
-    companyDescription: '',
   });
 
-  // STEP 2 State: Requirements
+  // Step 2 state
   const [requirements, setRequirements] = useState<Requirement[]>([]);
-  const [newReq, setNewReq] = useState<{
-    name: string;
-    category: 'Technical' | 'Problem Solving' | 'Communication' | 'Domain' | 'Infrastructure';
-    type: 'Required' | 'Preferred';
-    priority: 'High' | 'Medium' | 'Low';
-    proficiency: 'Basic' | 'Intermediate' | 'Advanced' | 'Expert';
-    method: 'Official Technical Assessment' | 'Structured Interview' | 'Project Evaluation' | 'Credential' | 'Candidate Submission';
-  }>({
+  const [reqSaveStatus, setReqSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'unsaved' | 'error'>('idle');
+  const [reqSaveError, setReqSaveError] = useState('');
+  const [editingReqId, setEditingReqId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState<Omit<Requirement, 'id' | 'persisted'> | null>(null);
+
+  const [blueprints, setBlueprints] = useState<Blueprint[]>([]);
+  const [selectedBpId, setSelectedBpId] = useState('');
+  const [previewBp, setPreviewBp] = useState<Blueprint | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [importedTemplateIds, setImportedTemplateIds] = useState<string[]>([]);
+  const [importConfirm, setImportConfirm] = useState<null | 'ask'>(null);
+
+  const [newReq, setNewReq] = useState<Omit<Requirement, 'id' | 'persisted'>>({
     name: '',
-    category: 'Technical',
     type: 'Required',
-    priority: 'High',
     proficiency: 'Intermediate',
-    method: 'Official Technical Assessment',
+    method: 'Assessment',
+    description: '',
   });
 
-  // STEP 3 State: Assessment
-  const [assessmentConfig, setAssessmentConfig] = useState({
-    enabled: true,
-    required: true,
-    duration: 20,
-    questionCount: 10,
-    totalMarks: 100,
-    passMark: 60,
-    attemptsAllowed: 2,
-    questionTypes: ['MCQ', 'True/False', 'Short Answer'],
-    randomizeQuestions: true,
-    showExplanations: true,
-    instructions: 'Please answer all questions within the allocated time limit. Questions are timed and proctored.',
-    scheduleMode: 'on_demand',
-  });
-
-  // STEP 4 State: Candidate Settings
-  const [candidateSettings, setCandidateSettings] = useState({
-    candidateType: 'All', // All, Student, Experienced, Fresher
-    allowedDegrees: 'Any Degree / Relevant Equivalent',
-    allowedDepartments: 'All Engineering & Computer Science Disciplines',
-    minCgpa: '',
+  // Step 3 state
+  const [appSettings, setAppSettings] = useState({
+    candidateType: 'All',
+    allowedDegrees: '',
+    allowedDepartments: '',
     graduationYear: '',
-    requireLearn: true,
-    requirePractice: true,
-    requireAssessment: true,
-    requireEvidence: true,
-    minCoverage: 80,
-    allowCandidateMessaging: true,
-    resumeRequired: false,
-    approvalRequired: false,
-    maxTargetsPerCandidate: 1,
+    minCgpa: '',
+    maxApplications: 1,
+    allowMessaging: true,
+    minCoverage: '',
   });
 
+  // Load reference data + existing draft if vacancyId in URL
   useEffect(() => {
-    api.get('/departments').then(res => {
-      setDepartments((res.data?.departments || []).filter((d: Department) => d.is_active));
-    }).catch(() => {});
+    api.get('/departments')
+      .then((r) => setDepartments((r.data?.departments || []).filter((d: Department) => d.is_active)))
+      .catch(() => {});
 
-    api.get('/roles').then(res => {
-      setRoleMasters(res.data?.roles || []);
-    }).catch(() => {});
+    api.get('/company/role-blueprints/approved')
+      .then((r) => setBlueprints(r.data?.blueprints || []))
+      .catch(() => {});
 
-    api.get('/company/role-blueprints/approved').then(res => {
-      setApprovedBlueprints(res.data?.blueprints || []);
-    }).catch(() => {});
+    api.get('/roles')
+      .then((r) => {
+        // Deduplicate by stable role ID
+        const raw: RoleMasterItem[] = r.data?.roles || [];
+        const uniqueById = Array.from(new Map(raw.map((item) => [item.id, item])).values());
+        setRoleMasters(uniqueById);
+      })
+      .catch(() => {});
   }, []);
 
-  // When a Role Master is selected in Step 1
-  const handleSelectRoleMaster = async (rmId: string) => {
+  const loadPersistedDraft = useCallback(async (id: string) => {
+    setLoadingDraft(true);
+    try {
+      const res = await api.get(`/vacancies/${id}`);
+      const v = res.data?.vacancy;
+      const reqs = res.data?.requirements || [];
+      if (v) {
+        setVacancyId(v.id);
+        setJob({
+          title: v.title || '',
+          departmentId: v.department_id || '',
+          departmentName: v.department_name || '',
+          workMode: v.work_mode || 'Hybrid',
+          location: v.location || '',
+          openings: Number(v.vacancy_count) || 1,
+          experienceLevel: v.experience_level || 'mid',
+          employmentType: v.employment_type || 'full_time',
+          salaryRange: v.salary_range || '',
+          deadline: v.closing_date ? String(v.closing_date).slice(0, 10) : '',
+          description: v.job_description || '',
+        });
+        if (v.eligibility) {
+          try {
+            const parsed = typeof v.eligibility === 'string' ? JSON.parse(v.eligibility) : v.eligibility;
+            if (parsed && typeof parsed === 'object') {
+              setAppSettings((prev) => ({ ...prev, ...parsed }));
+            }
+          } catch (_) {}
+        }
+        setRequirements(
+          reqs.map((r: any) => ({
+            id: r.id,
+            persisted: true,
+            name: r.name,
+            type: String(r.req_type || r.importance || 'Required').toLowerCase().startsWith('pref') ? 'Preferred' : 'Required',
+            proficiency: (r.proficiency || 'Intermediate') as Requirement['proficiency'],
+            method: mapApiMethodToUi(r.eval_method),
+            description: r.description || '',
+          }))
+        );
+        if (reqs.length > 0) setReqSaveStatus('saved');
+      }
+    } catch {
+      toast.error('Could not load saved draft.');
+    } finally {
+      setLoadingDraft(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (initialVacancyId) {
+      loadPersistedDraft(initialVacancyId);
+    }
+  }, [initialVacancyId, loadPersistedDraft]);
+
+  // Warn user on browser close/refresh when unsaved requirement edits exist
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (reqSaveStatus === 'unsaved') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [reqSaveStatus]);
+
+  const handleSelectRoleMaster = (rmId: string) => {
     setSelectedRoleMasterId(rmId);
-    setExistingApprovedBlueprint(null);
-
     if (!rmId) return;
-
-    const rm = roleMasters.find(r => r.id === rmId);
+    const rm = roleMasters.find((r) => r.id === rmId);
     if (rm) {
-      setBasicInfo(prev => ({
+      setJob((prev) => ({
         ...prev,
         title: prev.title.trim() ? prev.title : rm.title,
         description: prev.description.trim() ? prev.description : (rm.job_description || ''),
         departmentId: rm.department_id || prev.departmentId,
-        departmentName: rm.department_name || prev.departmentName,
       }));
-
-      // Check if an approved blueprint already exists for this Role Master
-      try {
-        const res = await api.get(`/company/role-masters/${rmId}/blueprint`);
-        if (res.data?.blueprint) {
-          setExistingApprovedBlueprint(res.data.blueprint);
-          toast.success(`Found approved blueprint for "${rm.title}"! Options loaded in Step 2.`);
-        }
-      } catch (_) {}
     }
   };
 
-  // Generate AI suggestions inline in Step 2
-  const handleGenerateAiBlueprint = async () => {
-    if (!basicInfo.title.trim()) {
-      toast.error('Please enter a role title in Step 1 before generating AI suggestions.');
-      setCurrentStep(1);
-      return;
+  // Validation
+  const validateStep1 = () => {
+    const e: Record<string, string> = {};
+    if (!job.title.trim()) e.title = 'Job title is required.';
+    if (!job.location.trim()) e.location = 'Work location is required.';
+    if (Number(job.openings) < 1) e.openings = 'At least 1 opening is required.';
+    if (job.deadline) {
+      const d = new Date(job.deadline + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (isNaN(d.getTime()) || d < today) e.deadline = 'Deadline must be today or a future date.';
     }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
 
-    setAiGenerating(true);
+  const validateStep2 = () => {
+    if (requirements.length === 0) {
+      setErrors({ requirements: 'Add at least one skill or requirement before continuing.' });
+      return false;
+    }
+    setErrors({});
+    return true;
+  };
+
+  const validateStep3 = () => {
+    const e: Record<string, string> = {};
+    if (appSettings.minCgpa) {
+      const v = parseFloat(appSettings.minCgpa);
+      if (isNaN(v) || v < 0 || v > 10) e.minCgpa = 'CGPA must be between 0 and 10.';
+    }
+    if (appSettings.minCoverage) {
+      const v = parseInt(appSettings.minCoverage, 10);
+      if (isNaN(v) || v < 0 || v > 100) e.minCoverage = 'Coverage must be between 0% and 100%.';
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  // Step 1 Save (POST first time, PUT when editing existing draft)
+  const handleSaveStep1 = async () => {
+    if (!validateStep1()) return;
+    setSaving(true);
     try {
-      const res = await api.post('/company/vacancies/ai-suggest-blueprint', {
-        roleMasterId: selectedRoleMasterId || undefined,
-        roleTitle: basicInfo.title.trim(),
-        roleDescription: basicInfo.description.trim() || undefined,
-        departmentId: basicInfo.departmentId || undefined,
-        includeCommon: includeCommonSkills,
-      });
-
-      const suggestion = res.data?.suggestion;
-      if (suggestion) {
-        setBlueprintSuggestionId(suggestion.id);
-        setBlueprintStatus('DRAFT');
-
-        const skills = Array.isArray(suggestion.suggested_skills) ? suggestion.suggested_skills : [];
-        setDraftSkills(skills);
-        setDraftLearningPaths(Array.isArray(suggestion.suggested_learning_paths) ? suggestion.suggested_learning_paths : []);
-        setDraftFlashcards(Array.isArray(suggestion.suggested_flashcards) ? suggestion.suggested_flashcards : []);
-        setDraftPracticeTasks(Array.isArray(suggestion.suggested_practice_tasks) ? suggestion.suggested_practice_tasks : []);
-        setDraftAssessmentIdeas(Array.isArray(suggestion.suggested_assessment_ideas) ? suggestion.suggested_assessment_ideas : []);
-        setDraftEvidenceTypes(Array.isArray(suggestion.suggested_evidence_types) ? suggestion.suggested_evidence_types : []);
-
-        toast.success(`Generated ${skills.length} draft competencies! Review, edit, and approve them.`);
-      }
-    } catch (err: any) {
-      console.error('AI suggest blueprint error:', err);
-      const msg = err.response?.data?.error || 'Failed to generate AI blueprint suggestions.';
-      toast.error(msg);
-    } finally {
-      setAiGenerating(false);
-    }
-  };
-
-  // Use an existing approved blueprint
-  const handleUseApprovedBlueprint = (bp: any) => {
-    if (!bp) return;
-    setBlueprintSuggestionId(bp.id);
-    setApprovedBlueprintId(bp.id);
-    setBlueprintStatus('APPROVED');
-
-    const skills = Array.isArray(bp.suggested_skills) ? bp.suggested_skills : [];
-    setDraftSkills(skills);
-    setDraftLearningPaths(Array.isArray(bp.suggested_learning_paths) ? bp.suggested_learning_paths : []);
-    setDraftFlashcards(Array.isArray(bp.suggested_flashcards) ? bp.suggested_flashcards : []);
-    setDraftPracticeTasks(Array.isArray(bp.suggested_practice_tasks) ? bp.suggested_practice_tasks : []);
-    setDraftAssessmentIdeas(Array.isArray(bp.suggested_assessment_ideas) ? bp.suggested_assessment_ideas : []);
-    setDraftEvidenceTypes(Array.isArray(bp.suggested_evidence_types) ? bp.suggested_evidence_types : []);
-
-    // Sync to vacancy requirements
-    const newReqs: Requirement[] = skills.map((s: any, idx: number) => ({
-      id: `req-bp-${Date.now()}-${idx}`,
-      name: s.name || s.title || 'Required Skill',
-      category: (s.category || 'Technical') as any,
-      type: (s.importance === 'Must-have' ? 'Required' : 'Preferred') as any,
-      priority: (s.importance === 'Must-have' ? 'High' : 'Medium') as any,
-      proficiency: 'Advanced' as any,
-      method: 'Official Technical Assessment' as any,
-    }));
-    setRequirements(newReqs);
-
-    toast.success(`Loaded approved blueprint "${bp.role_title}" with ${skills.length} verified competencies!`);
-  };
-
-  // Edit an existing approved blueprint (load into draft editor)
-  const handleEditApprovedBlueprint = (bp: any) => {
-    if (!bp) return;
-    setBlueprintSuggestionId(bp.id);
-    setBlueprintStatus('DRAFT');
-
-    const skills = Array.isArray(bp.suggested_skills) ? bp.suggested_skills : [];
-    setDraftSkills(skills);
-    setDraftLearningPaths(Array.isArray(bp.suggested_learning_paths) ? bp.suggested_learning_paths : []);
-    setDraftFlashcards(Array.isArray(bp.suggested_flashcards) ? bp.suggested_flashcards : []);
-    setDraftPracticeTasks(Array.isArray(bp.suggested_practice_tasks) ? bp.suggested_practice_tasks : []);
-    setDraftAssessmentIdeas(Array.isArray(bp.suggested_assessment_ideas) ? bp.suggested_assessment_ideas : []);
-    setDraftEvidenceTypes(Array.isArray(bp.suggested_evidence_types) ? bp.suggested_evidence_types : []);
-
-    toast.success(`Blueprint loaded into editor. You can now modify skills and learning modules.`);
-  };
-
-  // Save Blueprint Draft
-  const handleSaveBlueprintDraft = async () => {
-    if (!blueprintSuggestionId) {
-      toast.error('No blueprint draft active to save.');
-      return;
-    }
-
-    setAiSavingDraft(true);
-    try {
-      await api.put(`/company/ai-suggestions/${blueprintSuggestionId}`, {
-        suggestedSkills: draftSkills,
-        suggestedLearningPaths: draftLearningPaths,
-        suggestedFlashcards: draftFlashcards,
-        suggestedPracticeTasks: draftPracticeTasks,
-        suggestedAssessmentIdeas: draftAssessmentIdeas,
-        suggestedEvidenceTypes: draftEvidenceTypes,
-        roleTitle: basicInfo.title,
-        roleDescription: basicInfo.description,
-        roleMasterId: selectedRoleMasterId || undefined,
-      });
-
-      toast.success('Draft blueprint saved successfully.');
-    } catch (err: any) {
-      const msg = err.response?.data?.error || 'Failed to save blueprint draft.';
-      toast.error(msg);
-    } finally {
-      setAiSavingDraft(false);
-    }
-  };
-
-  // Approve Blueprint
-  const handleApproveBlueprint = async () => {
-    if (!blueprintSuggestionId) {
-      toast.error('No blueprint draft to approve.');
-      return;
-    }
-
-    if (draftSkills.length === 0) {
-      toast.error('At least one skill is required in the blueprint before approving.');
-      return;
-    }
-
-    setAiApproving(true);
-    try {
-      // 1. First save any current changes to draft
-      await api.put(`/company/ai-suggestions/${blueprintSuggestionId}`, {
-        suggestedSkills: draftSkills,
-        suggestedLearningPaths: draftLearningPaths,
-        suggestedFlashcards: draftFlashcards,
-        suggestedPracticeTasks: draftPracticeTasks,
-        suggestedAssessmentIdeas: draftAssessmentIdeas,
-        suggestedEvidenceTypes: draftEvidenceTypes,
-        roleTitle: basicInfo.title,
-        roleDescription: basicInfo.description,
-        roleMasterId: selectedRoleMasterId || undefined,
-      });
-
-      // 2. Call approval endpoint
-      const res = await api.post(`/company/ai-suggestions/${blueprintSuggestionId}/approve`, {
-        roleMasterId: selectedRoleMasterId || undefined,
-        departmentId: basicInfo.departmentId || undefined,
-        createRoleMaster: !selectedRoleMasterId,
-        approvalNotes: 'Approved directly inside Vacancy Builder',
-      });
-
-      setBlueprintStatus('APPROVED');
-      const finalBpId = res.data?.suggestion?.id || blueprintSuggestionId;
-      setApprovedBlueprintId(finalBpId);
-      if (res.data?.roleMasterId && !selectedRoleMasterId) {
-        setSelectedRoleMasterId(res.data.roleMasterId);
-      }
-
-      // 3. Automatically synchronize approved skills to requirements array
-      const syncedReqs: Requirement[] = draftSkills.map((s, idx) => ({
-        id: `req-appr-${Date.now()}-${idx}`,
-        name: s.name,
-        category: s.category,
-        type: s.importance === 'Must-have' ? 'Required' : 'Preferred',
-        priority: s.importance === 'Must-have' ? 'High' : 'Medium',
-        proficiency: 'Advanced',
-        method: 'Official Technical Assessment',
-      }));
-      setRequirements(syncedReqs);
-
-      toast.success(`Role Blueprint approved! ${syncedReqs.length} verified competencies linked to Vacancy.`);
-    } catch (err: any) {
-      console.error('Approve blueprint error:', err);
-      const msg = err.response?.data?.error || 'Failed to approve blueprint.';
-      toast.error(msg);
-    } finally {
-      setAiApproving(false);
-    }
-  };
-
-  // Skill editing handlers
-  const handleToggleSkillImportance = (index: number) => {
-    setDraftSkills(prev => prev.map((s, idx) => {
-      if (idx !== index) return s;
-      return {
-        ...s,
-        importance: s.importance === 'Must-have' ? 'Good-to-have' : 'Must-have',
+      const payload: Record<string, unknown> = {
+        title: job.title.trim(),
+        workMode: job.workMode,
+        location: job.location.trim() || 'Remote',
+        employmentType: job.employmentType,
+        experienceLevel: job.experienceLevel,
+        vacancyCount: Number(job.openings),
+        jobDescription: job.description.trim() || undefined,
+        salaryRange: job.salaryRange.trim() || undefined,
+        closingDate: job.deadline || undefined,
       };
-    }));
-  };
+      if (job.departmentId) payload.departmentId = job.departmentId;
+      else if (job.departmentName.trim()) payload.departmentName = job.departmentName.trim();
+      if (selectedRoleMasterId) payload.roleMasterId = selectedRoleMasterId;
 
-  const handleUpdateSkillName = (index: number, newName: string) => {
-    setDraftSkills(prev => prev.map((s, idx) => idx === index ? { ...s, name: newName } : s));
-  };
-
-  const handleUpdateSkillCategory = (index: number, category: any) => {
-    setDraftSkills(prev => prev.map((s, idx) => idx === index ? { ...s, category } : s));
-  };
-
-  const handleUpdateSkillDescription = (index: number, description: string) => {
-    setDraftSkills(prev => prev.map((s, idx) => idx === index ? { ...s, description } : s));
-  };
-
-  const handleMoveSkill = (index: number, direction: 'up' | 'down') => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= draftSkills.length) return;
-    const copy = [...draftSkills];
-    const temp = copy[index];
-    copy[index] = copy[targetIndex];
-    copy[targetIndex] = temp;
-    setDraftSkills(copy);
-  };
-
-  const handleRemoveSkill = (index: number) => {
-    setDraftSkills(prev => prev.filter((_, idx) => idx !== index));
-  };
-
-  const handleAddCustomSkill = () => {
-    if (!newSkill.name.trim()) {
-      toast.error('Skill name is required.');
-      return;
+      if (vacancyId) {
+        await api.put(`/vacancies/${vacancyId}`, payload);
+        toast.success('Draft job details updated.');
+        setStep(2);
+      } else {
+        const res = await api.post('/vacancies', payload);
+        const id = res.data?.vacancy?.id;
+        if (!id) throw new Error('No vacancy id returned');
+        setVacancyId(id);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `/company/vacancies/builder?vacancyId=${id}`);
+        }
+        toast.success('Vacancy created as draft.');
+        setStep(2);
+      }
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Failed to save job details.';
+      toast.error(msg);
+    } finally {
+      setSaving(false);
     }
-    setDraftSkills(prev => [...prev, { ...newSkill, name: newSkill.name.trim() }]);
-    setNewSkill({ name: '', category: 'Technical', importance: 'Must-have', description: '' });
-    toast.success('Custom skill added to draft blueprint.');
   };
 
-  const importBlueprintSkills = (bpId: string) => {
-    const bp = approvedBlueprints.find(b => b.id === bpId);
-    if (!bp) return;
-    handleUseApprovedBlueprint(bp);
+  // Step 2: Persist a single requirement immediately when vacancyId exists
+  const persistNewRequirement = async (reqItem: Omit<Requirement, 'id' | 'persisted'>): Promise<Requirement | null> => {
+    if (!vacancyId) {
+      return { ...reqItem, id: `local-${Date.now()}-${Math.random().toString(36).slice(2)}`, persisted: false };
+    }
+    setReqSaveStatus('saving');
+    setReqSaveError('');
+    try {
+      const res = await api.post(`/vacancies/${vacancyId}/requirements`, {
+        name: reqItem.name.trim(),
+        reqType: reqItem.type,
+        importance: reqItem.type === 'Required' ? 'REQUIRED' : 'PREFERRED',
+        proficiency: reqItem.proficiency,
+        evalMethod: mapUiMethodToApi(reqItem.method),
+        description: reqItem.description.trim() || undefined,
+        category: 'Technical',
+        priority: reqItem.type === 'Required' ? 'High' : 'Medium',
+      });
+      const saved = res.data?.requirement;
+      setReqSaveStatus('saved');
+      return {
+        id: saved?.id || `local-${Date.now()}`,
+        persisted: Boolean(saved?.id),
+        name: saved?.name || reqItem.name.trim(),
+        type: reqItem.type,
+        proficiency: reqItem.proficiency,
+        method: reqItem.method,
+        description: reqItem.description.trim(),
+      };
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Could not save requirement.';
+      setReqSaveStatus('error');
+      setReqSaveError(msg);
+      toast.error(msg);
+      return null;
+    }
   };
 
-  const addRequirement = () => {
+  const handleAddRequirement = async () => {
     if (!newReq.name.trim()) {
-      toast.error('Requirement name is required.');
+      setErrors({ reqName: 'Requirement name is required.' });
       return;
     }
-    const newId = `REQ-${(requirements.length + 1).toString().padStart(2, '0')}`;
-    setRequirements([...requirements, { id: newId, ...newReq }]);
-    setNewReq({
-      name: '',
-      category: 'Technical',
-      type: 'Required',
-      priority: 'High',
-      proficiency: 'Intermediate',
-      method: 'Official Technical Assessment',
+    if (requirements.some((r) => r.name.trim().toLowerCase() === newReq.name.trim().toLowerCase())) {
+      setErrors({ reqName: 'This requirement is already in the list.' });
+      return;
+    }
+    const created = await persistNewRequirement(newReq);
+    if (!created) return; // failed save does not mutate or report success
+    setRequirements((prev) => [...prev, created]);
+    setNewReq({ name: '', type: 'Required', proficiency: 'Intermediate', method: 'Assessment', description: '' });
+    setErrors((prev) => ({ ...prev, reqName: '', requirements: '' }));
+  };
+
+  const handleStartEditReq = (r: Requirement) => {
+    setEditingReqId(r.id);
+    setEditDraft({
+      name: r.name,
+      type: r.type,
+      proficiency: r.proficiency,
+      method: r.method,
+      description: r.description,
     });
   };
 
-  const removeRequirement = (id: string) => {
-    setRequirements(requirements.filter(r => r.id !== id));
-  };
-
-  // Step validation
-  const validateStep = (step: number): boolean => {
-    const errors: Record<string, string> = {};
-
-    if (step === 1) {
-      if (!basicInfo.title.trim()) errors.title = 'Job / Role title is required.';
-      if (!basicInfo.location.trim()) errors.location = 'Work location is required.';
-      if (Number(basicInfo.openings) < 1) errors.openings = 'At least 1 opening is required.';
-      if (basicInfo.deadline) {
-        const d = new Date(basicInfo.deadline + 'T00:00:00');
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        const maxDate = new Date(); maxDate.setDate(maxDate.getDate() + 180); maxDate.setHours(23, 59, 59, 999);
-        if (isNaN(d.getTime()) || d < today) {
-          errors.deadline = 'Application deadline must be today or a future date.';
-        } else if (d > maxDate) {
-          errors.deadline = 'Application deadline cannot be more than 180 days from today.';
-        }
-      }
-    }
-
-    if (step === 2) {
-      if (requirements.length === 0 && draftSkills.length === 0) {
-        errors.requirements = 'Please generate an AI Blueprint or add at least one requirement.';
-      }
-      // If user added custom requirements directly, allow progressing even without a separate blueprint approval
-      if (blueprintStatus !== 'APPROVED' && requirements.length === 0 && draftSkills.length === 0) {
-        errors.blueprint = 'An approved Role Skill Blueprint is required. Please approve the blueprint above.';
-      }
-    }
-
-    if (step === 3) {
-      if (assessmentConfig.enabled) {
-        if (assessmentConfig.questionCount < 1) errors.questionCount = 'At least 1 question is required.';
-        if (assessmentConfig.duration < 5) errors.duration = 'Duration must be at least 5 minutes.';
-        if (assessmentConfig.passMark < 1 || assessmentConfig.passMark > 100) errors.passMark = 'Pass mark must be between 1% and 100%.';
-        if (assessmentConfig.attemptsAllowed < 1) errors.attemptsAllowed = 'Attempts allowed must be at least 1.';
-      }
-    }
-
-    if (step === 4) {
-      if (candidateSettings.minCgpa) {
-        const val = parseFloat(candidateSettings.minCgpa);
-        if (isNaN(val) || val < 0 || val > 10) {
-          errors.minCgpa = 'CGPA must be a valid number between 0 and 10.';
-        }
-      }
-      if (candidateSettings.minCoverage < 0 || candidateSettings.minCoverage > 100) {
-        errors.minCoverage = 'Minimum coverage must be between 0% and 100%.';
-      }
-    }
-
-    setStepErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const handleNext = () => {
-    if (!validateStep(currentStep)) return;
-    // If user has draftSkills but hasn't synced requirements, auto sync
-    if (currentStep === 2 && requirements.length === 0 && draftSkills.length > 0) {
-      const autoSync: Requirement[] = draftSkills.map((s, idx) => ({
-        id: `req-draft-${Date.now()}-${idx}`,
-        name: s.name,
-        category: s.category,
-        type: s.importance === 'Must-have' ? 'Required' : 'Preferred',
-        priority: s.importance === 'Must-have' ? 'High' : 'Medium',
-        proficiency: 'Advanced',
-        method: 'Official Technical Assessment',
-      }));
-      setRequirements(autoSync);
-    }
-    setCurrentStep(Math.min(5, currentStep + 1));
-  };
-
-  const handleSubmitVerification = async () => {
-    if (isSubmitting || savedSuccess) return;
-    setStepErrors({});
-
-    // Step 1 Validation
-    if (!basicInfo.title.trim()) {
-      toast.error('Position title is required (Step 1).');
-      setStepErrors({ title: 'Position title is required' });
-      setCurrentStep(1);
+  const handleSaveEditReq = async (reqId: string) => {
+    if (!editDraft || !editDraft.name.trim()) {
+      toast.error('Requirement name is required.');
       return;
     }
-    if (!basicInfo.location.trim()) {
-      toast.error('Location is required (Step 1).');
-      setStepErrors({ location: 'Location is required' });
-      setCurrentStep(1);
-      return;
-    }
+    const target = requirements.find((r) => r.id === reqId);
+    if (!target) return;
 
-    // Step 2 Validation: Requirements count >= 1
-    if (requirements.length === 0) {
-      toast.error('Please add at least one requirement before submitting (Step 2).');
-      setStepErrors({ requirements: 'At least one requirement is required' });
-      setCurrentStep(2);
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      // 1. Create vacancy as DRAFT only
-      const createRes = await api.post('/vacancies', {
-        title: basicInfo.title.trim(),
-        departmentId: basicInfo.departmentId || undefined,
-        departmentName: basicInfo.departmentName || basicInfo.title.split(' ')[0] || 'Engineering',
-        location: basicInfo.location.trim() || 'Remote',
-        workMode: basicInfo.workMode || 'Hybrid',
-        employmentType: basicInfo.employmentType || 'full_time',
-        experienceLevel: basicInfo.experienceLevel || 'senior',
-        vacancyCount: Number(basicInfo.openings) || 1,
-        salaryRange: basicInfo.salaryRange || null,
-        closingDate: basicInfo.deadline || null,
-        jobDescription: basicInfo.description || '',
-        roleMasterId: selectedRoleMasterId || undefined,
-        approvedRoleBlueprintId: approvedBlueprintId || undefined,
-        assessmentConfig: assessmentConfig.required ? assessmentConfig : undefined,
-        requirements: requirements.map((r) => ({
-          name: r.name,
-          category: r.category,
-          type: r.type,
-          priority: r.priority,
-          proficiency: r.proficiency,
-          method: r.method,
-        })),
-      });
-
-      const vacancy = createRes.data?.vacancy;
-      if (!vacancy?.id) {
-        toast.error('Failed to create vacancy draft. Please try again.');
-        setIsSubmitting(false);
+    if (vacancyId && target.persisted) {
+      setReqSaveStatus('saving');
+      setReqSaveError('');
+      try {
+        await api.put(`/vacancies/${vacancyId}/requirements/${reqId}`, {
+          name: editDraft.name.trim(),
+          reqType: editDraft.type,
+          importance: editDraft.type === 'Required' ? 'REQUIRED' : 'PREFERRED',
+          proficiency: editDraft.proficiency,
+          evalMethod: mapUiMethodToApi(editDraft.method),
+          description: editDraft.description.trim(),
+        });
+        setReqSaveStatus('saved');
+      } catch (err: unknown) {
+        const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Failed to update requirement.';
+        setReqSaveStatus('error');
+        setReqSaveError(msg);
+        toast.error(msg);
         return;
       }
-
-      // 2. Submit for admin verification using proper POST /api/vacancies/:id/submit
-      try {
-        await api.post(`/vacancies/${vacancy.id}/submit`);
-      } catch (submitErr: any) {
-        const errMsg = submitErr.response?.data?.error ||
-          (Array.isArray(submitErr.response?.data?.errors) ? submitErr.response.data.errors.map((e: any) => e.msg).join('; ') : '') ||
-          'Submission to platform verification queue failed.';
-        toast.error(errMsg);
-        setStepErrors({ submission: errMsg });
-        router.push(`/company/vacancies/${vacancy.id}`);
-        return;
-      }
-
-      // 3. Broadcast real-time status sync to admin verification queue
-      try {
-        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-          const bc = new BroadcastChannel('genuai_status_sync');
-          bc.postMessage({ type: 'VACANCY_SUBMITTED', vacancyId: vacancy.id });
-          bc.close();
-        }
-      } catch (_) {}
-
-      setSavedSuccess(true);
-      toast.success('Vacancy successfully submitted for platform admin review!');
-      setTimeout(() => {
-        router.push(`/company/vacancies/${vacancy.id}`);
-      }, 1500);
-    } catch (err: any) {
-      console.error('Failed to create/submit vacancy', err);
-      const errMsg = err.response?.data?.error ||
-        (Array.isArray(err.response?.data?.errors) ? err.response.data.errors.map((e: any) => e.msg).join('; ') : '') ||
-        'Failed to initialize vacancy requisition.';
-      toast.error(errMsg);
-      setStepErrors({ submission: errMsg });
-    } finally {
-      setIsSubmitting(false);
     }
+    setRequirements((prev) => prev.map((r) => (r.id === reqId ? { ...r, ...editDraft, name: editDraft.name.trim() } : r)));
+    setEditingReqId(null);
+    setEditDraft(null);
   };
 
-  const handleSaveDraft = async () => {
-    if (isSubmitting || savedSuccess) return;
-    setStepErrors({});
+  const handleRemoveRequirement = async (reqId: string) => {
+    const target = requirements.find((r) => r.id === reqId);
+    if (!target) return;
+    if (vacancyId && target.persisted) {
+      setReqSaveStatus('saving');
+      setReqSaveError('');
+      try {
+        await api.delete(`/vacancies/${vacancyId}/requirements/${reqId}`);
+        setReqSaveStatus('saved');
+      } catch (err: unknown) {
+        const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Failed to delete requirement.';
+        setReqSaveStatus('error');
+        setReqSaveError(msg);
+        toast.error(msg);
+        return;
+      }
+    }
+    setRequirements((prev) => prev.filter((r) => r.id !== reqId));
+  };
 
-    if (!basicInfo.title.trim()) {
-      toast.error('Job title is required to save a draft.');
-      setStepErrors({ title: 'Job title is required' });
-      setCurrentStep(1);
+  // Template import
+  const handleSelectBlueprint = (bpId: string) => {
+    setSelectedBpId(bpId);
+    const bp = blueprints.find((b) => b.id === bpId) || null;
+    setPreviewBp(bp);
+    setShowPreview(Boolean(bp));
+    setImportConfirm(null);
+  };
+
+  const handleImportBlueprint = () => {
+    if (!previewBp) return;
+    if (importedTemplateIds.includes(previewBp.id)) {
+      toast.error('This template was already imported.');
+      return;
+    }
+    if (requirements.length > 0) {
+      setImportConfirm('ask');
+      return;
+    }
+    doImport('replace');
+  };
+
+  const doImport = async (mode: 'merge' | 'replace') => {
+    if (!previewBp) return;
+    const incomingRaw: Array<Omit<Requirement, 'id' | 'persisted'>> = (previewBp.suggested_skills || []).map((s) => ({
+      name: s.name,
+      type: s.importance === 'Must-have' ? 'Required' : 'Preferred',
+      proficiency: 'Intermediate',
+      method: 'Assessment',
+      description: s.description || '',
+    }));
+
+    if (incomingRaw.length === 0) {
+      toast.error('Selected template has no requirements to import.');
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      const createRes = await api.post('/vacancies', {
-        title: basicInfo.title.trim(),
-        departmentId: basicInfo.departmentId || undefined,
-        departmentName: basicInfo.departmentName || basicInfo.title.split(' ')[0] || 'Engineering',
-        location: basicInfo.location.trim() || 'Remote',
-        workMode: basicInfo.workMode || 'Hybrid',
-        employmentType: basicInfo.employmentType || 'full_time',
-        experienceLevel: basicInfo.experienceLevel || 'senior',
-        vacancyCount: Number(basicInfo.openings) || 1,
-        salaryRange: basicInfo.salaryRange || null,
-        closingDate: basicInfo.deadline || null,
-        jobDescription: basicInfo.description || '',
-        roleMasterId: selectedRoleMasterId || undefined,
-        approvedRoleBlueprintId: approvedBlueprintId || undefined,
-        assessmentConfig: assessmentConfig.required ? assessmentConfig : undefined,
-        requirements: requirements.map((r) => ({
-          name: r.name,
-          category: r.category,
-          type: r.type,
-          priority: r.priority,
-          proficiency: r.proficiency,
-          method: r.method,
-        })),
-      });
+    setReqSaveStatus('saving');
+    setReqSaveError('');
 
-      const vacancy = createRes.data?.vacancy;
-      toast.success('Vacancy saved as Draft successfully!');
-      router.push(`/company/vacancies/${vacancy?.id || ''}`);
-    } catch (err: any) {
-      const errMsg = err.response?.data?.error ||
-        (Array.isArray(err.response?.data?.errors) ? err.response.data.errors.map((e: any) => e.msg).join('; ') : '') ||
-        'Failed to save draft.';
-      toast.error(errMsg);
-      setStepErrors({ submission: errMsg });
+    if (mode === 'replace') {
+      // Remove existing persisted requirements first
+      if (vacancyId) {
+        for (const existing of requirements) {
+          if (existing.persisted) {
+            try {
+              await api.delete(`/vacancies/${vacancyId}/requirements/${existing.id}`);
+            } catch (err: unknown) {
+              const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Failed to replace existing requirements.';
+              setReqSaveStatus('error');
+              setReqSaveError(msg);
+              toast.error(msg);
+              return;
+            }
+          }
+        }
+      }
+      const createdList: Requirement[] = [];
+      for (const item of incomingRaw) {
+        const saved = await persistNewRequirement(item);
+        if (!saved) return;
+        createdList.push(saved);
+      }
+      setRequirements(createdList);
+      setImportedTemplateIds((prev) => Array.from(new Set([...prev, previewBp.id])));
+      setReqSaveStatus('saved');
+      toast.success(`Imported ${createdList.length} requirements from template.`);
+    } else {
+      const existingNames = new Set(requirements.map((r) => r.name.trim().toLowerCase()));
+      const toAdd = incomingRaw.filter((r) => !existingNames.has(r.name.trim().toLowerCase()));
+      if (toAdd.length === 0) {
+        setReqSaveStatus('saved');
+        setImportConfirm(null);
+        setShowPreview(false);
+        toast('All requirements from this template are already in your list.');
+        return;
+      }
+      const addedList: Requirement[] = [];
+      for (const item of toAdd) {
+        const saved = await persistNewRequirement(item);
+        if (!saved) return;
+        addedList.push(saved);
+      }
+      setRequirements((prev) => [...prev, ...addedList]);
+      setImportedTemplateIds((prev) => Array.from(new Set([...prev, previewBp.id])));
+      setReqSaveStatus('saved');
+      toast.success(`Merged ${addedList.length} new requirement(s) (${incomingRaw.length - toAdd.length} duplicates skipped).`);
+    }
+
+    setImportConfirm(null);
+    setShowPreview(false);
+    setSelectedBpId('');
+    setErrors((prev) => ({ ...prev, requirements: '' }));
+  };
+
+  // Step 2 next
+  const handleStep2Next = async () => {
+    if (!validateStep2()) return;
+    // Save any unpersisted items if needed
+    const unpersisted = requirements.filter((r) => !r.persisted);
+    if (vacancyId && unpersisted.length > 0) {
+      setReqSaveStatus('saving');
+      const nextList = [...requirements];
+      for (let i = 0; i < nextList.length; i++) {
+        if (!nextList[i].persisted) {
+          const saved = await persistNewRequirement(nextList[i]);
+          if (!saved) return;
+          nextList[i] = saved;
+        }
+      }
+      setRequirements(nextList);
+    }
+    setReqSaveStatus('saved');
+    setStep(3);
+  };
+
+  // Step 3 next — persist eligibility settings to vacancy draft
+  const handleStep3Next = async () => {
+    if (!validateStep3()) return;
+    if (vacancyId) {
+      setSaving(true);
+      try {
+        await api.put(`/vacancies/${vacancyId}`, { eligibility: appSettings });
+      } catch (err: unknown) {
+        const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Failed to save application settings.';
+        toast.error(msg);
+        setSaving(false);
+        return;
+      }
+      setSaving(false);
+    }
+    setStep(4);
+  };
+
+  // Final Submit
+  const handleSubmitForApproval = async () => {
+    if (!vacancyId || submitting || submitted) return;
+    setSubmitting(true);
+    try {
+      await api.post(`/vacancies/${vacancyId}/submit`);
+      setSubmitted(true);
+      setStep(5);
+      toast.success('Vacancy submitted for admin review!');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Submission failed. Please check requirements and try again.';
+      toast.error(msg);
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
+
+  const handleSaveDraftOnly = () => {
+    if (!vacancyId) return;
+    toast.success('Vacancy saved as Draft.');
+    router.push(`/company/vacancies/${vacancyId}`);
+  };
+
+  const handleBack = () => {
+    if (step > 1 && step < 5) setStep(step - 1);
+  };
+
+  if (loadingDraft) {
+    return (
+      <div className="page-content flex items-center justify-center min-h-[300px]">
+        <div className="text-center">
+          <Loader2 size={24} className="animate-spin mx-auto mb-2 text-amber-600" />
+          <div className="text-xs text-slate-500">Loading saved draft...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="page-content" style={{ maxWidth: 1150 }}>
+    <div className="page-content max-w-[840px] mx-auto px-3 sm:px-6 overflow-x-hidden">
       {/* Page Header */}
-      <div className="page-header">
+      <div className="page-header mb-5">
         <div className="breadcrumbs">
-          <Link href="/company/vacancies" className="hover:text-primary">Vacancies</Link>
+          <Link href="/company/vacancies">Vacancies</Link>
           <span className="breadcrumb-sep">/</span>
           <span className="breadcrumb-current">Create Vacancy</span>
         </div>
-        <div className="page-header-row">
+        <div className="page-header-row flex-wrap gap-3">
           <div>
-            <h1 className="page-title">
-              Create Vacancy &amp; Role Blueprint
-            </h1>
-            <p className="page-subtitle">
-              Define role parameters, generate or link AI Role Skill Blueprints, and submit for admin verification.
-            </p>
+            <h1 className="page-title">Create a Vacancy</h1>
+            <p className="page-subtitle">Post a role in minutes and start reviewing qualified candidates.</p>
           </div>
-          <div className="flex gap-2">
-            <Link href="/company/vacancies" className="btn btn-secondary">
-              Cancel &amp; Exit
-            </Link>
-          </div>
+          <Link href="/company/vacancies" className="btn btn-secondary min-h-[44px] inline-flex items-center">
+            Cancel
+          </Link>
         </div>
       </div>
 
-      {/* 5-Step Stepper */}
-      <div className="card mb-8" style={{ padding: '24px 28px', background: '#ffffff', boxShadow: 'var(--shadow-md)' }}>
-        <div className="flex items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-200">
-          <div>
-            <div className="text-xs font-bold text-amber-800 uppercase tracking-wider">
-              Step {currentStep} of 5 — {STEPS[currentStep - 1].shortTitle}
-            </div>
-            <div className="text-sm font-semibold text-slate-700 mt-0.5">
-              Vacancy Creation Wizard
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <div className="text-xs font-bold text-slate-900">
-                {Math.round((currentStep / 5) * 100)}% Completed
-              </div>
-              <div className="text-[11px] text-slate-500 font-medium">5 Steps</div>
-            </div>
-            <div className="w-28 bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200">
-              <div
-                className="h-full bg-gradient-to-r from-amber-600 to-amber-500 transition-all duration-300"
-                style={{ width: `${(currentStep / 5) * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
+      {/* Stepper */}
+      <Stepper current={step} onGoTo={(s) => { if (s < step) setStep(s); }} />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {STEPS.map((step) => {
-            const Icon = step.icon;
-            const isDone = currentStep > step.id;
-            const isCurrent = currentStep === step.id;
-
-            return (
-              <button
-                key={step.id}
-                onClick={() => isDone && setCurrentStep(step.id)}
-                disabled={!isDone && !isCurrent}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                  isCurrent
-                    ? 'bg-amber-100/80 text-amber-950 border-2 border-amber-400 shadow-sm'
-                    : isDone
-                    ? 'bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 cursor-pointer'
-                    : 'bg-slate-50 text-slate-400 border border-slate-200/60 cursor-not-allowed'
-                }`}
-              >
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold flex-shrink-0 ${
-                  isCurrent
-                    ? 'bg-amber-700 text-white'
-                    : isDone
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-300 text-slate-600'
-                }`}>
-                  {isDone ? <Check size={12} /> : step.id}
-                </div>
-                <span className="hidden sm:inline whitespace-nowrap">{step.title}</span>
-                <span className="sm:hidden whitespace-nowrap">{step.shortTitle}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* STEP 1: Role & Vacancy Info */}
-      {currentStep === 1 && (
-        <div className="card">
-          <div className="card-header">
+      {/* ─── STEP 1: Job Details ─────────────────────────────── */}
+      {step === 1 && (
+        <div className="card p-4 sm:p-6">
+          <div className="card-header mb-4">
             <div>
               <h2 className="card-title flex items-center gap-2">
                 <FileText size={18} className="text-amber-600" />
-                Step 1: Role &amp; Vacancy Information
+                Job Details
               </h2>
-              <p className="card-subtitle">
-                Select your Department and Role Master, or enter custom vacancy information.
-              </p>
+              <p className="card-subtitle">Describe the role so candidates understand what to expect.</p>
             </div>
-            <span className="badge badge-gold">Step 1 of 5</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Role Master Selection — clean inline row */}
-            <div className="form-group md:col-span-2">
-              <div className="flex items-center justify-between mb-1">
-                <label className="form-label mb-0 text-slate-800 font-bold">
-                  Select Role Master <span className="text-xs font-normal text-slate-500">(optional — links verified blueprints across vacancies)</span>
-                </label>
-              </div>
-              <select
-                className="form-select"
-                value={selectedRoleMasterId}
-                onChange={e => handleSelectRoleMaster(e.target.value)}
-              >
-                <option value="">— None (create custom vacancy) —</option>
-                {roleMasters.map(rm => (
-                  <option key={rm.id} value={rm.id}>
-                    {rm.title} {rm.department_name ? `(${rm.department_name})` : ''} {rm.approved_role_blueprint_id ? '★' : ''}
-                  </option>
-                ))}
-              </select>
-              {selectedRoleMasterId && (
-                <div className="text-[11px] text-amber-700 mt-1 flex items-center gap-1">
-                  <Info size={11} className="flex-shrink-0" />
-                  Auto-filled role details. Any approved blueprint for this Role Master has been loaded in Step 2.
-                </div>
-              )}
-            </div>
-
-            <div className="form-group md:col-span-2">
+          <div className="grid grid-cols-1 gap-4">
+            <div className="form-group mb-0">
               <label className="form-label">Job / Role Title <span className="required">*</span></label>
               <input
-                className={`form-input${stepErrors.title ? ' error' : ''}`}
-                value={basicInfo.title}
-                onChange={e => { setBasicInfo({...basicInfo, title: e.target.value}); setStepErrors(p => ({...p, title: ''})); }}
+                className={`form-input min-h-[44px] w-full${errors.title ? ' error' : ''}`}
+                value={job.title}
+                onChange={(e) => { setJob((j) => ({ ...j, title: e.target.value })); setErrors((p) => ({ ...p, title: '' })); }}
                 placeholder="e.g. Senior Backend Engineer"
               />
-              {stepErrors.title && <div className="form-error"><AlertCircle size={11}/> {stepErrors.title}</div>}
+              <FieldError msg={errors.title} />
             </div>
 
-            <div className="form-group">
+            <div className="form-group mb-0">
               <label className="form-label">Department</label>
               {departments.length > 0 ? (
                 <select
-                  className="form-select"
-                  value={basicInfo.departmentId}
-                  onChange={e => setBasicInfo({...basicInfo, departmentId: e.target.value, departmentName: ''})}
+                  className="form-select min-h-[44px] w-full"
+                  value={job.departmentId}
+                  onChange={(e) => setJob((j) => ({ ...j, departmentId: e.target.value, departmentName: '' }))}
                 >
-                  <option value="">Select or leave blank to auto-create</option>
-                  {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  <option value="">— Select or leave blank to auto-create —</option>
+                  {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               ) : (
                 <input
-                  className="form-input"
-                  value={basicInfo.departmentName}
-                  onChange={e => setBasicInfo({...basicInfo, departmentName: e.target.value})}
-                  placeholder="e.g. Engineering (will be auto-created)"
+                  className="form-input min-h-[44px] w-full"
+                  value={job.departmentName}
+                  onChange={(e) => setJob((j) => ({ ...j, departmentName: e.target.value }))}
+                  placeholder="e.g. Engineering (created automatically)"
                 />
               )}
-              <div className="form-hint">Select an existing department or type a name to auto-create one.</div>
+              <div className="form-hint">Leave blank to auto-create based on the job title.</div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Work Mode <span className="required">*</span></label>
-              <select
-                className="form-select"
-                value={basicInfo.workMode}
-                onChange={e => setBasicInfo({...basicInfo, workMode: e.target.value})}
-              >
-                <option>Hybrid</option>
-                <option>On-site</option>
-                <option>Remote</option>
-              </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="form-group mb-0">
+                <label className="form-label">Work Mode</label>
+                <select className="form-select min-h-[44px] w-full" value={job.workMode} onChange={(e) => setJob((j) => ({ ...j, workMode: e.target.value }))}>
+                  <option>Hybrid</option>
+                  <option>Remote</option>
+                  <option>On-site</option>
+                </select>
+              </div>
+              <div className="form-group mb-0">
+                <label className="form-label">Work Location <span className="required">*</span></label>
+                <input
+                  className={`form-input min-h-[44px] w-full${errors.location ? ' error' : ''}`}
+                  value={job.location}
+                  onChange={(e) => { setJob((j) => ({ ...j, location: e.target.value })); setErrors((p) => ({ ...p, location: '' })); }}
+                  placeholder="e.g. Bengaluru / Remote"
+                />
+                <FieldError msg={errors.location} />
+              </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Work Location <span className="required">*</span></label>
-              <input
-                className={`form-input${stepErrors.location ? ' error' : ''}`}
-                value={basicInfo.location}
-                onChange={e => { setBasicInfo({...basicInfo, location: e.target.value}); setStepErrors(p => ({...p, location: ''})); }}
-                placeholder="e.g. Remote, On-site, or Hybrid"
-              />
-              {stepErrors.location && <div className="form-error"><AlertCircle size={11}/> {stepErrors.location}</div>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="form-group mb-0">
+                <label className="form-label">Number of Openings</label>
+                <input
+                  className={`form-input min-h-[44px] w-full${errors.openings ? ' error' : ''}`}
+                  type="number"
+                  min={1}
+                  max={999}
+                  value={job.openings}
+                  onChange={(e) => { setJob((j) => ({ ...j, openings: Number(e.target.value) })); setErrors((p) => ({ ...p, openings: '' })); }}
+                />
+                <FieldError msg={errors.openings} />
+              </div>
+              <div className="form-group mb-0">
+                <label className="form-label">Experience Level</label>
+                <select className="form-select min-h-[44px] w-full" value={job.experienceLevel} onChange={(e) => setJob((j) => ({ ...j, experienceLevel: e.target.value }))}>
+                  {EXP_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">City / Region</label>
-              <input
-                className="form-input"
-                value={basicInfo.city}
-                onChange={e => setBasicInfo({...basicInfo, city: e.target.value})}
-                placeholder="e.g. London, San Francisco, Bangalore"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="form-group mb-0">
+                <label className="form-label">Employment Type</label>
+                <select className="form-select min-h-[44px] w-full" value={job.employmentType} onChange={(e) => setJob((j) => ({ ...j, employmentType: e.target.value }))}>
+                  {EMP_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
+              <div className="form-group mb-0">
+                <label className="form-label">Salary / Stipend <span className="font-normal text-slate-500">(optional)</span></label>
+                <input
+                  className="form-input min-h-[44px] w-full"
+                  value={job.salaryRange}
+                  onChange={(e) => setJob((j) => ({ ...j, salaryRange: e.target.value }))}
+                  placeholder="e.g. ₹8–12 LPA or Competitive"
+                />
+              </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Number of Openings <span className="required">*</span></label>
-              <input
-                type="number"
-                className={`form-input${stepErrors.openings ? ' error' : ''}`}
-                value={basicInfo.openings}
-                onChange={e => { setBasicInfo({...basicInfo, openings: parseInt(e.target.value) || 1}); setStepErrors(p => ({...p, openings: ''})); }}
-                min={1}
-              />
-              {stepErrors.openings && <div className="form-error"><AlertCircle size={11}/> {stepErrors.openings}</div>}
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Experience Required <span className="required">*</span></label>
-              <select
-                className="form-select"
-                value={basicInfo.experienceLevel}
-                onChange={e => setBasicInfo({...basicInfo, experienceLevel: e.target.value})}
-              >
-                {EXP_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Employment Type <span className="required">*</span></label>
-              <select
-                className="form-select"
-                value={basicInfo.employmentType}
-                onChange={e => setBasicInfo({...basicInfo, employmentType: e.target.value})}
-              >
-                {EMP_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Salary or Stipend</label>
-              <input
-                className="form-input"
-                value={basicInfo.salaryRange}
-                onChange={e => setBasicInfo({...basicInfo, salaryRange: e.target.value})}
-                placeholder="e.g. $80,000 – $100,000 / year or $2,000/mo stipend"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Application Deadline</label>
+            <div className="form-group mb-0">
+              <label className="form-label">Application Deadline <span className="font-normal text-slate-500">(optional)</span></label>
               <input
                 type="date"
-                className={`form-input${stepErrors.deadline ? ' error' : ''}`}
-                value={basicInfo.deadline}
-                min={_minDeadline}
-                onChange={e => { setBasicInfo({...basicInfo, deadline: e.target.value}); setStepErrors(p => ({...p, deadline: ''})); }}
+                className={`form-input min-h-[44px] w-full sm:max-w-[260px]${errors.deadline ? ' error' : ''}`}
+                value={job.deadline}
+                min={localDateStr(0)}
+                max={localDateStr(365)}
+                onChange={(e) => { setJob((j) => ({ ...j, deadline: e.target.value })); setErrors((p) => ({ ...p, deadline: '' })); }}
               />
-              {stepErrors.deadline && <div className="form-error"><AlertCircle size={11}/> {stepErrors.deadline}</div>}
-              <div className="form-hint">Defaults to today + 30 days. The vacancy stays open through the end of this date.</div>
+              <FieldError msg={errors.deadline} />
             </div>
 
-            <div className="form-group md:col-span-2">
-              <label className="form-label">Role / Vacancy Description</label>
+            <div className="form-group mb-0">
+              <label className="form-label">Job Description <span className="font-normal text-slate-500">(optional)</span></label>
               <textarea
-                className="form-textarea"
-                rows={3}
-                value={basicInfo.description}
-                onChange={e => setBasicInfo({...basicInfo, description: e.target.value})}
-                placeholder="Describe role responsibilities, key projects, and expectations..."
+                className="form-input w-full min-h-[110px]"
+                rows={4}
+                value={job.description}
+                onChange={(e) => setJob((j) => ({ ...j, description: e.target.value }))}
+                placeholder="Describe responsibilities, day-to-day work, and team context..."
               />
             </div>
 
-            <div className="form-group md:col-span-2">
-              <label className="form-label">Company Description</label>
-              <textarea
-                className="form-textarea"
-                rows={2}
-                value={basicInfo.companyDescription}
-                onChange={e => setBasicInfo({...basicInfo, companyDescription: e.target.value})}
-                placeholder="Brief introduction about your company culture, mission, and benefits..."
-              />
-            </div>
+            {/* Advanced: Optional Role Master link */}
+            {roleMasters.length > 0 && (
+              <div className="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedRoleMaster((v) => !v)}
+                  className="w-full flex items-center justify-between text-xs font-bold text-slate-700 min-h-[36px]"
+                >
+                  <span>Advanced: Link to existing company role record (optional)</span>
+                  {showAdvancedRoleMaster ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </button>
+                {showAdvancedRoleMaster && (
+                  <div className="mt-2.5 space-y-2">
+                    <p className="text-[11px] text-slate-500">
+                      Create a brand-new custom vacancy above, or optionally prefill from a prior role record.
+                    </p>
+                    <select
+                      className="form-select min-h-[44px] w-full text-xs"
+                      value={selectedRoleMasterId}
+                      onChange={(e) => handleSelectRoleMaster(e.target.value)}
+                    >
+                      <option value="">— Custom vacancy (default) —</option>
+                      {roleMasters.map((rm) => (
+                        <option key={rm.id} value={rm.id}>
+                          {rm.title}
+                          {rm.department_name ? ` · ${rm.department_name}` : ''}
+                          {rm.approved_role_blueprint_id ? ' [Has Approved Template]' : ''}
+                          {` (${rm.id.slice(0, 6)})`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end mt-6 pt-5 border-t border-slate-200">
+            <button
+              type="button"
+              className="btn btn-gold min-h-[44px] w-full sm:w-auto sm:min-w-[170px] inline-flex items-center justify-center gap-2"
+              onClick={handleSaveStep1}
+              disabled={saving}
+            >
+              {saving ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : <>Save Draft &amp; Continue <ArrowRight size={15} /></>}
+            </button>
           </div>
         </div>
       )}
 
-      {/* STEP 2: Requirements Matrix & AI Blueprint Studio */}
-      {currentStep === 2 && (
-        <div className="space-y-6">
-          {/* Card: AI-Assisted Blueprint Studio */}
-          <div className="rounded-2xl border-2 border-amber-300/80 bg-gradient-to-b from-amber-50/40 via-white to-white overflow-hidden shadow-sm">
-            {/* Custom Header: No CSS selector collision with .card-header flex rules */}
-            <div className="p-5 md:p-6 border-b border-amber-200/80 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent">
-              {/* Row 1: Left has Icon + Title + Badge + Subtitle; Right has "Generate AI Suggestions" button */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-500/20 flex-shrink-0">
-                    <Sparkles size={22} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-base font-bold text-slate-900 tracking-tight">AI-Assisted Role Skill Blueprint Generator</h2>
-                      {blueprintStatus === 'APPROVED' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200">
-                          <CheckCircle2 size={12} /> Approved &amp; Linked
-                        </span>
-                      )}
-                      {blueprintStatus === 'DRAFT' && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-300">
-                          Draft — Review &amp; Approve Below
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-600 mt-1">
-                      Generate, customize, and approve verified skill matrices, learning paths, flashcards, and assessments directly inside this vacancy.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Generate button — positioned on right */}
-                <div className="flex-shrink-0 self-start sm:self-center">
-                  <button
-                    type="button"
-                    className="btn btn-gold btn-sm shadow-sm hover:shadow h-10 px-4 font-bold flex items-center gap-1.5"
-                    onClick={handleGenerateAiBlueprint}
-                    disabled={aiGenerating}
-                  >
-                    {aiGenerating ? (
-                      <><Loader2 size={15} className="animate-spin" /> Generating AI Suggestions...</>
-                    ) : (
-                      <><Sparkles size={15} /> Generate AI Suggestions</>
-                    )}
-                  </button>
-                </div>
+      {/* ─── STEP 2: Skills & Requirements ───────────────────── */}
+      {step === 2 && (
+        <div className="flex flex-col gap-4">
+          <div className="card p-4 sm:p-6">
+            <div className="card-header mb-4 flex-wrap gap-2">
+              <div>
+                <h2 className="card-title flex items-center gap-2">
+                  <Target size={18} className="text-amber-600" />
+                  Skills &amp; Requirements ({requirements.length})
+                </h2>
+                <p className="card-subtitle">Single editable list of requirements for this vacancy.</p>
               </div>
+              <div>
+                {reqSaveStatus === 'saving' && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <Loader2 size={11} className="animate-spin" /> Saving...
+                  </span>
+                )}
+                {reqSaveStatus === 'saved' && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <CheckCircle2 size={11} /> Saved
+                  </span>
+                )}
+                {reqSaveStatus === 'unsaved' && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    Unsaved changes
+                  </span>
+                )}
+                {reqSaveStatus === 'error' && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
+                    <AlertCircle size={11} /> Save failed
+                  </span>
+                )}
+              </div>
+            </div>
 
-              {/* Row 2: Import dropdown + foundational competencies checkbox */}
-              <div className="flex flex-wrap items-center justify-between gap-4 mt-4 pt-3.5 border-t border-amber-200/60 text-xs">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="font-semibold text-slate-700">Import approved blueprint:</span>
+            {reqSaveError && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-4 text-xs font-semibold text-red-700 flex items-center gap-2">
+                <AlertCircle size={14} className="shrink-0" /> {reqSaveError}
+              </div>
+            )}
+
+            {/* Template selector */}
+            {blueprints.length > 0 && (
+              <div className="mb-5 p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">
+                  Import from a saved role template (optional)
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
                   <select
-                    className="h-10 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 min-w-[260px] shadow-sm leading-normal"
-                    defaultValue=""
-                    onChange={e => { if (e.target.value) importBlueprintSkills(e.target.value); }}
+                    className="form-select min-h-[44px] flex-1"
+                    value={selectedBpId}
+                    onChange={(e) => handleSelectBlueprint(e.target.value)}
                   >
-                    <option value="">Select approved blueprint to load...</option>
-                    {approvedBlueprints.map((bp: any) => (
-                      <option key={bp.id} value={bp.id}>{bp.role_title}</option>
+                    <option value="">— Select a role template —</option>
+                    {blueprints.map((bp) => (
+                      <option key={bp.id} value={bp.id}>
+                        {bp.role_title} ({(bp.suggested_skills || []).length} skills)
+                        {importedTemplateIds.includes(bp.id) ? ' — Imported' : ''}
+                      </option>
                     ))}
                   </select>
-                </div>
-                <label className="flex items-center gap-2 text-slate-700 cursor-pointer select-none font-medium">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 accent-amber-600"
-                    defaultChecked={true}
-                  />
-                  Include foundational workplace competencies
-                </label>
-              </div>
-            </div>
-
-            {/* If an approved blueprint exists for the selected Role Master */}
-            {existingApprovedBlueprint && blueprintStatus !== 'APPROVED' && (
-              <div className="p-4 m-4 bg-emerald-50 border border-emerald-300 rounded-xl flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 size={18} className="text-emerald-700 flex-shrink-0" />
-                  <div>
-                    <div className="text-xs font-bold text-emerald-950">
-                      Approved Blueprint Found for this Role Master: &ldquo;{existingApprovedBlueprint.role_title}&rdquo;
-                    </div>
-                    <div className="text-[11px] text-emerald-800">
-                      Contains {Array.isArray(existingApprovedBlueprint.suggested_skills) ? existingApprovedBlueprint.suggested_skills.length : 0} verified competencies approved on {new Date(existingApprovedBlueprint.approved_at || existingApprovedBlueprint.updated_at).toLocaleDateString()}.
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-sm bg-emerald-700 hover:bg-emerald-800 text-white font-bold"
-                    onClick={() => handleUseApprovedBlueprint(existingApprovedBlueprint)}
-                  >
-                    <Check size={13} className="mr-1" /> Use Approved Blueprint
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => handleEditApprovedBlueprint(existingApprovedBlueprint)}
-                  >
-                    <Edit3 size={13} className="mr-1" /> Edit Blueprint
-                  </button>
-                </div>
-              </div>
-            )}
-
-
-
-            {/* STUDIO TABS: When draft skills exist */}
-            {draftSkills.length > 0 && (
-              <div className="p-5 border-t border-slate-200 mt-2">
-                {/* Navigation Tabs */}
-                <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3 mb-4">
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${activeBlueprintTab === 'skills' ? 'btn-gold' : 'btn-secondary'}`}
-                    onClick={() => setActiveBlueprintTab('skills')}
-                  >
-                    <Layers size={13} className="mr-1" /> Skills Matrix ({draftSkills.length})
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${activeBlueprintTab === 'learning' ? 'btn-gold' : 'btn-secondary'}`}
-                    onClick={() => setActiveBlueprintTab('learning')}
-                  >
-                    <BookOpen size={13} className="mr-1" /> Learning Path ({draftLearningPaths.length})
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${activeBlueprintTab === 'flashcards' ? 'btn-gold' : 'btn-secondary'}`}
-                    onClick={() => setActiveBlueprintTab('flashcards')}
-                  >
-                    <Award size={13} className="mr-1" /> Flashcards ({draftFlashcards.length})
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${activeBlueprintTab === 'practice' ? 'btn-gold' : 'btn-secondary'}`}
-                    onClick={() => setActiveBlueprintTab('practice')}
-                  >
-                    <ClipboardList size={13} className="mr-1" /> Practice Tasks ({draftPracticeTasks.length})
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${activeBlueprintTab === 'assessment' ? 'btn-gold' : 'btn-secondary'}`}
-                    onClick={() => setActiveBlueprintTab('assessment')}
-                  >
-                    <Target size={13} className="mr-1" /> Assessment Ideas ({draftAssessmentIdeas.length})
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn btn-sm ${activeBlueprintTab === 'evidence' ? 'btn-gold' : 'btn-secondary'}`}
-                    onClick={() => setActiveBlueprintTab('evidence')}
-                  >
-                    <FileCheck size={13} className="mr-1" /> Evidence Types ({draftEvidenceTypes.length})
-                  </button>
-                </div>
-
-                {/* TAB 1: Skills Matrix */}
-                {activeBlueprintTab === 'skills' && (
-                  <div className="space-y-4">
-                    <div className="text-xs text-slate-600 flex items-center justify-between">
-                      <span>
-                        Customize skill names, categories, importance (Must-have vs Good-to-have), and descriptions.
-                      </span>
-                      <span className="font-semibold text-slate-800">
-                        {draftSkills.filter(s => s.importance === 'Must-have').length} Must-have &bull; {draftSkills.filter(s => s.importance === 'Good-to-have').length} Good-to-have
-                      </span>
-                    </div>
-
-                    <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm bg-white">
-                      <table className="w-full min-w-[1020px] text-sm border-collapse" style={{ tableLayout: 'fixed' }}>
-                        <colgroup>
-                          <col style={{ width: '44px' }} />
-                          <col style={{ width: '280px' }} />
-                          <col style={{ width: '130px' }} />
-                          <col style={{ width: '135px' }} />
-                          <col />
-                          <col style={{ width: '95px' }} />
-                        </colgroup>
-                        <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200">
-                          <tr>
-                            <th className="px-3 py-3 text-center" style={{ width: 44 }}>#</th>
-                            <th className="px-3 py-3 text-left" style={{ width: 280 }}>Skill Name</th>
-                            <th className="px-3 py-3 text-left" style={{ width: 130 }}>Category</th>
-                            <th className="px-3 py-3 text-center" style={{ width: 135 }}>Importance</th>
-                            <th className="px-3 py-3 text-left">Competency Description</th>
-                            <th className="px-3 py-3 text-center" style={{ width: 95 }}>Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {draftSkills.map((skill, idx) => (
-                            <tr key={idx} className={idx % 2 === 0 ? 'bg-white hover:bg-slate-50/60' : 'bg-slate-50/40 hover:bg-slate-50/80'}>
-                              <td className="text-center text-xs text-slate-400 font-mono font-medium" style={{ whiteSpace: 'normal', verticalAlign: 'middle', padding: '10px 8px' }}>
-                                {idx + 1}
-                              </td>
-                              <td style={{ whiteSpace: 'normal', verticalAlign: 'middle', padding: '10px 10px' }}>
-                                <input
-                                  className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-xs"
-                                  value={skill.name}
-                                  onChange={e => handleUpdateSkillName(idx, e.target.value)}
-                                  placeholder="Skill name"
-                                  title={skill.name}
-                                />
-                              </td>
-                              <td style={{ whiteSpace: 'normal', verticalAlign: 'middle', padding: '10px 8px' }}>
-                                <select
-                                  className="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-xs font-medium"
-                                  value={skill.category}
-                                  onChange={e => handleUpdateSkillCategory(idx, e.target.value)}
-                                >
-                                  <option>Technical</option>
-                                  <option>Problem Solving</option>
-                                  <option>Communication</option>
-                                  <option>Domain</option>
-                                  <option>Infrastructure</option>
-                                </select>
-                              </td>
-                              <td style={{ whiteSpace: 'normal', verticalAlign: 'middle', padding: '10px 8px' }}>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleSkillImportance(idx)}
-                                  className={`inline-flex items-center justify-center gap-1 w-full h-9 px-2.5 rounded-lg text-xs font-bold border transition-all whitespace-nowrap shadow-xs ${
-                                    skill.importance === 'Must-have'
-                                      ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                                      : 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
-                                  }`}
-                                  title="Click to toggle between Must-have and Good-to-have"
-                                >
-                                  {skill.importance === 'Must-have' ? '★ Must-have' : '◇ Good-to-have'}
-                                </button>
-                              </td>
-                              <td style={{ whiteSpace: 'normal', verticalAlign: 'middle', padding: '10px 10px' }}>
-                                <input
-                                  className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-xs"
-                                  value={skill.description}
-                                  onChange={e => handleUpdateSkillDescription(idx, e.target.value)}
-                                  placeholder="Competency description..."
-                                  title={skill.description}
-                                />
-                              </td>
-                              <td style={{ whiteSpace: 'normal', verticalAlign: 'middle', padding: '10px 8px' }}>
-                                <div className="flex items-center justify-center gap-1">
-                                  <button
-                                    type="button"
-                                    className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-md transition-colors"
-                                    onClick={() => handleMoveSkill(idx, 'up')}
-                                    disabled={idx === 0}
-                                    title="Move up"
-                                  >
-                                    <ArrowUp size={13} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-md transition-colors"
-                                    onClick={() => handleMoveSkill(idx, 'down')}
-                                    disabled={idx === draftSkills.length - 1}
-                                    title="Move down"
-                                  >
-                                    <ArrowDown size={13} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="p-1.5 text-red-600 hover:bg-red-50 rounded-md ml-0.5 transition-colors"
-                                    onClick={() => handleRemoveSkill(idx)}
-                                    title="Remove skill"
-                                  >
-                                    <Trash2 size={13} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* Add Custom Skill Row */}
-                    <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl flex items-center gap-2.5 flex-wrap text-xs shadow-xs">
-                      <span className="font-bold text-slate-700 whitespace-nowrap">Add Skill:</span>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Skill title (e.g. PostgreSQL Optimization)"
-                        value={newSkill.name}
-                        onChange={e => setNewSkill({ ...newSkill, name: e.target.value })}
-                      />
-                      <select
-                        className="h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 w-32 shadow-xs font-medium"
-                        value={newSkill.category}
-                        onChange={e => setNewSkill({ ...newSkill, category: e.target.value as any })}
-                      >
-                        <option>Technical</option>
-                        <option>Problem Solving</option>
-                        <option>Communication</option>
-                        <option>Domain</option>
-                        <option>Infrastructure</option>
-                      </select>
-                      <select
-                        className="h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 w-32 shadow-xs font-semibold"
-                        value={newSkill.importance}
-                        onChange={e => setNewSkill({ ...newSkill, importance: e.target.value as any })}
-                      >
-                        <option value="Must-have">Must-have</option>
-                        <option value="Good-to-have">Good-to-have</option>
-                      </select>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[180px] shadow-xs"
-                        placeholder="Optional description"
-                        value={newSkill.description}
-                        onChange={e => setNewSkill({ ...newSkill, description: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm h-9 px-3.5 font-bold flex items-center gap-1 shadow-xs"
-                        onClick={handleAddCustomSkill}
-                      >
-                        <Plus size={14} /> Add
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 2: Learning Path */}
-                {activeBlueprintTab === 'learning' && (
-                  <div className="space-y-4">
-                    <div className="text-xs text-slate-600">
-                      Curated study materials, official documentation, and interactive guides candidates use to build readiness.
-                    </div>
-                    <div className="space-y-2">
-                      {draftLearningPaths.map((lp, idx) => (
-                        <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-3 text-xs">
-                          <div className="flex-1">
-                            <div className="font-bold text-slate-900 flex items-center gap-2">
-                              <span>{lp.title}</span>
-                              <span className="badge badge-gray text-[10px]">{lp.skill}</span>
-                              <span className="text-[10px] text-slate-500">{lp.duration}</span>
-                            </div>
-                            <div className="text-slate-500 text-[11px] truncate mt-0.5">{lp.url}</div>
-                          </div>
-                          <button
-                            type="button"
-                            className="text-red-600 hover:bg-red-50 p-1 rounded"
-                            onClick={() => setDraftLearningPaths(prev => prev.filter((_, i) => i !== idx))}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl flex items-center gap-2.5 flex-wrap text-xs shadow-xs">
-                      <span className="font-bold text-slate-700 whitespace-nowrap">Add Guide:</span>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Module title (e.g. Official Docker Tutorial)"
-                        value={newLearning.title}
-                        onChange={e => setNewLearning({ ...newLearning, title: e.target.value })}
-                      />
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Resource URL (https://...)"
-                        value={newLearning.url}
-                        onChange={e => setNewLearning({ ...newLearning, url: e.target.value })}
-                      />
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 w-28 shadow-xs"
-                        placeholder="45 mins"
-                        value={newLearning.duration}
-                        onChange={e => setNewLearning({ ...newLearning, duration: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm h-9 px-3.5 font-bold flex items-center gap-1 shadow-xs"
-                        onClick={() => {
-                          if (!newLearning.title.trim()) return toast.error('Title required');
-                          setDraftLearningPaths(prev => [...prev, { ...newLearning, skill: draftSkills[0]?.name || 'General' }]);
-                          setNewLearning({ skill: '', title: '', url: '', duration: '45 mins', type: 'GUIDE' });
-                        }}
-                      >
-                        <Plus size={14} /> Add
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 3: Flashcards */}
-                {activeBlueprintTab === 'flashcards' && (
-                  <div className="space-y-4">
-                    <div className="text-xs text-slate-600">
-                      Quick recall flashcards used in the candidate portal to verify technical concepts.
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {draftFlashcards.map((fc, idx) => (
-                        <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1 relative">
-                          <div className="font-bold text-slate-800 pr-6">Q: {fc.front}</div>
-                          <div className="text-slate-600 text-[11px] pr-6">A: {fc.back}</div>
-                          <button
-                            type="button"
-                            className="absolute top-2 right-2 text-red-600 hover:bg-red-50 p-1 rounded"
-                            onClick={() => setDraftFlashcards(prev => prev.filter((_, i) => i !== idx))}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl flex items-center gap-2.5 flex-wrap text-xs shadow-xs">
-                      <span className="font-bold text-slate-700 whitespace-nowrap">Add Card:</span>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Front / Question"
-                        value={newFlashcard.front}
-                        onChange={e => setNewFlashcard({ ...newFlashcard, front: e.target.value })}
-                      />
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Back / Answer"
-                        value={newFlashcard.back}
-                        onChange={e => setNewFlashcard({ ...newFlashcard, back: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm h-9 px-3.5 font-bold flex items-center gap-1 shadow-xs"
-                        onClick={() => {
-                          if (!newFlashcard.front.trim() || !newFlashcard.back.trim()) return toast.error('Both front and back required');
-                          setDraftFlashcards(prev => [...prev, { ...newFlashcard }]);
-                          setNewFlashcard({ front: '', back: '' });
-                        }}
-                      >
-                        <Plus size={14} /> Add
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 4: Practice Tasks */}
-                {activeBlueprintTab === 'practice' && (
-                  <div className="space-y-4">
-                    <div className="text-xs text-slate-600">
-                      Practical tasks that candidates implement and upload evidence for in their readiness funnel.
-                    </div>
-                    <div className="space-y-2">
-                      {draftPracticeTasks.map((pt, idx) => (
-                        <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-start justify-between gap-3 text-xs">
-                          <div>
-                            <div className="font-bold text-slate-900 flex items-center gap-2">
-                              <span>{pt.title}</span>
-                              <span className="badge badge-gold text-[10px]">{pt.difficulty}</span>
-                            </div>
-                            <div className="text-slate-600 text-[11px] mt-1">{pt.prompt}</div>
-                            {pt.expectedDeliverable && (
-                              <div className="text-slate-500 text-[10px] mt-0.5">
-                                <strong>Expected Deliverable:</strong> {pt.expectedDeliverable}
-                              </div>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            className="text-red-600 hover:bg-red-50 p-1 rounded"
-                            onClick={() => setDraftPracticeTasks(prev => prev.filter((_, i) => i !== idx))}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl flex items-center gap-2.5 flex-wrap text-xs shadow-xs">
-                      <span className="font-bold text-slate-700 whitespace-nowrap">Add Task:</span>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Task title"
-                        value={newPractice.title}
-                        onChange={e => setNewPractice({ ...newPractice, title: e.target.value })}
-                      />
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[180px] shadow-xs"
-                        placeholder="Task prompt"
-                        value={newPractice.prompt}
-                        onChange={e => setNewPractice({ ...newPractice, prompt: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm h-9 px-3.5 font-bold flex items-center gap-1 shadow-xs"
-                        onClick={() => {
-                          if (!newPractice.title.trim()) return toast.error('Task title required');
-                          setDraftPracticeTasks(prev => [...prev, { ...newPractice }]);
-                          setNewPractice({ title: '', prompt: '', difficulty: 'Intermediate', expectedDeliverable: '' });
-                        }}
-                      >
-                        <Plus size={14} /> Add
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 5: Assessment Ideas */}
-                {activeBlueprintTab === 'assessment' && (
-                  <div className="space-y-4">
-                    <div className="text-xs text-slate-600">
-                      Standardized questions and scenarios used during official candidate technical evaluation.
-                    </div>
-                    <div className="space-y-2">
-                      {draftAssessmentIdeas.map((ai, idx) => (
-                        <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-3 text-xs">
-                          <div>
-                            <div className="font-bold text-slate-900">{ai.question}</div>
-                            <span className="badge badge-gray text-[10px] mt-1">{ai.type}</span>
-                          </div>
-                          <button
-                            type="button"
-                            className="text-red-600 hover:bg-red-50 p-1 rounded"
-                            onClick={() => setDraftAssessmentIdeas(prev => prev.filter((_, i) => i !== idx))}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl flex items-center gap-2.5 flex-wrap text-xs shadow-xs">
-                      <span className="font-bold text-slate-700 whitespace-nowrap">Add Question:</span>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[200px] shadow-xs"
-                        placeholder="Evaluation question or scenario"
-                        value={newAssessment.question}
-                        onChange={e => setNewAssessment({ ...newAssessment, question: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm h-9 px-3.5 font-bold flex items-center gap-1 shadow-xs"
-                        onClick={() => {
-                          if (!newAssessment.question.trim()) return toast.error('Question required');
-                          setDraftAssessmentIdeas(prev => [...prev, { ...newAssessment }]);
-                          setNewAssessment({ question: '', type: 'Multiple Choice' });
-                        }}
-                      >
-                        <Plus size={14} /> Add
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* TAB 6: Evidence Types */}
-                {activeBlueprintTab === 'evidence' && (
-                  <div className="space-y-4">
-                    <div className="text-xs text-slate-600">
-                      Accepted evidence formats (e.g. GitHub Repository, System Architecture Doc, Live URL) for human recruiter verification.
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {draftEvidenceTypes.map((et, idx) => (
-                        <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1 relative">
-                          <div className="font-bold text-slate-900 pr-6">{et.name}</div>
-                          <div className="text-slate-600 text-[11px] pr-6">{et.description}</div>
-                          <button
-                            type="button"
-                            className="absolute top-2 right-2 text-red-600 hover:bg-red-50 p-1 rounded"
-                            onClick={() => setDraftEvidenceTypes(prev => prev.filter((_, i) => i !== idx))}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="p-3.5 bg-slate-50/80 border border-slate-200 rounded-xl flex items-center gap-2.5 flex-wrap text-xs shadow-xs">
-                      <span className="font-bold text-slate-700 whitespace-nowrap">Add Type:</span>
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[160px] shadow-xs"
-                        placeholder="Evidence name (e.g. GitHub PR Link)"
-                        value={newEvidence.name}
-                        onChange={e => setNewEvidence({ ...newEvidence, name: e.target.value })}
-                      />
-                      <input
-                        className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 flex-1 min-w-[180px] shadow-xs"
-                        placeholder="Description of required proof"
-                        value={newEvidence.description}
-                        onChange={e => setNewEvidence({ ...newEvidence, description: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm h-9 px-3.5 font-bold flex items-center gap-1 shadow-xs"
-                        onClick={() => {
-                          if (!newEvidence.name.trim()) return toast.error('Name required');
-                          setDraftEvidenceTypes(prev => [...prev, { ...newEvidence }]);
-                          setNewEvidence({ name: '', description: '' });
-                        }}
-                      >
-                        <Plus size={14} /> Add
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Studio Bottom Action Bar */}
-                <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between flex-wrap gap-3">
-                  <div className="text-xs text-slate-500">
-                    {blueprintStatus === 'APPROVED' ? (
-                      <span className="text-emerald-700 font-bold flex items-center gap-1.5">
-                        <CheckCircle2 size={14} /> Blueprint is Approved and locked to this vacancy &amp; Role Master.
-                      </span>
-                    ) : (
-                      <span>Draft suggestions must be approved before publishing this vacancy.</span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2">
+                  {previewBp && (
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={handleSaveBlueprintDraft}
-                      disabled={aiSavingDraft || aiApproving}
+                      className="btn btn-secondary min-h-[44px] inline-flex items-center justify-center gap-1.5"
+                      onClick={() => setShowPreview((v) => !v)}
                     >
-                      {aiSavingDraft ? <Loader2 size={13} className="animate-spin mr-1" /> : null}
-                      Save Blueprint Draft
+                      {showPreview ? <EyeOff size={14} /> : <Eye size={14} />}
+                      {showPreview ? 'Hide preview' : 'Preview'}
                     </button>
+                  )}
+                </div>
+
+                {showPreview && previewBp && (
+                  <div className="mt-3 p-3.5 bg-white border border-slate-200 rounded-lg">
+                    <div className="text-xs font-bold text-slate-900 mb-2">
+                      Template preview: {previewBp.role_title} ({(previewBp.suggested_skills || []).length} requirements)
+                    </div>
+                    <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto mb-3">
+                      {(previewBp.suggested_skills || []).map((s, i) => (
+                        <div key={i} className="flex items-center gap-2 text-xs">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            s.importance === 'Must-have' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                          }`}>
+                            {s.importance === 'Must-have' ? 'Required' : 'Preferred'}
+                          </span>
+                          <span className="font-semibold text-slate-900">{s.name}</span>
+                        </div>
+                      ))}
+                    </div>
                     <button
                       type="button"
-                      className="btn btn-gold btn-sm"
-                      onClick={handleApproveBlueprint}
-                      disabled={aiSavingDraft || aiApproving}
+                      className="btn btn-gold min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5"
+                      onClick={handleImportBlueprint}
                     >
-                      {aiApproving ? (
-                        <>
-                          <Loader2 size={13} className="animate-spin mr-1" /> Approving...
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 size={13} className="mr-1" /> Approve Blueprint &amp; Sync Skills
-                        </>
-                      )}
+                      <Plus size={14} /> Import requirements
                     </button>
                   </div>
-                </div>
-              </div>
-            )}
-          </div>
+                )}
 
-          {/* Regular Requirements List (Manual addition & viewing synced requirements) */}
-          <div className="card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title flex items-center gap-2 text-sm">
-                  <Target size={16} className="text-amber-600" />
-                  Active Vacancy Requirements ({requirements.length})
-                </h3>
-                <p className="card-subtitle text-xs">
-                  Competencies required for this vacancy. These are evaluated in the Candidate Readiness Funnel.
-                </p>
-              </div>
-            </div>
-
-            {stepErrors.requirements && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-4 text-red-800 text-xs font-semibold flex items-center gap-2">
-                <AlertCircle size={13} /> {stepErrors.requirements}
+                {importConfirm === 'ask' && (
+                  <div className="mt-3 p-3.5 bg-amber-50 border border-amber-300 rounded-lg">
+                    <div className="text-xs font-bold text-slate-900 mb-2.5">
+                      You already have {requirements.length} requirement{requirements.length !== 1 ? 's' : ''}. Merge new ones or replace existing list?
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <button type="button" className="btn btn-secondary min-h-[44px]" onClick={() => doImport('merge')}>
+                        Merge (add new, skip duplicates)
+                      </button>
+                      <button type="button" className="btn min-h-[44px] bg-red-600 text-white border-0" onClick={() => doImport('replace')}>
+                        Replace existing list
+                      </button>
+                      <button type="button" className="btn btn-ghost min-h-[44px]" onClick={() => setImportConfirm(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Manual Requirement Form */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl mb-6">
-              <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                <Plus size={14} className="text-amber-600" />
-                Add Custom Vacancy Requirement
+            {errors.requirements && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-4 text-xs font-bold text-red-700 flex items-center gap-2">
+                <AlertCircle size={13} /> {errors.requirements}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <div>
-                  <label className="form-label">Requirement Name <span className="required">*</span></label>
+            )}
+
+            {/* Add Requirement Form */}
+            <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200 mb-5">
+              <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">
+                Add Requirement
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="form-group mb-0 sm:col-span-2">
+                  <label className="form-label">Skill / Requirement Name <span className="required">*</span></label>
                   <input
-                    className="form-input"
-                    placeholder="e.g. Java Spring Boot"
+                    className={`form-input min-h-[44px] w-full${errors.reqName ? ' error' : ''}`}
                     value={newReq.name}
-                    onChange={e => setNewReq({...newReq, name: e.target.value})}
+                    onChange={(e) => { setNewReq((r) => ({ ...r, name: e.target.value })); setErrors((p) => ({ ...p, reqName: '' })); }}
+                    placeholder="e.g. Node.js APIs, SQL Optimization, Stakeholder Communication"
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddRequirement(); } }}
                   />
+                  <FieldError msg={errors.reqName} />
                 </div>
-                <div>
-                  <label className="form-label">Category</label>
-                  <select className="form-select" value={newReq.category} onChange={e => setNewReq({...newReq, category: e.target.value as any})}>
-                    <option>Technical</option>
-                    <option>Problem Solving</option>
-                    <option>Communication</option>
-                    <option>Domain</option>
-                    <option>Infrastructure</option>
+
+                <div className="form-group mb-0">
+                  <label className="form-label">Required or Preferred</label>
+                  <select className="form-select min-h-[44px] w-full" value={newReq.type} onChange={(e) => setNewReq((r) => ({ ...r, type: e.target.value as Requirement['type'] }))}>
+                    <option value="Required">Required (must have)</option>
+                    <option value="Preferred">Preferred (nice to have)</option>
                   </select>
                 </div>
-                <div>
-                  <label className="form-label">Importance</label>
-                  <select className="form-select" value={newReq.type} onChange={e => setNewReq({...newReq, type: e.target.value as any})}>
-                    <option value="Required">Required (Mandatory)</option>
-                    <option value="Preferred">Preferred (Optional)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="form-label">Priority</label>
-                  <select className="form-select" value={newReq.priority} onChange={e => setNewReq({...newReq, priority: e.target.value as any})}>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="form-label">Proficiency</label>
-                  <select className="form-select" value={newReq.proficiency} onChange={e => setNewReq({...newReq, proficiency: e.target.value as any})}>
+
+                <div className="form-group mb-0">
+                  <label className="form-label">Expected Proficiency</label>
+                  <select className="form-select min-h-[44px] w-full" value={newReq.proficiency} onChange={(e) => setNewReq((r) => ({ ...r, proficiency: e.target.value as Requirement['proficiency'] }))}>
                     <option>Basic</option>
                     <option>Intermediate</option>
                     <option>Advanced</option>
                     <option>Expert</option>
                   </select>
                 </div>
-                <div>
+
+                <div className="form-group mb-0 sm:col-span-2">
                   <label className="form-label">Evaluation Method</label>
-                  <select className="form-select" value={newReq.method} onChange={e => setNewReq({...newReq, method: e.target.value as any})}>
-                    <option>Official Technical Assessment</option>
-                    <option>Structured Interview</option>
-                    <option>Project Evaluation</option>
-                    <option>Credential</option>
-                    <option>Candidate Submission</option>
+                  <select className="form-select min-h-[44px] w-full" value={newReq.method} onChange={(e) => setNewReq((r) => ({ ...r, method: e.target.value as Requirement['method'] }))}>
+                    {METHOD_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </div>
+
+                <div className="form-group mb-0 sm:col-span-2">
+                  <label className="form-label">Short Description <span className="font-normal text-slate-500">(optional)</span></label>
+                  <input
+                    className="form-input min-h-[44px] w-full"
+                    value={newReq.description}
+                    onChange={(e) => setNewReq((r) => ({ ...r, description: e.target.value }))}
+                    placeholder="e.g. REST design, error handling, and production debugging"
+                  />
+                </div>
               </div>
-              <button className="btn btn-gold btn-sm" onClick={addRequirement}>
+
+              <button
+                type="button"
+                className="btn btn-secondary min-h-[44px] w-full sm:w-auto mt-3 inline-flex items-center justify-center gap-1.5"
+                onClick={handleAddRequirement}
+                disabled={reqSaveStatus === 'saving'}
+              >
                 <Plus size={14} /> Add Requirement
               </button>
             </div>
 
-            {/* Requirements Table */}
-            {requirements.length > 0 && (
-              <div className="table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Requirement</th>
-                      <th>Category</th>
-                      <th>Importance</th>
-                      <th>Priority</th>
-                      <th>Proficiency</th>
-                      <th>Method</th>
-                      <th style={{ textAlign: 'right' }}>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {requirements.map(req => (
-                      <tr key={req.id}>
-                        <td className="td-mono font-bold text-amber-800">{req.id}</td>
-                        <td className="font-bold text-slate-900">{req.name}</td>
-                        <td><span className="badge badge-gray">{req.category}</span></td>
-                        <td>
-                          <span className={`badge ${req.type === 'Required' ? 'badge-red' : 'badge-blue'}`}>
-                            {req.type}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`badge ${req.priority === 'High' ? 'badge-yellow' : 'badge-gray'}`}>
-                            {req.priority}
-                          </span>
-                        </td>
-                        <td className="td-muted font-medium">{req.proficiency}</td>
-                        <td className="td-muted text-xs font-semibold">{req.method}</td>
-                        <td style={{ textAlign: 'right' }}>
-                          <button
-                            className="btn btn-ghost btn-sm btn-icon text-red-600 hover:bg-red-50"
-                            onClick={() => removeRequirement(req.id)}
-                            title="Remove requirement"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {requirements.length === 0 && (
-              <div className="text-center py-8 text-slate-400 text-sm">
-                No requirements added yet. Click &ldquo;Generate AI Suggestions&rdquo; above or add requirements manually.
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* STEP 3: Assessment Configuration */}
-      {currentStep === 3 && (
-        <div className="card">
-          <div className="card-header">
+            {/* Editable Requirement Cards */}
             <div>
-              <h2 className="card-title flex items-center gap-2">
-                <ClipboardList size={18} className="text-amber-600" />
-                Step 3: Official Assessment Configuration
-              </h2>
-              <p className="card-subtitle">Configure examination rules, attempt limits, passing benchmarks, and candidate instructions.</p>
-            </div>
-            <span className="badge badge-gold">Step 3 of 5</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="form-group md:col-span-2">
-              <label className="form-label">Enable Official Assessment?</label>
-              <div className="flex gap-4 mt-1">
-                <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                  <input
-                    type="radio"
-                    name="assessEnabled"
-                    checked={assessmentConfig.enabled}
-                    onChange={() => setAssessmentConfig({...assessmentConfig, enabled: true, required: true})}
-                    className="w-4 h-4 text-amber-600 focus:ring-amber-500"
-                  />
-                  Yes — Enable structured technical assessment
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer text-sm font-medium">
-                  <input
-                    type="radio"
-                    name="assessEnabled"
-                    checked={!assessmentConfig.enabled}
-                    onChange={() => setAssessmentConfig({...assessmentConfig, enabled: false, required: false})}
-                    className="w-4 h-4 text-amber-600 focus:ring-amber-500"
-                  />
-                  No — Assessment is optional or not needed
-                </label>
-              </div>
-            </div>
-
-            {assessmentConfig.enabled && (
-              <>
-                <div className="form-group">
-                  <label className="form-label">Number of Questions <span className="required">*</span></label>
-                  <input
-                    type="number"
-                    className={`form-input${stepErrors.questionCount ? ' error' : ''}`}
-                    value={assessmentConfig.questionCount}
-                    onChange={e => { setAssessmentConfig({...assessmentConfig, questionCount: parseInt(e.target.value) || 10}); setStepErrors(p => ({...p, questionCount: ''})); }}
-                    min={1}
-                    max={100}
-                  />
-                  <div className="form-hint">Default: 10 questions</div>
-                  {stepErrors.questionCount && <div className="form-error"><AlertCircle size={11}/> {stepErrors.questionCount}</div>}
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Time Limit (minutes) <span className="required">*</span></label>
-                  <input
-                    type="number"
-                    className={`form-input${stepErrors.duration ? ' error' : ''}`}
-                    value={assessmentConfig.duration}
-                    onChange={e => { setAssessmentConfig({...assessmentConfig, duration: parseInt(e.target.value) || 20}); setStepErrors(p => ({...p, duration: ''})); }}
-                    min={5}
-                    max={180}
-                  />
-                  <div className="form-hint">Default: 20 minutes (timer strictly governed by backend)</div>
-                  {stepErrors.duration && <div className="form-error"><AlertCircle size={11}/> {stepErrors.duration}</div>}
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Pass Mark (%) <span className="required">*</span></label>
-                  <input
-                    type="number"
-                    className={`form-input${stepErrors.passMark ? ' error' : ''}`}
-                    value={assessmentConfig.passMark}
-                    onChange={e => { setAssessmentConfig({...assessmentConfig, passMark: parseInt(e.target.value) || 60}); setStepErrors(p => ({...p, passMark: ''})); }}
-                    min={1}
-                    max={100}
-                  />
-                  <div className="form-hint">Default: 60% minimum passing score</div>
-                  {stepErrors.passMark && <div className="form-error"><AlertCircle size={11}/> {stepErrors.passMark}</div>}
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Attempts Allowed <span className="required">*</span></label>
-                  <input
-                    type="number"
-                    className={`form-input${stepErrors.attemptsAllowed ? ' error' : ''}`}
-                    value={assessmentConfig.attemptsAllowed}
-                    onChange={e => { setAssessmentConfig({...assessmentConfig, attemptsAllowed: parseInt(e.target.value) || 2}); setStepErrors(p => ({...p, attemptsAllowed: ''})); }}
-                    min={1}
-                    max={10}
-                  />
-                  <div className="form-hint">Default: 2 attempts</div>
-                  {stepErrors.attemptsAllowed && <div className="form-error"><AlertCircle size={11}/> {stepErrors.attemptsAllowed}</div>}
-                </div>
-
-                <div className="form-group md:col-span-2">
-                  <label className="form-label">Supported Question Types</label>
-                  <div className="flex gap-4 flex-wrap mt-1">
-                    {['MCQ', 'True/False', 'Short Answer'].map(t => (
-                      <label key={t} className="flex items-center gap-1.5 text-xs text-slate-700 font-semibold cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={assessmentConfig.questionTypes.includes(t)}
-                          onChange={e => {
-                            if (e.target.checked) {
-                              setAssessmentConfig({...assessmentConfig, questionTypes: [...assessmentConfig.questionTypes, t]});
-                            } else {
-                              setAssessmentConfig({...assessmentConfig, questionTypes: assessmentConfig.questionTypes.filter(x => x !== t)});
-                            }
-                          }}
-                          className="rounded text-amber-600 focus:ring-amber-500"
-                        />
-                        <span>{t}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="form-group md:col-span-2">
-                  <div className="flex gap-6 flex-wrap">
-                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={assessmentConfig.randomizeQuestions}
-                        onChange={e => setAssessmentConfig({...assessmentConfig, randomizeQuestions: e.target.checked})}
-                        className="rounded text-amber-600 focus:ring-amber-500"
-                      />
-                      <span>Randomize question order for integrity</span>
-                    </label>
-
-                    <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={assessmentConfig.showExplanations}
-                        onChange={e => setAssessmentConfig({...assessmentConfig, showExplanations: e.target.checked})}
-                        className="rounded text-amber-600 focus:ring-amber-500"
-                      />
-                      <span>Show answer explanations after submission</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="form-group md:col-span-2">
-                  <label className="form-label">Assessment Instructions</label>
-                  <textarea
-                    className="form-textarea"
-                    rows={2}
-                    value={assessmentConfig.instructions}
-                    onChange={e => setAssessmentConfig({...assessmentConfig, instructions: e.target.value})}
-                    placeholder="Instructions displayed to candidates prior to initiating timer..."
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="md:col-span-2 p-3 bg-amber-50/60 border border-amber-200/80 rounded-xl text-xs text-amber-900 leading-relaxed flex items-start gap-2">
-              <Info size={14} className="text-amber-700 flex-shrink-0 mt-0.5" />
-              <div>
-                <strong>Official Assessment Rules:</strong> Candidates must complete required Learn and Practice modules before the Official Assessment unlocks. Timers are authoritative and synchronized against the server <code>expires_at</code> timestamp.
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* STEP 4: Candidate Settings */}
-      {currentStep === 4 && (
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title flex items-center gap-2">
-                <UsersIcon size={18} className="text-amber-600" />
-                Step 4: Candidate Eligibility &amp; Readiness Settings
-              </h2>
-              <p className="card-subtitle">Define candidate target requirements, completion gates, minimum coverage threshold, and academic filters.</p>
-            </div>
-            <span className="badge badge-gold">Step 4 of 5</span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="form-group">
-              <label className="form-label">Candidate Type</label>
-              <select
-                className="form-select"
-                value={candidateSettings.candidateType}
-                onChange={e => setCandidateSettings({...candidateSettings, candidateType: e.target.value})}
-              >
-                <option value="All">All Candidates (Students, Graduates &amp; Professionals)</option>
-                <option value="Fresher">Entry Level / Freshers</option>
-                <option value="Student">Current College / University Students</option>
-                <option value="Experienced">Experienced Industry Professionals</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Allowed Degrees / Disciplines</label>
-              <input
-                className="form-input"
-                value={candidateSettings.allowedDegrees}
-                onChange={e => setCandidateSettings({...candidateSettings, allowedDegrees: e.target.value})}
-                placeholder="e.g. B.Tech / B.E., B.Sc CS, MCA, or Equivalent"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Allowed Departments</label>
-              <input
-                className="form-input"
-                value={candidateSettings.allowedDepartments}
-                onChange={e => setCandidateSettings({...candidateSettings, allowedDepartments: e.target.value})}
-                placeholder="e.g. Computer Science, Information Technology, AI/ML"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Graduation Year(s)</label>
-              <input
-                className="form-input"
-                value={candidateSettings.graduationYear}
-                onChange={e => setCandidateSettings({...candidateSettings, graduationYear: e.target.value})}
-                placeholder="e.g. 2024, 2025, 2026 or Any"
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Minimum CGPA (Optional)</label>
-              <input
-                type="number"
-                step="0.1"
-                className={`form-input${stepErrors.minCgpa ? ' error' : ''}`}
-                value={candidateSettings.minCgpa}
-                onChange={e => { setCandidateSettings({...candidateSettings, minCgpa: e.target.value}); setStepErrors(p => ({...p, minCgpa: ''})); }}
-                placeholder="e.g. 6.5 (Leave blank for no CGPA barrier)"
-                min={0}
-                max={10}
-              />
-              <div className="form-hint">CGPA is optional and will not be used as the exclusive eligibility barrier.</div>
-              {stepErrors.minCgpa && <div className="form-error"><AlertCircle size={11}/> {stepErrors.minCgpa}</div>}
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Minimum Coverage Threshold (%) <span className="required">*</span></label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="range"
-                  min={50}
-                  max={100}
-                  step={5}
-                  value={candidateSettings.minCoverage}
-                  onChange={e => setCandidateSettings({...candidateSettings, minCoverage: parseInt(e.target.value) || 80})}
-                  className="w-full accent-amber-600 cursor-pointer"
-                />
-                <span className="font-extrabold text-amber-700 text-sm whitespace-nowrap min-w-[48px] text-right">
-                  {candidateSettings.minCoverage}%
+              <div className="flex items-center justify-between mb-2.5 flex-wrap gap-1">
+                <span className="text-sm font-bold text-slate-900">
+                  Vacancy Requirements ({requirements.length})
                 </span>
-              </div>
-              <div className="form-hint">Minimum competency verification coverage needed to enter the Ready Candidates pool.</div>
-            </div>
-
-            {/* Verification Gates */}
-            <div className="form-group md:col-span-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
-              <label className="form-label font-bold text-slate-800 mb-2">Mandatory Verification Milestones</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={candidateSettings.requireLearn}
-                    onChange={e => setCandidateSettings({...candidateSettings, requireLearn: e.target.checked})}
-                    className="rounded text-amber-600 focus:ring-amber-500"
-                  />
-                  <span>Require Learn completion (Curated Resources)</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={candidateSettings.requirePractice}
-                    onChange={e => setCandidateSettings({...candidateSettings, requirePractice: e.target.checked})}
-                    className="rounded text-amber-600 focus:ring-amber-500"
-                  />
-                  <span>Require Practice completion (Hands-on tasks &amp; Flashcards)</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={candidateSettings.requireAssessment}
-                    onChange={e => setCandidateSettings({...candidateSettings, requireAssessment: e.target.checked})}
-                    className="rounded text-amber-600 focus:ring-amber-500"
-                  />
-                  <span>Require Official Assessment (Proctored benchmark exam)</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={candidateSettings.requireEvidence}
-                    onChange={e => setCandidateSettings({...candidateSettings, requireEvidence: e.target.checked})}
-                    className="rounded text-amber-600 focus:ring-amber-500"
-                  />
-                  <span>Require Evidence Submission (Verified artifacts &amp; repos)</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Allow Candidate In-App Messaging?</label>
-              <select
-                className="form-select"
-                value={candidateSettings.allowCandidateMessaging ? 'yes' : 'no'}
-                onChange={e => setCandidateSettings({...candidateSettings, allowCandidateMessaging: e.target.value === 'yes'})}
-              >
-                <option value="yes">Yes — Verified candidates can message recruiters</option>
-                <option value="no">No — Recruiter review only</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">Max Targets per Candidate</label>
-              <input
-                type="number"
-                className="form-input"
-                value={candidateSettings.maxTargetsPerCandidate}
-                onChange={e => setCandidateSettings({...candidateSettings, maxTargetsPerCandidate: parseInt(e.target.value) || 1})}
-                min={1}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* STEP 5: Review & Submit */}
-      {currentStep === 5 && (
-        <div className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title flex items-center gap-2">
-                <Shield size={18} className="text-amber-600" />
-                Step 5: Review &amp; Submit for Admin Verification
-              </h2>
-              <p className="card-subtitle">Review the complete vacancy and linked blueprint configuration before submitting.</p>
-            </div>
-            <span className="badge badge-gold">Final Step</span>
-          </div>
-
-          <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl mb-6 space-y-3 text-xs">
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Vacancy Title:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">{basicInfo.title || '—'}</span>
-                <button type="button" onClick={() => setCurrentStep(1)} className="text-amber-700 hover:underline text-[11px] font-semibold">Edit</button>
-              </div>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Role Master:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">
-                  {selectedRoleMasterId
-                    ? roleMasters.find(r => r.id === selectedRoleMasterId)?.title || 'Selected Role Master'
-                    : 'Custom Requisition (Auto-generated)'}
-                </span>
-                <button type="button" onClick={() => setCurrentStep(1)} className="text-amber-700 hover:underline text-[11px] font-semibold">Edit</button>
-              </div>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Approved Role Blueprint:</span>
-              <div className="flex items-center gap-2">
-                {approvedBlueprintId ? (
-                  <span className="text-emerald-700 font-bold flex items-center gap-1">
-                    <CheckCircle2 size={13} /> Verified &amp; Linked ({approvedBlueprintId.substring(0, 8)}...)
+                {requirements.length > 0 && (
+                  <span className="text-xs text-slate-500">
+                    {requirements.filter((r) => r.type === 'Required').length} required · {requirements.filter((r) => r.type === 'Preferred').length} preferred
                   </span>
-                ) : (
-                  <span className="text-amber-700 font-bold">None linked (Blueprint must be approved in Step 2)</span>
                 )}
-                <button type="button" onClick={() => setCurrentStep(2)} className="text-amber-700 hover:underline text-[11px] font-semibold">Edit</button>
               </div>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Department:</span>
-              <span className="font-bold text-slate-900">
-                {basicInfo.departmentId
-                  ? departments.find(d => d.id === basicInfo.departmentId)?.name || 'Selected'
-                  : basicInfo.departmentName || 'Auto-created'}
-              </span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Work Location &amp; City:</span>
-              <span className="font-bold text-slate-900">{basicInfo.location} {basicInfo.city ? `(${basicInfo.city})` : ''}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Work Mode:</span>
-              <span className="font-bold text-slate-900">{basicInfo.workMode}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Employment Type:</span>
-              <span className="font-bold text-slate-900">
-                {EMP_OPTIONS.find(o => o.value === basicInfo.employmentType)?.label || basicInfo.employmentType}
-              </span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Experience Required:</span>
-              <span className="font-bold text-slate-900">
-                {EXP_OPTIONS.find(o => o.value === basicInfo.experienceLevel)?.label || basicInfo.experienceLevel}
-              </span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Number of Openings:</span>
-              <span className="font-bold text-slate-900">{basicInfo.openings}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Salary / Stipend:</span>
-              <span className="font-bold text-slate-900">{basicInfo.salaryRange || 'Competitive / Not specified'}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Application Deadline:</span>
-              <span className="font-bold text-slate-900">{basicInfo.deadline ? new Date(basicInfo.deadline).toLocaleDateString() : 'Open until filled'}</span>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Active Requirements:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-amber-700">{requirements.length} requirement{requirements.length !== 1 ? 's' : ''}</span>
-                <button type="button" onClick={() => setCurrentStep(2)} className="text-amber-700 hover:underline text-[11px] font-semibold">Edit</button>
-              </div>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Assessment Settings:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">
-                  {assessmentConfig.enabled
-                    ? `Enabled — ${assessmentConfig.questionCount} Qs (${assessmentConfig.questionTypes.join(', ')}), ${assessmentConfig.duration} mins, Pass mark: ${assessmentConfig.passMark}%, Attempts: ${assessmentConfig.attemptsAllowed}`
-                    : 'Disabled / Optional'}
-                </span>
-                <button type="button" onClick={() => setCurrentStep(3)} className="text-amber-700 hover:underline text-[11px] font-semibold">Edit</button>
-              </div>
-            </div>
-            <div className="flex justify-between border-b pb-2">
-              <span className="text-slate-500">Candidate Eligibility &amp; Coverage:</span>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-900">
-                  Target min coverage: {candidateSettings.minCoverage}% {candidateSettings.minCgpa ? `• Min CGPA: ${candidateSettings.minCgpa}` : ''} {candidateSettings.allowedDegrees ? `• ${candidateSettings.allowedDegrees}` : ''}
-                </span>
-                <button type="button" onClick={() => setCurrentStep(4)} className="text-amber-700 hover:underline text-[11px] font-semibold">Edit</button>
-              </div>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Verification Milestones:</span>
-              <span className="font-bold text-slate-900">
-                {[
-                  candidateSettings.requireLearn && 'Learn',
-                  candidateSettings.requirePractice && 'Practice',
-                  candidateSettings.requireAssessment && 'Assessment',
-                  candidateSettings.requireEvidence && 'Evidence',
-                ].filter(Boolean).join(' + ') || 'Flexible'}
-              </span>
+
+              {requirements.length === 0 ? (
+                <div className="p-6 text-center text-slate-500 text-xs border-2 border-dashed border-slate-200 rounded-xl">
+                  <Target size={22} className="mx-auto mb-2 text-slate-300" />
+                  No requirements added yet. Add one above or import from a saved template.
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  {requirements.map((r) => (
+                    <div
+                      key={r.id}
+                      className={`p-3.5 rounded-xl border ${
+                        r.type === 'Required' ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-white'
+                      }`}
+                    >
+                      {editingReqId === r.id && editDraft ? (
+                        <div className="space-y-2.5">
+                          <input
+                            className="form-input min-h-[44px] w-full"
+                            value={editDraft.name}
+                            onChange={(e) => setEditDraft((d) => d ? { ...d, name: e.target.value } : d)}
+                          />
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <select className="form-select min-h-[44px] w-full" value={editDraft.type} onChange={(e) => setEditDraft((d) => d ? { ...d, type: e.target.value as Requirement['type'] } : d)}>
+                              <option value="Required">Required</option>
+                              <option value="Preferred">Preferred</option>
+                            </select>
+                            <select className="form-select min-h-[44px] w-full" value={editDraft.proficiency} onChange={(e) => setEditDraft((d) => d ? { ...d, proficiency: e.target.value as Requirement['proficiency'] } : d)}>
+                              <option>Basic</option>
+                              <option>Intermediate</option>
+                              <option>Advanced</option>
+                              <option>Expert</option>
+                            </select>
+                            <select className="form-select min-h-[44px] w-full" value={editDraft.method} onChange={(e) => setEditDraft((d) => d ? { ...d, method: e.target.value as Requirement['method'] } : d)}>
+                              {METHOD_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                            </select>
+                          </div>
+                          <input
+                            className="form-input min-h-[44px] w-full"
+                            value={editDraft.description}
+                            onChange={(e) => setEditDraft((d) => d ? { ...d, description: e.target.value } : d)}
+                            placeholder="Short description (optional)"
+                          />
+                          <div className="flex gap-2">
+                            <button type="button" className="btn btn-gold btn-sm min-h-[40px]" onClick={() => handleSaveEditReq(r.id)}>
+                              Save
+                            </button>
+                            <button type="button" className="btn btn-secondary btn-sm min-h-[40px]" onClick={() => { setEditingReqId(null); setEditDraft(null); }}>
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                r.type === 'Required' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                              }`}>
+                                {r.type}
+                              </span>
+                              <span className="font-bold text-sm text-slate-900 break-words">{r.name}</span>
+                            </div>
+                            <div className="text-xs text-slate-500 mt-1">
+                              {r.proficiency} · {METHOD_OPTIONS.find((m) => m.value === r.method)?.label || r.method}
+                            </div>
+                            {r.description && <div className="text-xs text-slate-600 mt-1">{r.description}</div>}
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditReq(r)}
+                              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-500 hover:text-slate-900 rounded-lg"
+                              title="Edit requirement"
+                            >
+                              <Edit3 size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveRequirement(r.id)}
+                              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-400 hover:text-red-600 rounded-lg"
+                              title="Remove requirement"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Validation warnings */}
-          {!basicInfo.title.trim() && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-3 text-red-800 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle size={13} /> Job title is missing. Go back to Step 1.
-            </div>
-          )}
-          {requirements.length === 0 && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg mb-3 text-red-800 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle size={13} /> No requirements added. Go back to Step 2.
-            </div>
-          )}
-
-          {stepErrors.submission && (
-            <div className="p-3 bg-red-50 border border-red-300 rounded-lg mb-3 text-red-900 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle size={14} className="text-red-600 flex-shrink-0" />
-              <span>{stepErrors.submission}</span>
-            </div>
-          )}
-
-          {savedSuccess && (
-            <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-xl mb-6 text-emerald-900 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600" />
-              Vacancy submitted for admin verification! Redirecting to vacancy details...
-            </div>
-          )}
-
-          <div className="flex justify-end gap-3 flex-wrap">
-            <button
-              type="button"
-              className="btn btn-secondary btn-lg"
-              disabled={!basicInfo.title.trim() || savedSuccess || isSubmitting}
-              onClick={handleSaveDraft}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            >
-              Save as Draft
+          <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5">
+            <button type="button" className="btn btn-secondary min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5" onClick={handleBack}>
+              <ArrowLeft size={15} /> Back
             </button>
             <button
               type="button"
-              className="btn btn-gold btn-lg"
-              disabled={!basicInfo.title.trim() || requirements.length === 0 || savedSuccess || isSubmitting}
-              onClick={handleSubmitVerification}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+              className="btn btn-gold min-h-[44px] w-full sm:w-auto sm:min-w-[170px] inline-flex items-center justify-center gap-1.5"
+              onClick={handleStep2Next}
+              disabled={reqSaveStatus === 'saving'}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" /> Submitting...
-                </>
-              ) : (
-                <>
-                  <Shield size={16} /> Submit Vacancy for Admin Verification
-                </>
-              )}
+              {reqSaveStatus === 'saving' ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : <>Save &amp; Continue <ArrowRight size={15} /></>}
             </button>
           </div>
         </div>
       )}
 
-      {/* Sticky Bottom Navigation Bar */}
-      <div className="flex justify-between items-center mt-6 pt-4 border-t border-slate-200">
-        <div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            disabled={!basicInfo.title.trim() || savedSuccess || isSubmitting}
-            onClick={handleSaveDraft}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />} Save as Draft
-          </button>
-        </div>
+      {/* ─── STEP 3: Application Settings ────────────────────── */}
+      {step === 3 && (
+        <div className="flex flex-col gap-4">
+          <div className="card p-4 sm:p-6">
+            <div className="card-header mb-4">
+              <div>
+                <h2 className="card-title flex items-center gap-2">
+                  <UsersIcon size={18} className="text-amber-600" />
+                  Application Settings
+                </h2>
+                <p className="card-subtitle">Set applicant preferences. Candidates are never blocked by training or pre-application tasks.</p>
+              </div>
+            </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
-            disabled={currentStep === 1}
-          >
-            <ArrowLeft size={15} /> Back
-          </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="form-group mb-0">
+                <label className="form-label">Candidate Type</label>
+                <select className="form-select min-h-[44px] w-full" value={appSettings.candidateType} onChange={(e) => setAppSettings((s) => ({ ...s, candidateType: e.target.value }))}>
+                  <option value="All">All candidates</option>
+                  <option value="Student">Students / Freshers</option>
+                  <option value="Experienced">Experienced professionals</option>
+                </select>
+              </div>
 
-          {currentStep < 5 && (
-            <button
-              className="btn btn-gold btn-sm"
-              onClick={handleNext}
-            >
-              Next <ArrowRight size={15} />
+              <div className="form-group mb-0">
+                <label className="form-label">Max Applications per Candidate</label>
+                <select className="form-select min-h-[44px] w-full" value={appSettings.maxApplications} onChange={(e) => setAppSettings((s) => ({ ...s, maxApplications: Number(e.target.value) }))}>
+                  {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
+
+              <div className="form-group mb-0 sm:col-span-2">
+                <label className="form-label">Allowed Degrees / Disciplines <span className="font-normal text-slate-500">(optional)</span></label>
+                <input
+                  className="form-input min-h-[44px] w-full"
+                  value={appSettings.allowedDegrees}
+                  onChange={(e) => setAppSettings((s) => ({ ...s, allowedDegrees: e.target.value }))}
+                  placeholder="e.g. B.E. / B.Tech / MCA / Any relevant equivalent"
+                />
+              </div>
+
+              <div className="form-group mb-0">
+                <label className="form-label">Allowed Departments <span className="font-normal text-slate-500">(optional)</span></label>
+                <input
+                  className="form-input min-h-[44px] w-full"
+                  value={appSettings.allowedDepartments}
+                  onChange={(e) => setAppSettings((s) => ({ ...s, allowedDepartments: e.target.value }))}
+                  placeholder="e.g. CSE, IT, ECE"
+                />
+              </div>
+
+              <div className="form-group mb-0">
+                <label className="form-label">Graduation Years <span className="font-normal text-slate-500">(optional)</span></label>
+                <input
+                  className="form-input min-h-[44px] w-full"
+                  value={appSettings.graduationYear}
+                  onChange={(e) => setAppSettings((s) => ({ ...s, graduationYear: e.target.value }))}
+                  placeholder="e.g. 2024, 2025 or leave blank"
+                />
+              </div>
+
+              <div className="form-group mb-0">
+                <label className="form-label">Minimum CGPA <span className="font-normal text-slate-500">(optional)</span></label>
+                <input
+                  className={`form-input min-h-[44px] w-full${errors.minCgpa ? ' error' : ''}`}
+                  value={appSettings.minCgpa}
+                  onChange={(e) => { setAppSettings((s) => ({ ...s, minCgpa: e.target.value })); setErrors((p) => ({ ...p, minCgpa: '' })); }}
+                  placeholder="e.g. 7.0 (leave blank for none)"
+                />
+                <FieldError msg={errors.minCgpa} />
+              </div>
+
+              <div className="form-group mb-0 sm:col-span-2">
+                <label className="flex items-center gap-3 cursor-pointer text-sm font-semibold text-slate-800 min-h-[44px]">
+                  <input
+                    type="checkbox"
+                    checked={appSettings.allowMessaging}
+                    onChange={(e) => setAppSettings((s) => ({ ...s, allowMessaging: e.target.checked }))}
+                    className="w-5 h-5 accent-amber-600"
+                  />
+                  Allow candidates to message your recruiting team
+                </label>
+              </div>
+
+              <div className="form-group mb-0 sm:col-span-2">
+                <label className="form-label">
+                  Minimum Proof Coverage % <span className="font-normal text-slate-500">(optional — unset by default)</span>
+                </label>
+                <input
+                  className={`form-input min-h-[44px] w-full sm:max-w-[300px]${errors.minCoverage ? ' error' : ''}`}
+                  value={appSettings.minCoverage}
+                  onChange={(e) => { setAppSettings((s) => ({ ...s, minCoverage: e.target.value })); setErrors((p) => ({ ...p, minCoverage: '' })); }}
+                  placeholder="Leave blank (recommended)"
+                />
+                <FieldError msg={errors.minCoverage} />
+                <div className="form-hint flex items-start gap-1.5 mt-1.5">
+                  <Info size={13} className="shrink-0 mt-0.5 text-slate-500" />
+                  <span>
+                    Optional readiness guideline for shortlist visibility only. It does <strong>not</strong> block candidates from applying.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5">
+            <button type="button" className="btn btn-secondary min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5" onClick={handleBack}>
+              <ArrowLeft size={15} /> Back
             </button>
-          )}
+            <button type="button" className="btn btn-gold min-h-[44px] w-full sm:w-auto sm:min-w-[170px] inline-flex items-center justify-center gap-1.5" onClick={handleStep3Next} disabled={saving}>
+              {saving ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : <>Review &amp; Submit <ArrowRight size={15} /></>}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* ─── STEP 4: Review & Submit ──────────────────────────── */}
+      {step === 4 && (
+        <div className="flex flex-col gap-4">
+          <div className="card p-4 sm:p-6">
+            <div className="card-header mb-4">
+              <div>
+                <h2 className="card-title flex items-center gap-2">
+                  <Shield size={18} className="text-amber-600" />
+                  Review &amp; Submit
+                </h2>
+                <p className="card-subtitle">Verify details and preview how candidates will see this vacancy.</p>
+              </div>
+            </div>
+
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 mb-3.5">
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Job Summary</div>
+              <div className="text-base font-extrabold text-slate-900 mb-2">{job.title}</div>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {[
+                  job.workMode,
+                  job.location,
+                  EMP_OPTIONS.find((o) => o.value === job.employmentType)?.label,
+                  EXP_OPTIONS.find((o) => o.value === job.experienceLevel)?.label,
+                  `${job.openings} opening${Number(job.openings) !== 1 ? 's' : ''}`,
+                  job.salaryRange,
+                ].filter(Boolean).map((item, i) => (
+                  <span key={i} className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                    {item}
+                  </span>
+                ))}
+              </div>
+              {job.deadline && <div className="text-xs text-slate-500">Application deadline: {job.deadline}</div>}
+            </div>
+
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 mb-3.5">
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                Requirements Summary ({requirements.length})
+              </div>
+              {requirements.length === 0 ? (
+                <div className="text-red-600 text-xs font-bold">No requirements added. Return to Step 2.</div>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  {requirements.map((r) => (
+                    <div key={r.id} className="flex items-center gap-2 text-xs flex-wrap">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        r.type === 'Required' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
+                      }`}>{r.type}</span>
+                      <span className="font-semibold text-slate-900">{r.name}</span>
+                      <span className="text-slate-500">· {r.proficiency}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 mb-3.5">
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Application Settings</div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  `Candidates: ${appSettings.candidateType}`,
+                  appSettings.allowedDegrees && `Degrees: ${appSettings.allowedDegrees}`,
+                  appSettings.allowedDepartments && `Departments: ${appSettings.allowedDepartments}`,
+                  appSettings.graduationYear && `Graduation: ${appSettings.graduationYear}`,
+                  appSettings.minCgpa && `Min CGPA: ${appSettings.minCgpa}`,
+                  `Max applications: ${appSettings.maxApplications}`,
+                  appSettings.allowMessaging ? 'Messaging: allowed' : 'Messaging: off',
+                  appSettings.minCoverage ? `Readiness guideline: ${appSettings.minCoverage}%` : null,
+                ].filter(Boolean).map((item, i) => (
+                  <span key={i} className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Candidate-facing preview */}
+            <div className="p-4 bg-amber-50/40 rounded-xl border border-amber-200 mb-4">
+              <div className="text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-2">Candidate-Facing Preview</div>
+              <div className="bg-white rounded-lg border border-slate-200 p-3.5 space-y-2">
+                <div className="font-extrabold text-sm text-slate-900">{job.title}</div>
+                <div className="text-xs text-slate-600">{job.workMode} · {job.location} {job.salaryRange ? `· ${job.salaryRange}` : ''}</div>
+                {job.description && <p className="text-xs text-slate-700 line-clamp-3">{job.description}</p>}
+                <div className="text-xs text-slate-600">
+                  <strong>{requirements.length} skill requirement{requirements.length !== 1 ? 's' : ''}:</strong>{' '}
+                  {requirements.slice(0, 5).map((r) => r.name).join(', ')}
+                  {requirements.length > 5 ? ` +${requirements.length - 5} more` : ''}
+                </div>
+                <div className="pt-1">
+                  <span className="inline-flex items-center px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold">
+                    Apply to Vacancy
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900">
+              <strong>Next step:</strong> After you submit, a GenuAI admin reviews and publishes the vacancy so candidates can apply.
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5">
+            <button type="button" className="btn btn-secondary min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5" onClick={handleBack}>
+              <ArrowLeft size={15} /> Back
+            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+              <button type="button" className="btn btn-secondary min-h-[44px] w-full sm:w-auto" onClick={handleSaveDraftOnly}>
+                Save as Draft
+              </button>
+              <button
+                type="button"
+                className="btn btn-gold min-h-[44px] w-full sm:w-auto sm:min-w-[180px] inline-flex items-center justify-center gap-1.5"
+                onClick={handleSubmitForApproval}
+                disabled={submitting || requirements.length === 0}
+              >
+                {submitting ? <><Loader2 size={15} className="animate-spin" /> Submitting...</> : <>Submit for Approval <ArrowRight size={15} /></>}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── STEP 5: Confirmation ────────────────────────────── */}
+      {step === 5 && (
+        <div className="card text-center py-10 px-5 sm:px-8">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 size={30} className="text-emerald-600" />
+          </div>
+          <h2 className="text-xl font-extrabold text-slate-900 mb-2">Vacancy Submitted!</h2>
+          <div className="mb-3 flex justify-center">
+            <span className="px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+              Pending Admin Review
+            </span>
+          </div>
+          <p className="text-sm text-slate-600 max-w-md mx-auto mb-7 leading-relaxed">
+            Your vacancy <strong>{job.title}</strong> with {requirements.length} requirement{requirements.length !== 1 ? 's' : ''} has been submitted.
+            Once an admin approves it, you can publish it and share the application link with candidates.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
+            {vacancyId && (
+              <Link href={`/company/vacancies/${vacancyId}`} className="btn btn-gold min-h-[44px] inline-flex items-center justify-center gap-1.5">
+                <Briefcase size={15} /> View Vacancy
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => { window.location.href = '/company/vacancies/builder'; }}
+              className="btn btn-secondary min-h-[44px] inline-flex items-center justify-center gap-1.5"
+            >
+              <Plus size={15} /> Create Another
+            </button>
+            <Link href="/company/vacancies" className="btn btn-secondary min-h-[44px] inline-flex items-center justify-center">
+              All Vacancies
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function VacancyBuilderPage() {
+  return (
+    <Suspense fallback={<div className="page-content text-center py-12 text-xs text-slate-500">Loading vacancy wizard...</div>}>
+      <VacancyBuilderContent />
+    </Suspense>
   );
 }
