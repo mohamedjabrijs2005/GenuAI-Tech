@@ -659,5 +659,12 @@ describe('Integration: Core Product Spine & Tenant Isolation', () => {
     assert.equal(agAfter.rowCount, 1);
     assert.equal(agAfter.rows[0].name, 'Backend Practical');
     assert.equal(agAfter.rows[0].duration, 45);
+
+    // 6. Submitting vacancy with requirements succeeds without requiring manual AI blueprint approval
+    const submitWithReq = await requestJson(baseUrl, 'POST', `/api/vacancies/${draftId}/submit`, {
+      token: tokens.ownerA,
+    });
+    assert.equal(submitWithReq.status, 200, JSON.stringify(submitWithReq.data));
+    assert.equal(submitWithReq.data.vacancy.status, 'PENDING_ADMIN_REVIEW');
   });
 });

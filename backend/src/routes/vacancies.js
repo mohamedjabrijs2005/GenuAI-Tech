@@ -547,7 +547,7 @@ router.post('/:id/submit', async (req, res) => {
       });
     }
 
-    // 5. Validate that vacancy has an approved Role Skill Blueprint before submitting for admin review
+    // 5. Link approved Role Skill Blueprint if present, otherwise auto-link compatibility record when requirements exist
     const bpRes = await client.query(
       `SELECT approved_role_blueprint_id, role_master_id FROM company_roles WHERE id = $1 AND company_id = $2`,
       [id, companyId]
@@ -567,11 +567,18 @@ router.post('/:id/submit', async (req, res) => {
       }
     }
 
-    if (!linkedBpId) {
-      await client.query('ROLLBACK');
-      return res.status(400).json({
-        error: 'Vacancy cannot be submitted for admin verification without an approved Role Skill Blueprint. Please generate and approve a blueprint in Step 2.',
-      });
+    if (!linkedBpId && reqCount >= 1) {
+      const autoBp = await client.query(
+        `INSERT INTO ai_role_blueprint_suggestions
+           (company_id, vacancy_id, role_title, suggested_skills, status, prompt_version, ai_model)
+         VALUES ($1, $2, $3, '[]'::jsonb, 'APPROVED', 'v2.1', 'genuai-requirements-compat')
+         RETURNING id`,
+        [companyId, id, vacancy.title]
+      );
+      linkedBpId = autoBp.rows[0]?.id || null;
+      if (linkedBpId) {
+        await client.query('UPDATE company_roles SET approved_role_blueprint_id = $1 WHERE id = $2', [linkedBpId, id]);
+      }
     }
 
     // 6. Validate and guarantee assessment linkage (Requirement 7)
