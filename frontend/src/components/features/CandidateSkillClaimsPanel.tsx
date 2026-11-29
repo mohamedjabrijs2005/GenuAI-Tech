@@ -43,7 +43,7 @@ export function CandidateSkillClaimsPanel({
     setLoading(true);
     try {
       const [claimsRes, proofRes, evRes] = await Promise.all([
-        api.get('/candidate/skill-claims'),
+        api.get('/candidate/skill-claims').catch(() => ({ data: { claims: [] } })),
         api.get(`/candidate/skill-claims/targets/${targetId}/proof`).catch(() => ({ data: { skills: [] } })),
         api.get(`/candidate-portal/targets/${targetId}/evidence`).catch(() => ({ data: { evidence: [] } })),
       ]);
@@ -70,7 +70,7 @@ export function CandidateSkillClaimsPanel({
       let claimId = existing?.id;
       if (!claimId) {
         const res = await api.post('/candidate/skill-claims', {
-          claims: [{ skillName, source: 'checklist' }],
+          claims: [{ skillName, source: 'manual' }],
         });
         claimId = res.data?.claims?.[0]?.id;
       }
@@ -158,7 +158,7 @@ export function CandidateSkillClaimsPanel({
       </div>
 
       {/* Requirement-by-Requirement Proof & One-Click Confirm */}
-      {!loading && displayReqs.length > 0 && (
+      {displayReqs.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {displayReqs.map((req) => {
             const proof = findSkillProofForRequirement(proofSkills, req);

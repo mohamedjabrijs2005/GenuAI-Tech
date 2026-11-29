@@ -144,23 +144,21 @@ export default function CandidatesPage() {
 
       {/* Table (Desktop >= 769px) */}
       <div className="table-wrapper desktop-table-only" style={{ overflowX: 'auto', width: '100%' }}>
-        <table style={{ width: '100%', minWidth: 820 }}>
+        <table style={{ width: '100%', tableLayout: 'fixed' }}>
           <thead>
             <tr>
-              <th>Candidate</th>
-              <th>Applied Role</th>
-              <th>Stage</th>
-              <th>Score</th>
-              <th>Evidence</th>
-              <th>Integrity</th>
-              <th>Date</th>
-              <th style={{ textAlign: 'right' }}>Actions</th>
+              <th style={{ width: '24%' }}>Candidate</th>
+              <th style={{ width: '24%' }}>Applied Role</th>
+              <th style={{ width: '13%' }}>Stage</th>
+              <th style={{ width: '8%' }}>Score</th>
+              <th style={{ width: '11%' }}>Evidence</th>
+              <th style={{ width: '20%', textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8}>
+                <td colSpan={6}>
                   <div className="empty-state">
                     <div className="empty-icon"><User size={22} /></div>
                     <div className="empty-title">No candidates match the filter</div>
@@ -172,17 +170,20 @@ export default function CandidatesPage() {
             {filtered.map((c) => (
               <tr key={c.id}>
                 <td>
-                  <div className="flex items-center gap-2.5">
-                    <div className="avatar avatar-sm">
+                  <div className="flex items-center gap-2.5" style={{ minWidth: 0 }}>
+                    <div className="avatar avatar-sm" style={{ flexShrink: 0 }}>
                       {c.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                     </div>
-                    <div>
-                      <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 13.5 }}>{c.name}</div>
-                      <div className="td-muted" style={{ fontSize: 11 }}>{c.email || 'Verified Candidate'}</div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                      <div className="td-muted" style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.email || 'Verified Candidate'}</div>
                     </div>
                   </div>
                 </td>
-                <td className="font-medium">{c.vacancy}</td>
+                <td>
+                  <div className="font-medium" style={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.vacancy}</div>
+                  <div className="td-muted td-mono" style={{ fontSize: 10.5 }}>{c.date}</div>
+                </td>
                 <td>
                   <span className={`badge ${STAGE_COLOR[c.stage] || 'badge-gray'}`}>
                     {c.stage}
@@ -190,7 +191,7 @@ export default function CandidatesPage() {
                 </td>
                 <td>
                   {c.score !== null ? (
-                    <span className="td-mono font-bold" style={{ color: c.score >= 80 ? 'var(--success)' : 'var(--warning)', fontSize: 14 }}>
+                    <span className="td-mono font-bold" style={{ color: c.score >= 80 ? 'var(--success)' : 'var(--warning)', fontSize: 13 }}>
                       {c.score}%
                     </span>
                   ) : (
@@ -198,22 +199,6 @@ export default function CandidatesPage() {
                   )}
                 </td>
                 <td className="td-mono font-semibold">{c.evidence}</td>
-                <td>
-                  {c.integrity === 'clear' ? (
-                    <span className="flex items-center gap-1 text-emerald-600 font-semibold" style={{ fontSize: 12 }}>
-                      <CheckCircle2 size={13} /> Clear
-                    </span>
-                  ) : c.integrity === 'signals' ? (
-                    <span className="flex items-center gap-1 text-amber-600 font-semibold" style={{ fontSize: 12 }}>
-                      <Clock size={13} /> Signals
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-red-600 font-semibold" style={{ fontSize: 12 }}>
-                      Flagged
-                    </span>
-                  )}
-                </td>
-                <td className="td-muted td-mono" style={{ whiteSpace: 'nowrap' }}>{c.date}</td>
                 <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   <div style={{ display: 'inline-flex', gap: 6 }}>
                     <Link href={`/company/candidates/${c.id}`} className="btn btn-gold btn-sm">
@@ -224,7 +209,7 @@ export default function CandidatesPage() {
                       onClick={() => setSelectedCandidate(c)}
                       className="btn btn-secondary btn-sm"
                     >
-                      <span>Quick View</span>
+                      <span>View</span>
                     </button>
                   </div>
                 </td>
