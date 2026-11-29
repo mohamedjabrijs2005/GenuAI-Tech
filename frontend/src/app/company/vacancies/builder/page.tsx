@@ -104,22 +104,27 @@ function FieldError({ msg }: { msg?: string }) {
 
 function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => void }) {
   return (
-    <div className="card mb-6 p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+    <div className="card" style={{ padding: '20px 24px', marginBottom: 24 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
+        <span style={{ fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#b45309' }}>
           Step {current} of 5 — {STEPS[current - 1].title}
         </span>
-        <span className="text-[11px] font-semibold text-slate-500">
+        <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>
           {Math.round((current / 5) * 100)}%
         </span>
       </div>
-      <div className="h-1.5 bg-slate-200 rounded-full mb-3.5 overflow-hidden">
+      <div style={{ height: 6, background: '#e2e8f0', borderRadius: 99, marginBottom: 16, overflow: 'hidden' }}>
         <div
-          className="h-full bg-amber-500 rounded-full transition-all duration-300"
-          style={{ width: `${(current / 5) * 100}%` }}
+          style={{
+            height: '100%',
+            background: '#d97706',
+            borderRadius: 99,
+            width: `${(current / 5) * 100}%`,
+            transition: 'width 0.3s ease',
+          }}
         />
       </div>
-      <div className="flex gap-1.5 flex-wrap">
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {STEPS.map((step) => {
           const done = current > step.id;
           const active = current === step.id;
@@ -129,20 +134,37 @@ function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => 
               type="button"
               onClick={() => done && onGoTo(step.id)}
               disabled={!done && !active}
-              className={`min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-                active
-                  ? 'border-2 border-amber-500 bg-amber-50 text-amber-800'
-                  : done
-                  ? 'border border-slate-200 bg-slate-100 text-slate-700 cursor-pointer hover:bg-slate-200'
-                  : 'border border-slate-200 bg-white text-slate-400 cursor-default'
-              }`}
+              style={{
+                minHeight: 38,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '6px 14px',
+                borderRadius: 99,
+                fontSize: 12.5,
+                fontWeight: 700,
+                border: active ? '2px solid #d97706' : '1px solid #e2e8f0',
+                background: active ? '#fffbeb' : done ? '#f1f5f9' : '#ffffff',
+                color: active ? '#92400e' : done ? '#334155' : '#94a3b8',
+                cursor: done ? 'pointer' : 'default',
+              }}
             >
               <span
-                className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold shrink-0 ${
-                  active ? 'bg-amber-600 text-white' : done ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500'
-                }`}
+                style={{
+                  width: 20,
+                  height: 20,
+                  borderRadius: '50%',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  flexShrink: 0,
+                  background: active ? '#d97706' : done ? '#059669' : '#e2e8f0',
+                  color: active || done ? '#ffffff' : '#64748b',
+                }}
               >
-                {done ? <Check size={10} /> : step.id}
+                {done ? <Check size={11} /> : step.id}
               </span>
               <span className="hidden sm:inline">{step.title}</span>
               <span className="sm:hidden">{step.short}</span>
@@ -696,20 +718,20 @@ function VacancyBuilderContent() {
   }
 
   return (
-    <div className="page-content max-w-[840px] mx-auto px-3 sm:px-6 overflow-x-hidden">
+    <div className="page-content">
       {/* Page Header */}
-      <div className="page-header mb-5">
+      <div className="page-header" style={{ marginBottom: 24 }}>
         <div className="breadcrumbs">
           <Link href="/company/vacancies">Vacancies</Link>
           <span className="breadcrumb-sep">/</span>
           <span className="breadcrumb-current">Create Vacancy</span>
         </div>
-        <div className="page-header-row flex-wrap gap-3">
+        <div className="page-header-row">
           <div>
             <h1 className="page-title">Create a Vacancy</h1>
             <p className="page-subtitle">Post a role in minutes and start reviewing qualified candidates.</p>
           </div>
-          <Link href="/company/vacancies" className="btn btn-secondary min-h-[44px] inline-flex items-center">
+          <Link href="/company/vacancies" className="btn btn-secondary" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
             Cancel
           </Link>
         </div>

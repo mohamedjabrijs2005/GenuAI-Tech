@@ -18,7 +18,7 @@ const BREADCRUMB_MAP: Record<string, string> = {
   '/company/integrity': 'Integrity Review',
   '/company/intelligence': 'Recruiter Intelligence',
   '/company/intelligence/role-intelligence': 'Cross-Company Role Intelligence',
-  '/company/vacancies/builder': 'Guided Vacancy Builder',
+  '/company/vacancies/builder': 'Create Vacancy',
   '/company/reports': 'Intelligence Reports',
   '/company/notifications': 'Live Notifications',
   '/company/agreement': 'Company Agreement',
@@ -35,15 +35,17 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
   const pathname = usePathname();
   const { company } = useAuth();
 
-  // Dynamic candidate detail route support
+  const mappedTitle = BREADCRUMB_MAP[pathname];
   const candidateDetailMatch = pathname.match(/^\/company\/candidates\/(c\d+|[\w-]+)$/);
-  const vacancyDetailMatch = pathname.match(/^\/company\/vacancies\/([\w-]+)$/);
+  const vacancyDetailMatch = !mappedTitle && pathname.match(/^\/company\/vacancies\/([\w-]+)$/);
 
-  const title = candidateDetailMatch
+  const title = mappedTitle
+    ? mappedTitle
+    : candidateDetailMatch
     ? `Candidate Detail`
     : vacancyDetailMatch
     ? `Vacancy Details`
-    : BREADCRUMB_MAP[pathname] || 'Dashboard';
+    : 'Dashboard';
 
   const rawStatus = (company?.verificationStatus || '').toUpperCase();
   const isVerified = rawStatus === 'VERIFIED' || rawStatus === 'APPROVED';
