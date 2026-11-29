@@ -530,22 +530,6 @@ cd frontend
 npm run build
 ```
 
-## 📸 Screenshots
-
-<!-- Add screenshots of the following screens after recording your demo:
-1. Landing page
-2. Student registration
-3. Student dashboard
-4. Career recommendations
-5. Target-role selection
-6. Skill-gap analysis
-7. Evidence submission
-8. Verified skill progress
-9. Learning roadmap
-10. Notifications
-11. Admin dashboard
--->
-
 ## 🚀 Deployment
 
 ### Frontend Deployment
@@ -618,13 +602,10 @@ The platform makes career guidance personalized, explainable, actionable, and me
 | Name | Role |
 |---|---|
 | Mohamed Jabri | Team Lead / Full-Stack Developer |
-| ADD_TEAMMATE_NAME | Frontend Developer |
-| ADD_TEAMMATE_NAME | Backend Developer |
-| ADD_TEAMMATE_NAME | AI / Product Design |
 
 ## 📄 License
 
-This project is created for the ADD_COMPETITION_NAME competition on Unstop.
+This project is created for the AI-Powered Career Development Hackathon competition on Unstop.
 
 ## 🙌 Acknowledgements
 
