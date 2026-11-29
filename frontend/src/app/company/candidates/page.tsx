@@ -143,17 +143,17 @@ export default function CandidatesPage() {
       </div>
 
       {/* Table (Desktop >= 769px) */}
-      <div className="table-wrapper desktop-table-only">
-        <table>
+      <div className="table-wrapper desktop-table-only" style={{ overflowX: 'auto', width: '100%' }}>
+        <table style={{ width: '100%', minWidth: 820 }}>
           <thead>
             <tr>
               <th>Candidate</th>
               <th>Applied Role</th>
               <th>Stage</th>
               <th>Score</th>
-              <th>Evidence Covered</th>
-              <th>Integrity Status</th>
-              <th>Applied Date</th>
+              <th>Evidence</th>
+              <th>Integrity</th>
+              <th>Date</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
@@ -214,14 +214,19 @@ export default function CandidatesPage() {
                   )}
                 </td>
                 <td className="td-muted td-mono" style={{ whiteSpace: 'nowrap' }}>{c.date}</td>
-                <td style={{ textAlign: 'right' }}>
-                  <button
-                    onClick={() => setSelectedCandidate(c)}
-                    className="btn btn-secondary btn-sm"
-                  >
-                    <Eye size={13} />
-                    <span>Review</span>
-                  </button>
+                <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'inline-flex', gap: 6 }}>
+                    <Link href={`/company/candidates/${c.id}`} className="btn btn-gold btn-sm">
+                      <Eye size={13} />
+                      <span>Proof</span>
+                    </Link>
+                    <button
+                      onClick={() => setSelectedCandidate(c)}
+                      className="btn btn-secondary btn-sm"
+                    >
+                      <span>Quick View</span>
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

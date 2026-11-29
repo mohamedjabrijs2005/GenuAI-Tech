@@ -737,8 +737,8 @@ router.get('/targets/:id', authenticate, requireCandidate, async (req, res) => {
     // 4. Evidence submissions
     const evidenceRes = await pool.query(
       `SELECT COUNT(*) as total_evidence,
-              COUNT(*) FILTER (WHERE review_status = 'APPROVED') as approved_evidence,
-              COUNT(*) FILTER (WHERE review_status = 'PENDING_REVIEW') as pending_evidence
+              COUNT(*) FILTER (WHERE review_status IN ('ACCEPTED', 'APPROVED')) as approved_evidence,
+              COUNT(*) FILTER (WHERE review_status IN ('SUBMITTED', 'PENDING_REVIEW', 'UNDER_REVIEW')) as pending_evidence
        FROM evidence
        WHERE target_id = $1 AND candidate_id = $2`,
       [id, candidateId]

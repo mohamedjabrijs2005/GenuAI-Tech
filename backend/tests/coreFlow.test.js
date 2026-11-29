@@ -667,4 +667,154 @@ describe('Integration: Core Product Spine & Tenant Isolation', () => {
     assert.equal(submitWithReq.status, 200, JSON.stringify(submitWithReq.data));
     assert.equal(submitWithReq.data.vacancy.status, 'PENDING_ADMIN_REVIEW');
   });
+
+  test('11. Evidence approval stores canonical ACCEPTED, produces Verified proof, updates coverage & shortlist, and v33 migrates legacy APPROVED rows', async () => {
+    // Submit evidence for Target A's second requirement
+    const reqsRes = await pool.query(
+      `SELECT id, name FROM requirements WHERE role_id = $1 ORDER BY created_at ASC`,
+      [ids.vacancyId]
+    );
+    const secondReq = reqsRes.rows[1] || reqsRes.rows[0];
+    assert.ok(secondReq, 'Expected requirement on vacancy');
+
+    const evSubmit = await requestJson(baseUrl, 'POST', `/api/candidate-portal/targets/${ids.targetId}/evidence`, {
+      token: tokens.candA,
+      body: {
+        requirementId: secondReq.id,
+        evidenceType: 'PORTFOLIO',
+        title: 'Batch 1 Canonical Proof Repo',
+        description: 'Production system implementation',
+        url: 'https://github.com/example/batch1-proof',
+      },
+    });
+    assert.equal(evSubmit.status, 201, JSON.stringify(evSubmit.data));
+    const evId = evSubmit.data.evidence.id;
+
+    // Review using legacy alias 'APPROVED' -> must persist canonical 'ACCEPTED'
+    const reviewRes = await requestJson(
+      baseUrl,
+      'POST',
+      `/api/company/vacancies/${ids.vacancyId}/candidates/${ids.targetId}/evidence/${evId}/review`,
+      { token: tokens.ownerA, body: { reviewStatus: 'APPROVED', note: 'Verified portfolio repo' } }
+    );
+    assert.equal(reviewRes.status, 200, JSON.stringify(reviewRes.data));
+    assert.equal(reviewRes.data.evidence.review_status, 'ACCEPTED');
+    assert.ok(reviewRes.data.coverage.supportedCount >= 1);
+    assert.ok(reviewRes.data.coverage.coveragePct > 0);
+
+    // Proof API shows Verified
+    const proofRes = await requestJson(baseUrl, 'GET', `/api/candidate/skill-claims/targets/${ids.targetId}/proof`, {
+      token: tokens.candA,
+    });
+    assert.equal(proofRes.status, 200);
+    const verifiedItem = proofRes.data.skills.find((s) => s.requirementId === secondReq.id);
+    assert.equal(verifiedItem?.proofLevel, 'verified');
+    assert.equal(verifiedItem?.status, 'meets');
+
+    // Shortlist shows Verified
+    const slRes = await requestJson(baseUrl, 'GET', `/api/company/vacancies/${ids.vacancyId}/shortlist`, {
+      token: tokens.ownerA,
+    });
+    assert.equal(slRes.status, 200);
+    const slCand = slRes.data.candidates.find((c) => c.targetId === ids.targetId);
+    const slSkill = slCand?.skills.find((s) => s.requirementId === secondReq.id);
+    assert.equal(slSkill?.proofLevel, 'verified');
+
+    // Legacy migration v33 safely updates any APPROVED rows -> ACCEPTED
+    await pool.query(`UPDATE evidence SET review_status = 'APPROVED' WHERE id = $1`, [evId]);
+    const runV33 = require('../src/database/migrate_v33');
+    await runV33();
+    const afterMig = await pool.query(`SELECT review_status FROM evidence WHERE id = $1`, [evId]);
+    assert.equal(afterMig.rows[0].review_status, 'ACCEPTED');
+  });
+
+  test('12. Assessment invitation responds quickly even when SMTP fails/hangs', async () => {
+    const emailService = require('../src/services/email');
+    emailService.setMockTransporter({
+      // 6s hanging SMTP must NOT block the HTTP response
+      sendMail: () => new Promise((_, reject) => setTimeout(() => reject(new Error('SMTP connection refused')), 6000)),
+    });
+    const t0 = Date.now();
+    try {
+      const invRes = await requestJson(baseUrl, 'POST', '/api/assessments/company/invite', {
+        token: tokens.ownerA,
+        body: {
+          candidateEmail: `cand-a-${runTag}@genuai.test`,
+          vacancyId: ids.vacancyId,
+          targetId: ids.targetId,
+          durationMinutes: 45,
+          assessmentConfig: { title: 'Resilience Invite Test', durationMinutes: 45 },
+        },
+      });
+      const elapsed = Date.now() - t0;
+      assert.equal(invRes.status, 200, JSON.stringify(invRes.data));
+      assert.equal(invRes.data.success, true);
+      assert.ok(elapsed < 5000, `Expected non-blocking response under 5000ms (with 6s SMTP hang), got ${elapsed}ms`);
+    } finally {
+      emailService.resetTransporterForTesting();
+    }
+  });
+
+  test('13. Checklist generation preserves manually added requirements by default', async () => {
+    const customVac = await requestJson(baseUrl, 'POST', '/api/vacancies', {
+      token: tokens.ownerA,
+      body: {
+        title: 'Custom Skills Role',
+        location: 'Remote',
+        workMode: 'Remote',
+        requirements: [
+          { name: 'Rust Systems', category: 'Technical', type: 'Required', priority: 'High' },
+          { name: 'eBPF Tracing', category: 'Infrastructure', type: 'Preferred', priority: 'Medium' },
+        ],
+      },
+    });
+    assert.equal(customVac.status, 201);
+    const customVacId = customVac.data.vacancy.id;
+
+    // Default checklist generate returns suggestions without wiping custom requirements
+    const genRes = await requestJson(baseUrl, 'POST', `/api/vacancies/${customVacId}/checklist/generate`, {
+      token: tokens.ownerA,
+      body: { includeCommon: true },
+    });
+    assert.equal(genRes.status, 201, JSON.stringify(genRes.data));
+    assert.equal(genRes.data.hasExistingRequirements, true);
+    assert.ok(Array.isArray(genRes.data.suggestedItems) && genRes.data.suggestedItems.length > 0);
+    const preservedNames = genRes.data.items.map((i) => i.name);
+    assert.ok(preservedNames.includes('Rust Systems'));
+    assert.ok(preservedNames.includes('eBPF Tracing'));
+
+    // Explicit merge adds suggestions without dropping custom requirements
+    const mergeRes = await requestJson(baseUrl, 'POST', `/api/vacancies/${customVacId}/checklist/generate`, {
+      token: tokens.ownerA,
+      body: { mode: 'merge', items: [{ name: 'Kubernetes', importance: 'PREFERRED' }] },
+    });
+    assert.equal(mergeRes.status, 201);
+    const mergedNames = mergeRes.data.items.map((i) => i.name);
+    assert.ok(mergedNames.includes('Rust Systems'));
+    assert.ok(mergedNames.includes('Kubernetes'));
+  });
+
+  test('14. Target-based candidate appears in GET /api/candidates for owner company and is isolated from Company B', async () => {
+    const candsA = await requestJson(baseUrl, 'GET', '/api/candidates', { token: tokens.ownerA });
+    assert.equal(candsA.status, 200, JSON.stringify(candsA.data));
+    const matched = (candsA.data.candidates || []).find(
+      (c) => c.target_id === ids.targetId || c.application_id === ids.targetId
+    );
+    assert.ok(matched, 'Expected target-based Candidate A application in Company A /api/candidates');
+
+    const detailA = await requestJson(baseUrl, 'GET', `/api/candidates/${ids.targetId}`, { token: tokens.ownerA });
+    assert.equal(detailA.status, 200);
+    assert.ok(Array.isArray(detailA.data.skillProof) && detailA.data.skillProof.length > 0);
+
+    // Company B cannot see or read Company A target via /api/candidates
+    const candsB = await requestJson(baseUrl, 'GET', '/api/candidates', { token: tokens.ownerB });
+    assert.equal(candsB.status, 200);
+    assert.equal(
+      (candsB.data.candidates || []).some((c) => c.target_id === ids.targetId || c.application_id === ids.targetId),
+      false
+    );
+
+    const detailB = await requestJson(baseUrl, 'GET', `/api/candidates/${ids.targetId}`, { token: tokens.ownerB });
+    assert.equal(detailB.status, 404);
+  });
 });

@@ -138,7 +138,54 @@ async function generateChecklist(vacancyId, companyId, user, options = {}) {
     }
 
     const mapped = rawItems.map(mapRequirementRow).filter((x) => x.name);
-    const items = await replaceRequirements(client, vacancyId, companyId, mapped);
+    const existingRes = await client.query(
+      `SELECT * FROM requirements WHERE role_id = $1 AND company_id = $2 ORDER BY display_order ASC, created_at ASC`,
+      [vacancyId, companyId]
+    );
+    const mode = String(options.mode || '').toLowerCase(); // 'suggest' | 'merge' | 'replace'
+
+    // If vacancy already has manually added/custom requirements and mode !== 'replace'/'merge',
+    // return suggestions without overwriting existing requirements.
+    if (existingRes.rowCount > 0 && mode !== 'replace' && mode !== 'merge') {
+      const nextStatus = latest?.status === 'approved' ? 'approved' : 'ai_generated';
+      let checklist = latest;
+      if (!checklist) {
+        const ins = await client.query(
+          `INSERT INTO vacancy_skill_checklists (vacancy_id, company_id, version, status, source)
+           VALUES ($1, $2, 1, $3, 'manual') RETURNING *`,
+          [vacancyId, companyId, nextStatus]
+        );
+        checklist = ins.rows[0];
+      }
+      await client.query('COMMIT');
+      return {
+        checklist,
+        items: existingRes.rows,
+        suggestedItems: mapped,
+        hasExistingRequirements: true,
+      };
+    }
+
+    let items;
+    if (existingRes.rowCount > 0 && mode === 'merge') {
+      const existingNames = new Set(existingRes.rows.map((r) => String(r.name || '').trim().toLowerCase()));
+      const toInsert = mapped.filter((m) => !existingNames.has(m.name.trim().toLowerCase()));
+      const inserted = [];
+      let orderIdx = existingRes.rows.length;
+      for (const item of toInsert) {
+        const ins = await client.query(
+          `INSERT INTO requirements
+           (role_id, company_id, name, description, category, req_type, importance, requirement_type, priority, proficiency, eval_method, display_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 'SKILL', $8, 'Intermediate', 'Official Technical Assessment', $9)
+           RETURNING *`,
+          [vacancyId, companyId, item.name, item.description, item.category, item.reqType, item.importance, item.priority, orderIdx++]
+        );
+        inserted.push(ins.rows[0]);
+      }
+      items = [...existingRes.rows, ...inserted];
+    } else {
+      items = await replaceRequirements(client, vacancyId, companyId, mapped);
+    }
 
     const nextStatus = 'ai_generated';
     let checklist;

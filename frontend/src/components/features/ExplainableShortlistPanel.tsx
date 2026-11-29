@@ -298,14 +298,14 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
         <span style={{ fontSize: 12, fontWeight: 700, color: '#475569', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <Filter size={13} /> Filters:
         </span>
-        <select value={proofLevel} onChange={(e) => setProofLevel(e.target.value)} className="form-select" style={{ height: 32, fontSize: 12, width: 155 }}>
+        <select value={proofLevel} onChange={(e) => setProofLevel(e.target.value)} className="form-select" style={{ height: 38, lineHeight: 'normal', padding: '4px 10px', fontSize: 12, width: 165 }}>
           <option value="">All Proof Levels</option>
           <option value="verified">Has Verified Skill</option>
           <option value="assessed">Has Assessed Skill</option>
           <option value="claimed">Has Claimed Skill</option>
           <option value="not_assessed">Has Not Assessed</option>
         </select>
-        <select value={assessmentStatus} onChange={(e) => setAssessmentStatus(e.target.value)} className="form-select" style={{ height: 32, fontSize: 12, width: 170 }}>
+        <select value={assessmentStatus} onChange={(e) => setAssessmentStatus(e.target.value)} className="form-select" style={{ height: 38, lineHeight: 'normal', padding: '4px 10px', fontSize: 12, width: 180 }}>
           <option value="">All Assessment States</option>
           <option value="invited">Invited to Assessment</option>
           <option value="not_invited">Not Invited Yet</option>
@@ -317,7 +317,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
           onChange={(e) => setMissingSkill(e.target.value)}
           placeholder="Filter by missing skill..."
           className="form-input"
-          style={{ height: 32, fontSize: 12, width: 180 }}
+          style={{ height: 38, fontSize: 12, width: 185 }}
         />
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#334155', cursor: 'pointer' }}>
           <input type="checkbox" checked={trainableOnly} onChange={(e) => setTrainableOnly(e.target.checked)} />

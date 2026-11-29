@@ -63,6 +63,9 @@ function getTransporter() {
     pool: true,
     maxConnections: 3,
     maxMessages: 50,
+    connectionTimeout: parseInt(process.env.SMTP_CONNECTION_TIMEOUT_MS || '5000', 10),
+    greetingTimeout: parseInt(process.env.SMTP_GREETING_TIMEOUT_MS || '5000', 10),
+    socketTimeout: parseInt(process.env.SMTP_SOCKET_TIMEOUT_MS || '8000', 10),
   });
 
   return transporter;
@@ -179,16 +182,22 @@ async function sendEmail({
     return { success: false, reason: 'no_transport', error: errorMsg };
   }
 
+  const sendTimeoutMs = parseInt(process.env.SMTP_SEND_TIMEOUT_MS || '8000', 10);
   let lastError = null;
   for (let attempt = attemptNumber; attempt <= maxAttempts; attempt++) {
     try {
-      const info = await transport.sendMail({
-        from: `"${fromName}" <${fromEmail}>`,
-        to: toName ? `"${toName}" <${to}>` : to,
-        subject,
-        html,
-        text: text || subject,
-      });
+      const info = await Promise.race([
+        transport.sendMail({
+          from: `"${fromName}" <${fromEmail}>`,
+          to: toName ? `"${toName}" <${to}>` : to,
+          subject,
+          html,
+          text: text || subject,
+        }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(`SMTP send timeout after ${sendTimeoutMs}ms`)), sendTimeoutMs)
+        ),
+      ]);
 
       if (jobId) {
         await pool.query(

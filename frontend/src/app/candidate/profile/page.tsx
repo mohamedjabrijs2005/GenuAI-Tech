@@ -177,8 +177,8 @@ export default function CandidateProfilePage() {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err: any) {
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 4000);
+      setSaveSuccess(false);
+      setError(err?.response?.data?.error || 'Failed to save profile to server. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -521,14 +521,15 @@ export default function CandidateProfilePage() {
           </div>
         </div>
 
-        {/* Section 3: General Skills Checklist */}
+        {/* Section 3: General Profile Skills */}
         <div className="card" style={{ padding: '24px' }}>
           <h2 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 8px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
             <Code size={18} style={{ color: 'var(--primary)' }} />
-            <span>General Skills Checklist</span>
+            <span>General Profile Skills (Informational)</span>
           </h2>
           <p style={{ fontSize: 12.5, color: '#64748b', margin: '0 0 14px' }}>
-            List your foundational technical and domain skills. When you create targets, you can link specific proof to each role requirement.
+            Background summary tags only — these do <strong>not</strong> affect job-specific Claimed or Verified proof. To confirm skills and verify evidence for a role, open your{' '}
+            <Link href="/candidate/targets" style={{ color: '#b45309', fontWeight: 700 }}>Target Workspace</Link>.
           </p>
           <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
             <input

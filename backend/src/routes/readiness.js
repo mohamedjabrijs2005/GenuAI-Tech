@@ -619,11 +619,15 @@ router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', asyn
     const companyId = req.companyMembership.company_id;
     const userId = req.user?.id;
     const { vacancyId, targetId, evidenceId } = req.params;
-    const { reviewStatus, note } = req.body; // 'APPROVED' or 'REJECTED'
+    const { reviewStatus, note } = req.body; // canonical 'ACCEPTED' (or legacy alias 'APPROVED'), 'REJECTED', 'LIMITED'
+    const rawStatus = String(reviewStatus || '').toUpperCase();
 
-    if (!['APPROVED', 'REJECTED', 'LIMITED'].includes(reviewStatus)) {
-      return res.status(400).json({ error: 'Invalid review status. Must be APPROVED, REJECTED, or LIMITED.' });
+    if (!['ACCEPTED', 'APPROVED', 'REJECTED', 'LIMITED'].includes(rawStatus)) {
+      return res.status(400).json({ error: 'Invalid review status. Must be ACCEPTED, REJECTED, or LIMITED.' });
     }
+
+    // Never write 'APPROVED' — normalize legacy alias to canonical 'ACCEPTED'
+    const canonicalStatus = rawStatus === 'APPROVED' ? 'ACCEPTED' : rawStatus;
 
     const tRes = await pool.query(
       `SELECT t.id, t.candidate_id FROM targets t WHERE t.id = $1 AND t.vacancy_id = $2 AND t.company_id = $3`,
@@ -633,12 +637,26 @@ router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', asyn
 
     const evUpdate = await pool.query(
       `UPDATE evidence
-       SET review_status = $1, reviewer_note = COALESCE($2, reviewer_note), reviewed_by = $3, reviewed_at = NOW()
+       SET review_status = $1, reviewer_note = COALESCE($2, reviewer_note), reviewed_by = $3, reviewed_at = NOW(), updated_at = NOW()
        WHERE id = $4 AND target_id = $5
        RETURNING *`,
-      [reviewStatus, note || null, userId, evidenceId, targetId]
+      [canonicalStatus, note || null, userId, evidenceId, targetId]
     );
     if (evUpdate.rowCount === 0) return res.status(404).json({ error: 'Evidence not found.' });
+
+    const { logAudit } = require('../services/auditService');
+    await logAudit(pool, {
+      companyId,
+      user: req.user,
+      actorRole: req.companyMembership?.member_role || req.user?.role,
+      action: `EVIDENCE_${canonicalStatus}`,
+      entityType: 'Evidence',
+      entityId: evidenceId,
+      newStatus: canonicalStatus,
+      reason: note || `Recruiter reviewed evidence: ${canonicalStatus}`,
+      details: { targetId, vacancyId, requirementId: evUpdate.rows[0]?.requirement_id || null },
+      ipAddress: req.ip || null,
+    }).catch(() => {});
 
     // Recompute target coverage
     const { recomputeTargetCoverage } = require('../services/evidenceService');

@@ -577,16 +577,6 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
       }
     } catch (_) {}
 
-    const { sendAssessmentInvitation } = require('../services/email');
-    const result = await sendAssessmentInvitation({
-      to: candidateEmail,
-      name: candidateName || 'Candidate',
-      vacancyTitle: vac.title,
-      companyName: vac.company_name,
-      assessmentUrl,
-      durationMinutes: effectiveDuration,
-    });
-
     await logAudit(pool, {
       companyId,
       user: req.user,
@@ -607,11 +597,42 @@ router.post('/company/invite', requireApprovedCompany, async (req, res) => {
       properties: { candidateEmail },
     });
 
+    // Dispatch email asynchronously after persistence so SMTP latency/outages never block the API
+    const { sendAssessmentInvitation } = require('../services/email');
+    setImmediate(() => {
+      sendAssessmentInvitation({
+        to: candidateEmail,
+        name: candidateName || 'Candidate',
+        vacancyTitle: vac.title,
+        companyName: vac.company_name,
+        assessmentUrl,
+        durationMinutes: effectiveDuration,
+      })
+        .then((emailResult) => {
+          if (emailResult && !emailResult.success && !emailResult.dryRun) {
+            console.warn('Assessment invitation email failed:', emailResult.error || emailResult.reason);
+            logAudit(pool, {
+              companyId,
+              user: req.user,
+              actorRole: req.companyMembership.member_role || req.user.role,
+              action: 'ASSESSMENT_INVITE_EMAIL_FAILED',
+              entityType: targetId ? 'Target' : 'Vacancy',
+              entityId: targetId || vacancyId,
+              reason: emailResult.error || emailResult.reason || 'SMTP delivery failed',
+              details: { candidateEmail, reason: emailResult.reason || null },
+            }).catch(() => {});
+          }
+        })
+        .catch((emailErr) => {
+          console.error('Async assessment invite email error:', emailErr.message);
+        });
+    });
+
     return res.json({
       success: true,
-      message: 'Assessment invitation dispatched successfully',
+      message: 'Assessment invitation recorded and queued for delivery',
+      emailDeliveryStatus: 'queued',
       assessmentGroupId,
-      delivery: result,
     });
   } catch (err) {
     console.error('Invite assessment error:', err);

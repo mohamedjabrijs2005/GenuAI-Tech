@@ -206,20 +206,20 @@ export default function TargetCoveragePage() {
       </div>
 
       {/* Coverage Matrix Table */}
-      <div className="card" style={{ padding: '24px' }}>
+      <div className="card" style={{ padding: '24px', minWidth: 0, overflow: 'hidden' }}>
         <h2 style={{ fontSize: 16, fontWeight: 800, margin: '0 0 16px', color: 'var(--text-primary)' }}>
           Requirement Coverage Ledger
         </h2>
 
-        <div className="table-responsive desktop-table-only">
-          <table className="data-table" style={{ width: '100%' }}>
+        <div className="table-responsive desktop-table-only" style={{ overflowX: 'auto', width: '100%' }}>
+          <table className="data-table" style={{ width: '100%', tableLayout: 'fixed', minWidth: 760 }}>
             <thead>
               <tr>
-                <th>Requirement</th>
-                <th>Importance</th>
-                <th>Proof Level (Claimed vs Verified)</th>
-                <th>Submitted Evidence</th>
-                <th style={{ textAlign: 'right' }}>Next Action</th>
+                <th style={{ width: '34%' }}>Requirement</th>
+                <th style={{ width: '12%' }}>Importance</th>
+                <th style={{ width: '18%' }}>Proof Level</th>
+                <th style={{ width: '18%' }}>Submitted Evidence</th>
+                <th style={{ width: '18%', textAlign: 'right' }}>Next Action</th>
               </tr>
             </thead>
             <tbody>

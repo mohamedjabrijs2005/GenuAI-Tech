@@ -244,6 +244,8 @@ module.exports = {
   computeTargetSkillProof,
   computeProofForRequirement,
   computeOverallFit,
+  TRAINABLE_ADJACENCY,
+  normalize,
   ASSESSMENT_PASS_RATIO,
   PROVISIONAL_RATIO,
 };

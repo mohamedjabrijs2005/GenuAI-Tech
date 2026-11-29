@@ -1,5 +1,5 @@
 const pool = require('../database/pool');
-const { computeTargetSkillProof, computeOverallFit } = require('./skillProofService');
+const { computeTargetSkillProof, computeProofForRequirement, computeOverallFit, TRAINABLE_ADJACENCY, normalize } = require('./skillProofService');
 const { recomputeTargetCoverage } = require('./evidenceService');
 const { logAudit } = require('./auditService');
 const { trackEvent } = require('./analyticsService');
@@ -81,18 +81,77 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
   const overrideMap = new Map(overridesRes.rows.map((o) => [o.target_id, o]));
   const outcomeMap = new Map(outcomesRes.rows.map((o) => [o.target_id, o]));
 
+  const targetIds = targetsRes.rows.map((t) => t.id);
+  const candidateIds = Array.from(new Set(targetsRes.rows.map((t) => t.candidate_id)));
+
+  // Batch fetch evidence, assessments, and confirmed claims in parallel (eliminates N+1 queries)
+  let evidenceByTarget = new Map();
+  let assessByTarget = new Map();
+  let claimsByCand = new Map();
+
+  if (targetIds.length > 0) {
+    const [evBatch, assBatch, clBatch] = await Promise.all([
+      pool.query(
+        `SELECT id, target_id, requirement_id, review_status, evidence_type, title
+         FROM evidence
+         WHERE target_id = ANY($1::uuid[]) AND review_status != 'WITHDRAWN'`,
+        [targetIds]
+      ),
+      pool.query(
+        `SELECT aa.target_id, ars.requirement_id, ars.score, ars.max_score, aa.id AS attempt_id, aa.grading_status
+         FROM assessment_requirement_scores ars
+         JOIN assessment_attempts aa ON aa.id = ars.attempt_id
+         WHERE aa.target_id = ANY($1::uuid[]) AND aa.status IN ('SUBMITTED', 'GRADED')`,
+        [targetIds]
+      ),
+      pool.query(
+        `SELECT id, candidate_id, skill_name, source
+         FROM skill_claims
+         WHERE candidate_id = ANY($1::uuid[]) AND confirmed_by_candidate = TRUE AND withdrawn_at IS NULL`,
+        [candidateIds]
+      ),
+    ]);
+
+    for (const row of evBatch.rows) {
+      if (!evidenceByTarget.has(row.target_id)) evidenceByTarget.set(row.target_id, []);
+      evidenceByTarget.get(row.target_id).push(row);
+    }
+    for (const row of assBatch.rows) {
+      if (!assessByTarget.has(row.target_id)) assessByTarget.set(row.target_id, []);
+      assessByTarget.get(row.target_id).push(row);
+    }
+    for (const row of clBatch.rows) {
+      if (!claimsByCand.has(row.candidate_id)) claimsByCand.set(row.candidate_id, []);
+      claimsByCand.get(row.candidate_id).push(row);
+    }
+  }
+
   const candidates = [];
   for (const t of targetsRes.rows) {
-    let proof;
-    try {
-      proof = await computeTargetSkillProof(pool, t.id);
-    } catch (err) {
-      console.error(`Proof computation failed for target ${t.id}:`, err.message);
-      continue;
-    }
-    try {
-      await recomputeTargetCoverage(pool, t.id);
-    } catch (_) { }
+    const evidence = evidenceByTarget.get(t.id) || [];
+    const assessments = assessByTarget.get(t.id) || [];
+    const confirmedClaims = claimsByCand.get(t.candidate_id) || [];
+
+    const strongSkills = new Set(
+      reqsRes.rows.filter((r) => {
+        const p = computeProofForRequirement(r, { evidence, assessments, confirmedClaims });
+        return p.proofLevel === 'verified' || (p.proofLevel === 'assessed' && p.status === 'meets');
+      }).map((r) => normalize(r.name))
+    );
+    const hasStrongAdjacentEvidence = (reqName) => {
+      const adjacency = TRAINABLE_ADJACENCY[normalize(reqName)] || [];
+      return adjacency.some((a) => strongSkills.has(a));
+    };
+
+    const computedSkills = reqsRes.rows.map((req) =>
+      computeProofForRequirement(req, {
+        evidence,
+        assessments,
+        confirmedClaims,
+        hasStrongAdjacentEvidence: hasStrongAdjacentEvidence(req.name),
+      })
+    );
+    const proof = { targetId: t.id, vacancyId, skills: computedSkills };
 
     const skills = proof.skills.map((s) => {
       const checklistItem = checklist.find((c) => c.requirementId === s.requirementId);

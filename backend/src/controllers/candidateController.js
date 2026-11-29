@@ -7,39 +7,84 @@ async function listCandidates(req, res) {
     const companyId = req.companyMembership.company_id;
     const { stage, vacancy } = req.query;
 
-    let query = `
-      SELECT a.id AS application_id, a.status, a.verification_status, a.applied_at,
-             c.id AS candidate_id, c.first_name, c.last_name, c.email, c.phone, c.location,
-             cr.title AS vacancy_title, cr.id AS vacancy_id,
-             d.name AS department_name,
-             ar.overall_score,
-             COUNT(DISTINCT ev.id) FILTER (WHERE ev.status = 'Supporting') AS supporting_evidence,
-             COUNT(DISTINCT req.id) AS total_requirements,
-             COUNT(DISTINCT is2.id) FILTER (WHERE is2.status = 'New') AS integrity_flags
-      FROM applications a
-      JOIN candidates c ON c.id = a.candidate_id
-      JOIN company_roles cr ON cr.id = a.role_id
-      JOIN departments d ON d.id = cr.department_id
-      LEFT JOIN assessment_results ar ON ar.application_id = a.id AND ar.status = 'Completed'
-      LEFT JOIN evidence ev ON ev.application_id = a.id
-      LEFT JOIN requirements req ON req.role_id = a.role_id
-      LEFT JOIN integrity_signals is2 ON is2.application_id = a.id
-      WHERE a.company_id = $1
-    `;
-    const params = [companyId];
-
+    const appParams = [companyId];
+    let appWhere = 'WHERE a.company_id = $1';
     if (stage) {
-      query += ` AND a.status = $${params.length + 1}`;
-      params.push(stage);
+      appWhere += ` AND a.status = $${appParams.length + 1}`;
+      appParams.push(stage);
     }
     if (vacancy) {
-      query += ` AND a.role_id = $${params.length + 1}`;
-      params.push(vacancy);
+      appWhere += ` AND a.role_id = $${appParams.length + 1}`;
+      appParams.push(vacancy);
     }
 
-    query += ' GROUP BY a.id, c.id, cr.id, d.id, ar.overall_score ORDER BY a.applied_at DESC';
-    const result = await pool.query(query, params);
-    return res.json({ candidates: result.rows });
+    const tgtParams = [companyId];
+    let tgtWhere = `WHERE t.company_id = $1 AND t.status NOT IN ('WITHDRAWN', 'CLOSED')`;
+    if (vacancy) {
+      tgtWhere += ` AND t.vacancy_id = $${tgtParams.length + 1}`;
+      tgtParams.push(vacancy);
+    }
+
+    const [appRes, tgtRes] = await Promise.all([
+      pool.query(
+        `SELECT a.id AS application_id, a.status, a.verification_status, a.applied_at,
+                c.id AS candidate_id, c.first_name, c.last_name, c.email, c.phone, c.location,
+                cr.title AS vacancy_title, cr.id AS vacancy_id,
+                d.name AS department_name,
+                ar.overall_score,
+                COUNT(DISTINCT ev.id) FILTER (WHERE ev.review_status = 'ACCEPTED' OR ev.status = 'Supporting') AS supporting_evidence,
+                COUNT(DISTINCT req.id) AS total_requirements,
+                COUNT(DISTINCT is2.id) FILTER (WHERE is2.status = 'New') AS integrity_flags
+         FROM applications a
+         JOIN candidates c ON c.id = a.candidate_id
+         JOIN company_roles cr ON cr.id = a.role_id
+         JOIN departments d ON d.id = cr.department_id
+         LEFT JOIN assessment_results ar ON ar.application_id = a.id AND ar.status = 'Completed'
+         LEFT JOIN evidence ev ON ev.application_id = a.id
+         LEFT JOIN requirements req ON req.role_id = a.role_id
+         LEFT JOIN integrity_signals is2 ON is2.application_id = a.id
+         ${appWhere}
+         GROUP BY a.id, c.id, cr.id, d.id, ar.overall_score
+         ORDER BY a.applied_at DESC`,
+        appParams
+      ),
+      pool.query(
+        `SELECT t.id AS application_id, t.id AS target_id,
+                COALESCE(NULLIF(t.interview_stage, 'not_started'), t.status) AS status,
+                t.created_at AS applied_at,
+                c.id AS candidate_id, c.first_name, c.last_name, c.email, c.phone, c.location,
+                cr.title AS vacancy_title, cr.id AS vacancy_id,
+                COALESCE(d.name, 'General') AS department_name,
+                NULL::numeric AS overall_score,
+                COUNT(DISTINCT ev.id) FILTER (WHERE ev.review_status = 'ACCEPTED') AS supporting_evidence,
+                COUNT(DISTINCT req.id) AS total_requirements,
+                0::int AS integrity_flags
+         FROM targets t
+         JOIN candidates c ON c.id = t.candidate_id
+         JOIN company_roles cr ON cr.id = t.vacancy_id
+         LEFT JOIN departments d ON d.id = cr.department_id
+         LEFT JOIN evidence ev ON ev.target_id = t.id AND ev.review_status != 'WITHDRAWN'
+         LEFT JOIN requirements req ON req.role_id = t.vacancy_id
+         ${tgtWhere}
+         GROUP BY t.id, c.id, cr.id, d.id
+         ORDER BY t.created_at DESC`,
+        tgtParams
+      ),
+    ]);
+
+    const seenKeys = new Set(appRes.rows.map((r) => `${r.candidate_id}:${r.vacancy_id}`));
+    const merged = [...appRes.rows];
+    for (const tr of tgtRes.rows) {
+      const k = `${tr.candidate_id}:${tr.vacancy_id}`;
+      if (!seenKeys.has(k)) {
+        if (!stage || String(tr.status).toLowerCase() === String(stage).toLowerCase()) {
+          merged.push(tr);
+        }
+        seenKeys.add(k);
+      }
+    }
+
+    return res.json({ candidates: merged });
   } catch (err) {
     if (err.code === 'ECONNREFUSED' || err.message?.includes('connect ECONNREFUSED')) {
       return res.json({ candidates: [] });
@@ -83,7 +128,43 @@ async function getCandidateDetail(req, res) {
       pool.query('SELECT * FROM integrity_signals WHERE application_id = $1 ORDER BY signal_time DESC', [appId]),
     ]);
 
-    if (!appRes.rows[0]) return res.status(404).json({ error: 'Application not found' });
+    if (!appRes.rows[0]) {
+      // Fallback to target record (tenant-scoped by company_id) when candidate applied via candidate-portal/targets
+      const tgtRes = await pool.query(
+        `SELECT t.*, t.vacancy_id AS role_id, c.first_name, c.last_name, c.email, c.phone, c.location, c.profile_data,
+                cr.title AS vacancy_title, cr.id AS vacancy_id, COALESCE(d.name, 'General') AS department_name
+         FROM targets t
+         JOIN candidates c ON c.id = t.candidate_id
+         JOIN company_roles cr ON cr.id = t.vacancy_id
+         LEFT JOIN departments d ON d.id = cr.department_id
+         WHERE t.id = $1 AND t.company_id = $2`,
+        [appId, companyId]
+      );
+      if (!tgtRes.rows[0]) return res.status(404).json({ error: 'Application not found' });
+
+      const tgt = tgtRes.rows[0];
+      const [tgtEvRes, tgtProof] = await Promise.all([
+        pool.query(
+          `SELECT ev.*, req.name AS requirement_name, req.category, req.req_type, req.priority, req.proficiency
+           FROM evidence ev
+           LEFT JOIN requirements req ON req.id = ev.requirement_id
+           WHERE ev.target_id = $1 AND ev.review_status != 'WITHDRAWN'
+           ORDER BY ev.created_at DESC`,
+          [tgt.id]
+        ),
+        computeTargetSkillProof(pool, tgt.id).catch(() => ({ skills: [] })),
+      ]);
+
+      return res.json({
+        application: tgt,
+        targetId: tgt.id,
+        assessmentResults: [],
+        evidence: tgtEvRes.rows,
+        interviews: [],
+        integritySignals: [],
+        skillProof: tgtProof?.skills || [],
+      });
+    }
 
     const app = appRes.rows[0];
     let skillProof = [];

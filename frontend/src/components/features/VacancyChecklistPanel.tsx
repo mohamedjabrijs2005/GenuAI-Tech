@@ -34,6 +34,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [newSkill, setNewSkill] = useState('');
   const [newImportance, setNewImportance] = useState<'REQUIRED' | 'PREFERRED'>('REQUIRED');
+  const [suggestedItems, setSuggestedItems] = useState<ChecklistItem[]>([]);
   const [error, setError] = useState('');
 
   const loadChecklist = useCallback(async () => {
@@ -62,9 +63,34 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
       const res = await api.post(`/vacancies/${vacancyId}/checklist/generate`, { includeCommon: true });
       setChecklist(res.data.checklist);
       setItems(res.data.items || []);
-      toast.success('Skill checklist generated from role rules');
+      if (Array.isArray(res.data?.suggestedItems) && res.data.suggestedItems.length > 0) {
+        setSuggestedItems(res.data.suggestedItems);
+        toast.success('Generated suggestions — your existing requirements were preserved.');
+      } else {
+        setSuggestedItems([]);
+        toast.success('Skill checklist generated from role rules');
+      }
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Failed to generate checklist');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleApplySuggestions = async (mode: 'merge' | 'replace') => {
+    if (suggestedItems.length === 0) return;
+    setBusy('generate');
+    try {
+      const res = await api.post(`/vacancies/${vacancyId}/checklist/generate`, {
+        mode,
+        items: suggestedItems,
+      });
+      setChecklist(res.data.checklist);
+      setItems(res.data.items || []);
+      setSuggestedItems([]);
+      toast.success(mode === 'merge' ? 'Suggestions added to existing requirements.' : 'Requirements replaced with generated checklist.');
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || 'Failed to apply suggestions');
     } finally {
       setBusy(null);
     }
@@ -215,6 +241,32 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
       {error && (
         <div style={{ padding: 12, borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
+        </div>
+      )}
+
+      {suggestedItems.length > 0 && !isLocked && (
+        <div className="card" style={{ padding: 16, background: '#fffbeb', border: '1px solid #fde68a' }}>
+          <div style={{ fontSize: 13.5, fontWeight: 800, color: '#92400e', marginBottom: 6 }}>
+            Suggested Skills Draft ({suggestedItems.length}) — Existing requirements were preserved
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+            {suggestedItems.map((s, i) => (
+              <span key={i} style={{ fontSize: 11.5, padding: '2px 8px', borderRadius: 6, background: '#fff', border: '1px solid #fde68a', color: '#78350f', fontWeight: 600 }}>
+                {s.name} ({s.importance || 'REQUIRED'})
+              </span>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => handleApplySuggestions('merge')} disabled={busy !== null} className="btn btn-gold btn-sm">
+              Add Suggestions to Existing
+            </button>
+            <button type="button" onClick={() => handleApplySuggestions('replace')} disabled={busy !== null} className="btn btn-sm" style={{ background: '#dc2626', color: '#fff', border: 'none' }}>
+              Replace Existing Requirements
+            </button>
+            <button type="button" onClick={() => setSuggestedItems([])} disabled={busy !== null} className="btn btn-secondary btn-sm">
+              Cancel
+            </button>
+          </div>
         </div>
       )}
 

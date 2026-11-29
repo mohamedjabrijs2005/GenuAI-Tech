@@ -244,6 +244,7 @@ export default function TargetWorkspacePage() {
       <CandidateSkillClaimsPanel
         targetId={targetId}
         suggestedSkills={requirements.map((r: any) => r.name).filter(Boolean)}
+        requirements={requirements}
       />
 
       {/* ── Role Requirement Checklist ─────────────────────────────────────────── */}
