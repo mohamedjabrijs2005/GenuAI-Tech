@@ -8,7 +8,7 @@ Instead of relying only on a resume or self-reported skills, GenuAI asks student
 
 A screen-recording demonstration of the working project is available here:
 
-**[Watch the GenuAI demo video](ADD_YOUR_VIDEO_LINK_HERE)**
+**[Watch the GenuAI demo video](https://drive.google.com/file/d/1RFGTRvx-oaIDNJNMhk5x3vGTi-qWc5xJ/view?usp=sharing)**
 
 The video demonstrates:
 
