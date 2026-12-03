@@ -12,7 +12,8 @@
     "seed": "node src/database/seed_dev.js",
     "seed:pilot": "node src/database/seed_pilot.js",
     "verify": "node src/database/verify_schema.js",
-    "test:core": "node --test tests/coreFlow.test.js",
+    "test:core": "node --test tests/securityAndHealth.test.js tests/coreFlow.test.js",
+    "test:security": "node --test tests/securityAndHealth.test.js",
     "test": "node ../test_email_and_google_oauth_suite.js"
   },
   "keywords": [],

@@ -3,6 +3,19 @@
   "name": "You are working on the GenuAI",
   "createdAt": "2026-12-03T17:55:06.195Z",
   "filename": "c1ccef89-42ff-4b8f-b109-33b80e6e2989.json",
-  "geminiStarted": false,
-  "messages": []
+  "geminiStarted": true,
+  "messages": [
+    {
+      "id": "4238cf80-9f13-4e82-b52d-cafc176e271f",
+      "role": "user",
+      "content": "You are working on the GenuAI repo (mohamedjabrijs2005/GenuAI-Tech). Node.js/Express + PostgreSQL (Supabase) backend, Next.js + TypeScript frontend, deployed on Render (backend) and Vercel (frontend). Make small, safe, incremental changes. Do not rewrite. After each step, report files changed and the result of the command you ran.\n\nSTEP 1: Secrets\n- backend/src/database/pool.js: remove the hardcoded Supabase fallback URL. Read DATABASE_URL only. If missing, throw a clear error on startup.\n- Search the whole repo (including tests and scripts) for hardcoded passwords, keys, tokens, or connection strings. Replace each with process.env and add a placeholder to backend/.env.example.\n- Ensure .env, .env.local are gitignored (they are). Confirm no secrets are printed in logs.\n\nSTEP 2: Startup guards (backend/src/config/env.js)\n- Refuse to start in production if JWT_SECRET is missing or shorter than 32 characters.\n- Refuse to start if DATABASE_URL is missing.\n\nSTEP 3: Health check\n- Add GET /api/health to backend/src/server.js. Return { status: \"ok\", db: \"ok\"|\"down\", commit: process.env.RENDER_GIT_COMMIT || \"dev\" }. Run a SELECT 1 with a 3-second timeout. Do not expose env values.\n\nSTEP 4: CORS\n- Allow only FRONTEND_URL and localhost:3000 origins. Verify the existing isOriginAllowed logic handles trailing slashes.\n\nSTEP 5: Rate limits\n- Apply stricter limits (for example 10 requests per 15 minutes per IP) to login, register, and password reset routes in backend/src/routes/auth.js. Keep the existing rateLimiter middleware.\n\nSTEP 6: Dependencies\n- Run npm audit in backend and frontend. Fix high and critical issues with npm audit fix. Do not run --force. List any remaining issues.\n\nSTEP 7: Build visibility\n- Add a footer element in the frontend showing the short commit hash from NEXT_PUBLIC_COMMIT_SHA (set from Vercel's VERCEL_GIT_COMMIT_SHA in next.config.ts).\n\nSTEP 8: Tests\n- Run npm test in backend (or npm run test:core). Add a test that GET /api/health returns 200 and that the server refuses to start with a short JWT_SECRET in production.\n\nRULES\n- Never print or commit real secrets.\n- Keep existing API response shapes.\n- If an assumption is needed, state it instead of guessing.\n\nFINAL REPORT: files changed, commands run with results, remaining manual steps (rotate the Supabase password, rotate Gmail and Google secrets, set env vars on Render and Vercel), and risks.",
+      "status": "pending",
+      "model": "gemini-3.8-flash-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-03T17:55:59.604Z",
+      "sender": "ios",
+      "is_cancelled": false
+    }
+  ]
 }

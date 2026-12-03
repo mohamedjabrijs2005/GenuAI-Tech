@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { body, validationResult } = require('express-validator');
 const pool = require('../database/pool');
 const { authenticate } = require('../middleware/auth');
-const { loginLimiter, registerLimiter, forgotPasswordLimiter } = require('../middleware/rateLimiter');
+const { loginLimiter, registerLimiter, forgotPasswordLimiter, resetPasswordLimiter } = require('../middleware/rateLimiter');
 const {
   sendEmail,
   sendEmailVerification,
@@ -19,9 +19,19 @@ const { OAuth2Client } = require('google-auth-library');
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'local-development-only-jwt-secret');
-if (!JWT_SECRET || (process.env.NODE_ENV === 'production' && JWT_SECRET.length < 32)) {
-  throw new Error('JWT_SECRET must be configured with at least 32 characters in production.');
+function getJwtSecret() {
+  const secret = (process.env.JWT_SECRET || '').trim();
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required.');
+  }
+  if (process.env.NODE_ENV === 'production' && secret.length < 32) {
+    throw new Error('JWT_SECRET must be configured with at least 32 characters in production.');
+  }
+  return secret;
+}
+
+if (process.env.NODE_ENV === 'production') {
+  getJwtSecret();
 }
 
 function hashToken(raw) {
@@ -35,7 +45,7 @@ function generateToken(userId, user = {}) {
 function signToken(user) {
   const userId = typeof user === 'object' && user ? user.id : user;
   const tokenVersion = typeof user === 'object' && user ? (user.token_version || 1) : 1;
-  return jwt.sign({ userId, tokenVersion }, JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+  return jwt.sign({ userId, tokenVersion }, getJwtSecret(), { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 }
 
 
@@ -549,6 +559,7 @@ router.post(
 // ============================================================
 router.post(
   '/reset-password',
+  resetPasswordLimiter,
   [
     body('token').notEmpty().withMessage('Reset token is required'),
     body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
@@ -600,6 +611,7 @@ router.post(
 // ============================================================
 router.post(
   '/change-password',
+  resetPasswordLimiter,
   authenticate,
   [
     body('currentPassword').notEmpty().withMessage('Current password is required'),

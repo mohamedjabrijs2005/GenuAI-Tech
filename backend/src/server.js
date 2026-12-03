@@ -40,7 +40,7 @@ app.set('trust proxy', 1);
 // ============================================================
 app.use(helmet({ crossOriginResourcePolicy: false }));
 
-// CORS configuration supporting local dev, Vercel preview/production domains, and FRONTEND_URL
+// CORS configuration allowing only FRONTEND_URL and localhost:3000
 const configuredOrigins = (process.env.FRONTEND_URL || '')
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
@@ -50,17 +50,9 @@ function isOriginAllowed(origin) {
   if (!origin) return true; // allow same-origin, curl, server-to-server
   const cleanOrigin = origin.trim().replace(/\/+$/, '');
 
-  // Exact match from FRONTEND_URL or defaults
+  // Exact match from FRONTEND_URL or localhost:3000
   if (configuredOrigins.includes(cleanOrigin)) return true;
   if (cleanOrigin === 'http://localhost:3000' || cleanOrigin === 'http://127.0.0.1:3000') return true;
-
-  // Allow all Vercel deployments (*.vercel.app)
-  try {
-    const parsed = new URL(cleanOrigin);
-    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true;
-    if (parsed.hostname.endsWith('.vercel.app')) return true;
-    if (parsed.hostname.endsWith('.onrender.com')) return true;
-  } catch (_) {}
 
   return false;
 }
@@ -119,37 +111,27 @@ app.get('/', (req, res) => {
 });
 
 app.get('/api/health', async (req, res) => {
-  let dbStatus = 'disconnected';
-  let dbError = null;
-  let migrationVersion = null;
-  let migrationCount = 0;
+  let db = 'down';
+  let timeoutId;
   try {
     const pool = require('./database/pool');
-    await pool.query('SELECT 1');
-    dbStatus = 'connected';
-    const migRes = await pool.query(
-      `SELECT version FROM schema_migrations ORDER BY applied_at DESC, id DESC LIMIT 1`
-    ).catch(() => null);
-    const countRes = await pool.query(`SELECT COUNT(*)::int AS cnt FROM schema_migrations`).catch(() => null);
-    migrationVersion = migRes?.rows?.[0]?.version || null;
-    migrationCount = countRes?.rows?.[0]?.cnt ?? 0;
-  } catch (e) {
-    dbStatus = 'error';
-    dbError = e.message;
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => reject(new Error('DB health check timeout')), 3000);
+    });
+    await Promise.race([
+      pool.query({ text: 'SELECT 1', query_timeout: 3000 }),
+      timeoutPromise,
+    ]);
+    db = 'ok';
+  } catch (_) {
+    db = 'down';
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
-  const { validateBackendEnv } = require('./config/env');
-  const envReadiness = validateBackendEnv();
-  const isHealthy = dbStatus === 'connected' && envReadiness.dbConfigured && envReadiness.jwtConfigured;
-  res.status(dbStatus === 'connected' ? 200 : 503).json({
-    status: isHealthy ? 'ok' : 'degraded',
-    service: 'GenuAI API',
-    version: '2.0',
-    database: dbStatus,
-    databaseError: dbError,
-    migrationVersion,
-    migrationCount,
-    environment: envReadiness,
-    timestamp: new Date().toISOString()
+  return res.status(200).json({
+    status: 'ok',
+    db,
+    commit: process.env.RENDER_GIT_COMMIT || 'dev',
   });
 });
 
@@ -238,5 +220,7 @@ if (require.main === module || !module.parent) {
     }
   });
 }
+
+app.isOriginAllowed = isOriginAllowed;
 
 module.exports = app;

@@ -5,10 +5,15 @@ const { chromium } = require('patchright');
 const BASE_URL = 'https://genuai-technologies.vercel.app';
 const API_URL = 'https://genuai-backend.onrender.com/api';
 
+const PILOT_TEST_PASSWORD = (process.env.PILOT_TEST_PASSWORD || '').trim();
+if (!PILOT_TEST_PASSWORD) {
+  throw new Error('PILOT_TEST_PASSWORD environment variable is required to run run_full_verification.js');
+}
+
 const ACCOUNTS = {
   owner: {
-    email: 'pilot_owner_1795858760204@genuai.test',
-    password: 'PilotTest_db0072410082628f!',
+    email: process.env.PILOT_OWNER_EMAIL || 'pilot_owner_1795858760204@genuai.test',
+    password: PILOT_TEST_PASSWORD,
     role: 'COMPANY_OWNER',
     name: 'Pilot Owner',
     company: {
@@ -19,8 +24,8 @@ const ACCOUNTS = {
     }
   },
   recruiter: {
-    email: 'pilot_recruiter_1795858760204@genuai.test',
-    password: 'PilotTest_db0072410082628f!',
+    email: process.env.PILOT_RECRUITER_EMAIL || 'pilot_recruiter_1795858760204@genuai.test',
+    password: PILOT_TEST_PASSWORD,
     role: 'COMPANY_RECRUITER',
     name: 'Pilot Recruiter',
     company: {
@@ -31,16 +36,16 @@ const ACCOUNTS = {
     }
   },
   candidate: {
-    email: 'pilot_cand_1795858760204@genuai.test',
-    password: 'PilotTest_db0072410082628f!',
+    email: process.env.PILOT_CANDIDATE_EMAIL || 'pilot_cand_1795858760204@genuai.test',
+    password: PILOT_TEST_PASSWORD,
     role: 'CANDIDATE',
     name: 'Pilot Candidate',
     id: 'd3ed1409-952a-4f68-8c31-c39aa543c915',
     candidateId: '9cd9e343-1090-41cc-8142-94d844fba166'
   },
   admin: {
-    email: 'pilot_admin_1795858760204@genuaiadmin.com',
-    password: 'PilotTest_db0072410082628f!',
+    email: process.env.PILOT_ADMIN_EMAIL || 'pilot_admin_1795858760204@genuaiadmin.com',
+    password: PILOT_TEST_PASSWORD,
     role: 'SUPER_ADMIN',
     name: 'Pilot Admin',
     id: '41ba1b0c-f988-42f0-8738-b5f183b7aa29'

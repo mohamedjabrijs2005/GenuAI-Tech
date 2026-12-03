@@ -85,17 +85,23 @@ async function runPhase2Suite() {
     );
     tokenB = regBRes.data.token;
 
+    const companyAPassword = (process.env.DEV_SEED_COMPANYA_PASSWORD || '').trim();
+    const companyBPassword = (process.env.DEV_SEED_COMPANYB_PASSWORD || '').trim();
+    if (!companyAPassword || !companyBPassword) {
+      throw new Error('DEV_SEED_COMPANYA_PASSWORD and DEV_SEED_COMPANYB_PASSWORD environment variables are required.');
+    }
+
     // 3. Login Company A recruiter
     const compALogin = await request(
       { method: 'POST', path: '/api/auth/login' },
-      { email: 'companya@genuai.test', password: 'CompanyA123!' }
+      { email: 'companya@genuai.test', password: companyAPassword }
     );
     companyAToken = compALogin.data.token;
 
     // 4. Login Company B recruiter
     const compBLogin = await request(
       { method: 'POST', path: '/api/auth/login' },
-      { email: 'companyb@genuai.test', password: 'CompanyB123!' }
+      { email: 'companyb@genuai.test', password: companyBPassword }
     );
     companyBToken = compBLogin.data.token;
 

@@ -14,7 +14,7 @@ const { computeProofForRequirement, computeOverallFit } = require('../src/servic
 function signToken(user) {
   return jwt.sign(
     { userId: user.id, role: user.role, tokenVersion: user.token_version },
-    process.env.JWT_SECRET || 'test-secret-fallback',
+    process.env.JWT_SECRET,
     { expiresIn: '1h' }
   );
 }
@@ -139,7 +139,7 @@ describe('Integration: Core Product Spine & Tenant Isolation', () => {
 
   before(async () => {
     if (!process.env.JWT_SECRET) {
-      process.env.JWT_SECRET = 'test-secret-fallback';
+      process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
     }
 
     // Clean any orphaned rows from prior interrupted runs

@@ -24,11 +24,24 @@ async function seedDev() {
     console.log('🌱 Starting Development Database Seeding...');
     await client.query('BEGIN');
 
-    const adminPass = process.env.DEV_SEED_ADMIN_PASSWORD || 'DevAdmin@2026!';
-    const companyAPass = process.env.DEV_SEED_COMPANYA_PASSWORD || 'DevAlpha@2026!';
-    const companyBPass = process.env.DEV_SEED_COMPANYB_PASSWORD || 'DevBeta@2026!';
-    const pendingPass = process.env.DEV_SEED_PENDING_PASSWORD || 'DevPending@2026!';
-    const candidatePass = process.env.DEV_SEED_CANDIDATE_PASSWORD || 'DevAlex@2026!';
+    const requiredSeedVars = [
+      'DEV_SEED_ADMIN_PASSWORD',
+      'DEV_SEED_COMPANYA_PASSWORD',
+      'DEV_SEED_COMPANYB_PASSWORD',
+      'DEV_SEED_PENDING_PASSWORD',
+      'DEV_SEED_CANDIDATE_PASSWORD',
+    ];
+    for (const key of requiredSeedVars) {
+      if (!(process.env[key] || '').trim()) {
+        throw new Error(`Missing required environment variable for seed_dev: ${key}`);
+      }
+    }
+
+    const adminPass = process.env.DEV_SEED_ADMIN_PASSWORD.trim();
+    const companyAPass = process.env.DEV_SEED_COMPANYA_PASSWORD.trim();
+    const companyBPass = process.env.DEV_SEED_COMPANYB_PASSWORD.trim();
+    const pendingPass = process.env.DEV_SEED_PENDING_PASSWORD.trim();
+    const candidatePass = process.env.DEV_SEED_CANDIDATE_PASSWORD.trim();
 
     const adminHash = await bcrypt.hash(adminPass, 10);
     const companyAHash = await bcrypt.hash(companyAPass, 10);

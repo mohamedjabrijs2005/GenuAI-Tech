@@ -8,7 +8,10 @@ function hashToken(raw) {
   return crypto.createHash('sha256').update(raw).digest('hex');
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || '13091e0263126d73aeb774567b46c8f29316a845209e5cb08234dd8343adcbd3';
+const JWT_SECRET = (process.env.JWT_SECRET || '').trim();
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required to run test_hardening_v2.js');
+}
 
 async function runTests() {
   console.log('============================================================');

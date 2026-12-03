@@ -6,16 +6,23 @@ function validateBackendEnv() {
   const env = process.env.NODE_ENV || 'development';
   const isProd = env === 'production';
 
+  const databaseUrl = (process.env.DATABASE_URL || '').trim();
+  if (!databaseUrl) {
+    const dbMsg = '[ENV] Missing critical environment variable: DATABASE_URL';
+    console.error(dbMsg);
+    throw new Error(dbMsg);
+  }
+
   const requiredInProd = ['DATABASE_URL', 'JWT_SECRET', 'FRONTEND_URL', 'APP_URL'];
   const recommended = ['PORT', 'JWT_EXPIRES_IN', 'DEADLINE_TZ'];
 
   const missingRequired = requiredInProd.filter((k) => !(process.env[k] || '').trim());
   const missingRecommended = recommended.filter((k) => !(process.env[k] || '').trim());
 
-  const hasBrokenRenderHost = (process.env.DATABASE_URL || '').includes('dpg-db4uf0bbc2fs73dlovbg-a');
-
-  if (hasBrokenRenderHost) {
-    console.warn('[ENV] DATABASE_URL points to retired Render host dpg-db4uf0bbc2fs73dlovbg-a; pool.js fallback active. Update Render env var.');
+  const jwtSecret = (process.env.JWT_SECRET || '').trim();
+  const secretIssues = [];
+  if (isProd && jwtSecret && jwtSecret.length < 32) {
+    secretIssues.push('JWT_SECRET must be at least 32 characters in production');
   }
 
   // Check URL scheme in production for FRONTEND_URL and APP_URL
@@ -32,9 +39,10 @@ function validateBackendEnv() {
     }
   }
 
-  if (missingRequired.length > 0 || invalidUrls.length > 0) {
+  if (missingRequired.length > 0 || invalidUrls.length > 0 || secretIssues.length > 0) {
     const issues = [
       missingRequired.length > 0 ? `Missing critical environment variable(s): ${missingRequired.join(', ')}` : null,
+      ...secretIssues,
       ...invalidUrls,
     ].filter(Boolean);
     const msg = `[ENV] ${issues.join('; ')}`;
@@ -42,7 +50,7 @@ function validateBackendEnv() {
       console.error(msg);
       throw new Error(msg);
     } else if (env !== 'test') {
-      console.warn(`${msg} (non-production mode; continuing with fallback where available)`);
+      console.warn(`${msg} (non-production mode)`);
     }
   }
 

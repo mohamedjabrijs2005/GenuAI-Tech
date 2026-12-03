@@ -31,8 +31,18 @@ const forgotPasswordLimiter = makeLimiter({
   legacyHeaders: false,
 });
 
+// Password reset submission / change: 10 per 15 minutes per IP (relaxed in dev/test)
+const resetPasswordLimiter = makeLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 10 : 1000,
+  message: { error: 'Too many password reset attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
   loginLimiter,
   registerLimiter,
   forgotPasswordLimiter,
+  resetPasswordLimiter,
 };

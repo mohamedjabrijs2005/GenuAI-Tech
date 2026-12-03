@@ -85,10 +85,15 @@ async function runFinalCandidateWorkspaceSuite() {
     assert(regBRes.status === 201, 'Candidate B registered successfully');
     tokenB = regBRes.data.token;
 
+    const companyAPassword = (process.env.DEV_SEED_COMPANYA_PASSWORD || '').trim();
+    if (!companyAPassword) {
+      throw new Error('DEV_SEED_COMPANYA_PASSWORD environment variable is required.');
+    }
+
     // 3. Login Company A recruiter
     const compALogin = await request(
       { method: 'POST', path: '/api/auth/login' },
-      { email: 'companya@genuai.test', password: 'CompanyA123!' }
+      { email: 'companya@genuai.test', password: companyAPassword }
     );
     companyAToken = compALogin.data.token;
 

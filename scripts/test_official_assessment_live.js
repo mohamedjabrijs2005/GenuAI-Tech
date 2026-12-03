@@ -3,7 +3,10 @@ const jwt = require('./backend/node_modules/jsonwebtoken');
 require('./backend/node_modules/dotenv').config({ path: require('path').join(__dirname, 'backend/.env') });
 const pool = require('./backend/src/database/pool');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-key-12345';
+const JWT_SECRET = (process.env.JWT_SECRET || '').trim();
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required to run test_official_assessment_live.js');
+}
 const PORT = 4000;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 

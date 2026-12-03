@@ -15,6 +15,8 @@ export const viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const shortCommitSha = (process.env.NEXT_PUBLIC_COMMIT_SHA || 'dev').slice(0, 7);
+
   return (
     <html lang="en">
       <head>
@@ -26,6 +28,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <AuthProvider>
           {children}
+          <footer
+            data-testid="build-version-footer"
+            style={{
+              padding: '8px 16px',
+              textAlign: 'center',
+              fontSize: 11,
+              color: '#64748b',
+              background: '#f8fafc',
+              borderTop: '1px solid #e5e8ef',
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            }}
+          >
+            Build: {shortCommitSha}
+          </footer>
           <Toaster
             position="top-right"
             toastOptions={{

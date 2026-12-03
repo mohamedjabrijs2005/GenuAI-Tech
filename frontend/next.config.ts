@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+const commitSha = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_COMMIT_SHA || "").trim();
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_COMMIT_SHA: commitSha,
+  },
   typescript: {
     ignoreBuildErrors: true,
   },
