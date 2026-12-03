@@ -597,16 +597,10 @@ The platform makes career guidance personalized, explainable, actionable, and me
 - Multilingual support
 - Integration with LinkedIn and GitHub
 
-## 👥 Team
-
-| Name | Role |
-|---|---|
-| Mohamed Jabri | Team Lead / Full-Stack Developer |
-
 ## 📄 License
 
-This project is created for the AI-Powered Career Development Hackathon competition on Unstop.
+This project is created
 
 ## 🙌 Acknowledgements
 
-Thanks to the competition organizers for the opportunity to build an AI-powered career development platform.
+Thanks to the competition organizers for the opportunity to build this!
