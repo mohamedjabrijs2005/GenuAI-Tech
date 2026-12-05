@@ -1,4 +1,4 @@
-# GenuAI — AI-Powered Career Development Platform
+# GenuAI — AI-Powered Career Development and Recruitment Intelligence Platform
 
 GenuAI helps students make better career decisions by turning their skills, interests, and evidence into a personalized career roadmap.
 
@@ -20,8 +20,7 @@ The video demonstrates:
 - Evidence submission and verification
 - Structured learning roadmap
 - Progress tracking
-
-> Note: Replace `ADD_YOUR_VIDEO_LINK_HERE` with a public Google Drive, YouTube, Loom, or other accessible video link. Ensure the video is publicly viewable before submission.
+- Final Human Hiring 
 
 ## 🚀 Live Demo
 
