@@ -14,7 +14,7 @@
     "verify": "node src/database/verify_schema.js",
     "test:core": "node --test tests/securityAndHealth.test.js tests/coreFlow.test.js",
     "test:security": "node --test tests/securityAndHealth.test.js",
-    "test": "node ../test_email_and_google_oauth_suite.js"
+    "test": "node ../scripts/test_email_and_google_oauth_suite.js"
   },
   "keywords": [],
   "author": "GenuAI Technologies",

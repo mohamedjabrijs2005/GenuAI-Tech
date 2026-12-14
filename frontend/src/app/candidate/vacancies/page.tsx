@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useRouter } from 'next/navigation';
 import {
   Compass,
@@ -85,32 +86,32 @@ export default function CandidateVacanciesPage() {
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span
-            style={{
-              padding: '3px 10px',
-              borderRadius: 99,
-              background: 'rgba(5, 150, 105, 0.1)',
-              border: '1px solid rgba(5, 150, 105, 0.25)',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#059669',
-              textTransform: 'uppercase',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-            }}
-          >
-            <ShieldCheck size={12} />
-            Verified Opportunities Only
-          </span>
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
-          Explore Published Vacancies
-        </h1>
-        <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, maxWidth: 650 }}>
-          Browse genuine vacancies from verified companies. Understand the exact role requirements before you commit to creating a Target Workspace.
-        </p>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: 'rgba(5, 150, 105, 0.1)',
+                border: '1px solid rgba(5, 150, 105, 0.25)',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#059669',
+                textTransform: 'uppercase',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <ShieldCheck size={12} />
+              Verified Opportunities Only
+            </span>
+          }
+          title="Explore Published Vacancies"
+          subtitle="Browse genuine vacancies from verified companies. Understand the exact role requirements before you commit to creating a Target Workspace."
+          subtitleStyle={{ maxWidth: 650 }}
+        />
       </div>
 
       {/* Filter & Search Bar */}

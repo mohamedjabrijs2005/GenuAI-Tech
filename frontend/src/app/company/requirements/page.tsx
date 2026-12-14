@@ -80,7 +80,7 @@ export default function RequirementsPage() {
   };
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header with single primary action */}
       <div className="page-header">
         <div className="breadcrumbs">
@@ -93,7 +93,7 @@ export default function RequirementsPage() {
             <h1 className="page-title">
               Role Requirements &amp; Competency Specs
             </h1>
-            <p className="page-subtitle">Define what each role requires — this drives the GenuAI automated assessment &amp; evidence hashing matrix.</p>
+            <p className="page-subtitle">Define what each role requires â€” this drives the GenuAI automated assessment &amp; evidence hashing matrix.</p>
           </div>
           <button onClick={() => setIsAddModalOpen(true)} className="btn btn-gold">
             <Plus size={16} />
@@ -125,7 +125,7 @@ export default function RequirementsPage() {
                   {v.title}
                 </div>
                 <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-                  {v.dept} • {v.openings} opening(s) • {(requirementsMap[v.id] || []).length} criteria
+                  {v.dept} â€¢ {v.openings} opening(s) â€¢ {(requirementsMap[v.id] || []).length} criteria
                 </div>
               </button>
             ))}
@@ -139,10 +139,10 @@ export default function RequirementsPage() {
               <div className="card-header" style={{ marginBottom: 14 }}>
                 <div>
                   <div className="card-title" style={{ fontSize: 16 }}>{selectedVacancy.title}</div>
-                  <div className="card-subtitle">{selectedVacancy.dept} • {selectedVacancy.location || 'Remote'} • {selectedVacancy.openings} Open Position(s)</div>
+                  <div className="card-subtitle">{selectedVacancy.dept} â€¢ {selectedVacancy.location || 'Remote'} â€¢ {selectedVacancy.openings} Open Position(s)</div>
                 </div>
                 <Link href={`/company/vacancies/${selectedVacancy.id}`} className="btn btn-secondary btn-sm">
-                  View Vacancy Details →
+                  View Vacancy Details â†’
                 </Link>
               </div>
 
@@ -172,7 +172,7 @@ export default function RequirementsPage() {
                         </span>
                       </div>
                       <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
-                        Category: {r.category} • Assessed via automated sandbox
+                        Category: {r.category} â€¢ Assessed via automated sandbox
                       </div>
                     </div>
 

@@ -63,10 +63,25 @@ async function getTargetProof(req, res) {
   }
 }
 
+async function getCompanyTargetProof(req, res) {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const proof = await skillClaimService.getCompanyTargetProof(req.params.targetId, companyId);
+    if (!proof) {
+      return sendError(res, { statusCode: 404, error: 'Target not found', code: 'NOT_FOUND' });
+    }
+    return sendSuccess(res, proof);
+  } catch (err) {
+    console.error('Company target proof error:', err);
+    return sendError(res, { statusCode: 500, error: 'Failed to compute proof levels' });
+  }
+}
+
 module.exports = {
   listClaims,
   createClaims,
   confirmClaim,
   withdrawClaim,
   getTargetProof,
+  getCompanyTargetProof,
 };

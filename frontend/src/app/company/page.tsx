@@ -238,7 +238,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="page-content" style={{ background: 'var(--surface)', minHeight: '100vh' }}>
+    <div style={{ background: 'var(--surface)', minHeight: '100vh' }}>
       
       {/* ================= 1. RECRUITER WORKSPACE HEADER ================= */}
       <div style={{
@@ -624,11 +624,11 @@ export default function DashboardPage() {
                   {renderStatusBadge(v.status, v.raw_status)}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                  {v.dept} · {v.location || 'Remote'} · {v.openings} opening{v.openings !== 1 ? 's' : ''}
+                  {v.dept} Â· {v.location || 'Remote'} Â· {v.openings} opening{v.openings !== 1 ? 's' : ''}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
                   <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                    {v.requirement_count ?? 0} reqs · {v.applications ?? 0} candidates
+                    {v.requirement_count ?? 0} reqs Â· {v.applications ?? 0} candidates
                   </span>
                   <Link href={`/company/vacancies/${v.id}`} className="btn btn-secondary btn-sm btn-mobile-full" style={{ fontSize: 12 }}>
                     {v.status === 'draft' ? 'Continue' : 'View'}

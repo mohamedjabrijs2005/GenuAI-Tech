@@ -577,15 +577,36 @@ router.patch('/users/:id/status', async (req, res) => {
 // PATCH /api/admin/users/:id/role
 router.patch('/users/:id/role', async (req, res) => {
   try {
+    if ((req.user?.role || '').toUpperCase() !== 'SUPER_ADMIN') {
+      return res.status(403).json({ error: 'Forbidden: Only SUPER_ADMIN can update user roles' });
+    }
+
     const { id } = req.params;
     const { role, reason } = req.body;
-    if (!role) return res.status(400).json({ error: 'Role is required' });
+    const normalizedRole = String(role || '').trim().toUpperCase();
+    const ALLOWED_USER_ROLES = [
+      'CANDIDATE',
+      'COMPANY_OWNER',
+      'COMPANY_RECRUITER',
+      'COLLEGE',
+      'SUPPORT_ADMIN',
+      'VERIFICATION_ADMIN',
+      'SUPER_ADMIN',
+    ];
+    if (!normalizedRole || !ALLOWED_USER_ROLES.includes(normalizedRole)) {
+      return res.status(400).json({
+        error: `Invalid role '${role}'. Allowed: ${ALLOWED_USER_ROLES.join(', ')}`,
+      });
+    }
 
     const userRes = await pool.query('SELECT * FROM users WHERE id = $1', [id]);
     if (userRes.rowCount === 0) return res.status(404).json({ error: 'User not found' });
     const prevRole = userRes.rows[0].role;
 
-    await pool.query('UPDATE users SET role = $1, updated_at = NOW() WHERE id = $2', [role, id]);
+    await pool.query(
+      'UPDATE users SET role = $1, token_version = COALESCE(token_version, 1) + 1, updated_at = NOW() WHERE id = $2',
+      [normalizedRole, id]
+    );
 
     await pool.query(
       `INSERT INTO audit_logs (actor_user_id, actor_role, action, entity_type, entity_id, old_status, new_status, reason, metadata)
@@ -595,13 +616,13 @@ router.patch('/users/:id/role', async (req, res) => {
         req.user.role || 'SUPER_ADMIN',
         id,
         prevRole,
-        role,
-        reason || `User role updated from ${prevRole} to ${role}`,
+        normalizedRole,
+        reason || `User role updated from ${prevRole} to ${normalizedRole}`,
         JSON.stringify({ targetEmail: userRes.rows[0].email }),
       ]
     );
 
-    return res.json({ success: true, message: `User role updated to ${role}` });
+    return res.json({ success: true, message: `User role updated to ${normalizedRole}` });
   } catch (err) {
     console.error('Admin user role update error:', err);
     return res.status(500).json({ error: 'Failed to update user role' });

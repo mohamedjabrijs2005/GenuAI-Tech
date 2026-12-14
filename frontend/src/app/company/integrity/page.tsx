@@ -109,7 +109,7 @@ export default function IntegrityPage() {
   };
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">
@@ -248,7 +248,7 @@ export default function IntegrityPage() {
             <div className="modal-header">
               <div>
                 <div className="modal-title">Integrity Audit: {selectedIncident.incidentId}</div>
-                <div className="modal-subtitle">{selectedIncident.name} • {selectedIncident.vacancy}</div>
+                <div className="modal-subtitle">{selectedIncident.name} â€¢ {selectedIncident.vacancy}</div>
               </div>
               <button onClick={() => setSelectedIncident(null)} className="btn-icon">
                 <X size={18} />
@@ -337,7 +337,7 @@ export default function IntegrityPage() {
                     ) : (
                       candidatesList.map(c => (
                         <option key={c.id} value={c.id}>
-                          {c.name} — {c.vacancy} ({c.stage})
+                          {c.name} â€” {c.vacancy} ({c.stage})
                         </option>
                       ))
                     )}
@@ -368,10 +368,10 @@ export default function IntegrityPage() {
                     value={newSeverity}
                     onChange={e => setNewSeverity(e.target.value as any)}
                   >
-                    <option value="Low">Low — Informational anomaly</option>
-                    <option value="Medium">Medium — Suspicious activity flag</option>
-                    <option value="High">High — Substantial breach indicator</option>
-                    <option value="Critical">Critical — Immediate review required</option>
+                    <option value="Low">Low â€” Informational anomaly</option>
+                    <option value="Medium">Medium â€” Suspicious activity flag</option>
+                    <option value="High">High â€” Substantial breach indicator</option>
+                    <option value="Critical">Critical â€” Immediate review required</option>
                   </select>
                 </div>
 

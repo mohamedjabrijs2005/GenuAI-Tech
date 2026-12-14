@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { validateFrontendEnv } from './env';
+import { getApiBaseUrl, validateFrontendEnv } from './env';
 
 if (typeof window !== 'undefined') {
   const envCheck = validateFrontendEnv();
@@ -8,30 +8,7 @@ if (typeof window !== 'undefined') {
   }
 }
 
-const getBaseUrl = () => {
-  const configuredUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (configuredUrl) {
-    return configuredUrl.replace(/\/+$/, '');
-  }
-  // In the browser:
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    // Local development: use relative /api (proxied by Next.js to localhost:4000)
-    if (host === 'localhost' || host === '127.0.0.1') {
-      return '/api';
-    }
-    // Production / Deployed environments (Render, Vercel, or custom domains):
-    // Target the live Render backend directly so requests are not lost in reverse proxies
-    return 'https://genuai-backend.onrender.com/api';
-  }
-  const backendUrl = process.env.GENUAI_BACKEND_URL?.trim() || process.env.BACKEND_URL?.trim();
-  if (backendUrl) {
-    return `${backendUrl.replace(/\/+$/, '')}/api`;
-  }
-  return 'https://genuai-backend.onrender.com/api';
-};
-
-const API_BASE = getBaseUrl();
+const API_BASE = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE,

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Target,
@@ -179,9 +180,11 @@ export default function TargetWorkspacePage() {
                 {target.vacancy_status || 'PUBLISHED'}
               </span>
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px', wordBreak: 'break-word' }}>
-              {target.vacancy_title} — {target.company_name}
-            </h1>
+            <PageHeader
+              style={{ marginBottom: 8 }}
+              title={`${target.vacancy_title} — ${target.company_name}`}
+              titleStyle={{ wordBreak: 'break-word' }}
+            />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 12.5, color: 'var(--text-secondary)' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Building2 size={14} />{target.company_name}</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={14} />{target.location || 'Remote'}</span>

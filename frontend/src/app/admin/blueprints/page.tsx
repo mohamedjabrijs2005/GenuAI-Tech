@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { PageHeader } from '@/components/PageHeader';
 import {
   ScrollText,
   Building2,
@@ -81,15 +82,16 @@ export default function AdminBlueprintsPage() {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       {/* Header */}
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <ScrollText size={22} style={{ color: '#b8860b' }} />
-          AI Role Blueprint Governance Console
-        </h1>
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>
-          Platform-level audit and compliance review of AI-generated role blueprints across all tenant companies.
-        </p>
-      </div>
+      <PageHeader
+        style={{ marginBottom: 24 }}
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <ScrollText size={22} style={{ color: '#b8860b' }} />
+            <span>AI Role Blueprint Governance Console</span>
+          </span>
+        }
+        subtitle="Platform-level audit and compliance review of AI-generated role blueprints across all tenant companies."
+      />
 
       {/* Safety Notice */}
       <div

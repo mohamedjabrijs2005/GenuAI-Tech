@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
+import { getApiBaseUrl } from '@/lib/env';
 import toast from 'react-hot-toast';
 
 type UserPersona = 'candidate' | 'company' | 'admin';
@@ -281,11 +282,7 @@ export default function AuthPage() {
     }
 
     // Default OAuth 2.0 redirect flow via GET /api/auth/google
-    // Use api.defaults.baseURL or NEXT_PUBLIC_API_URL or direct Render backend URL
-    const rawApiBase = process.env.NEXT_PUBLIC_API_URL || api.defaults.baseURL || '';
-    const apiBase = (rawApiBase && rawApiBase !== '/api')
-      ? rawApiBase.replace(/\/+$/, '')
-      : 'https://genuai-backend.onrender.com/api';
+    const apiBase = getApiBaseUrl();
     const authUrl = `${apiBase}/auth/google?role=${selectedRole}&returnTo=/login`;
     window.location.href = authUrl;
   };

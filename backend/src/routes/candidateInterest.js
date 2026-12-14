@@ -1,31 +1,9 @@
 const express = require('express');
 const pool = require('../database/pool');
-const { authenticate } = require('../middleware/auth');
-
-function requireCandidate(req, res, next) {
-  const role = (req.user?.role || '').toUpperCase();
-  if (role !== 'CANDIDATE' && role !== 'APPLICANT' && role !== 'USER') {
-    return res.status(403).json({ error: 'Forbidden: Requires Candidate account.' });
-  }
-  next();
-}
+const { authenticate, requireCandidate } = require('../middleware/auth');
 
 const router = express.Router();
 router.use(authenticate, requireCandidate);
-
-// Helper to resolve or create candidate ID from authenticated user
-async function getCandidateId(user) {
-  let candRes = await pool.query('SELECT id FROM candidates WHERE email = $1', [user.email]);
-  if (candRes.rowCount > 0) return candRes.rows[0].id;
-
-  const newCand = await pool.query(
-    `INSERT INTO candidates (first_name, last_name, email, phone, location)
-     VALUES ($1, $2, $3, '—', 'Global')
-     RETURNING id`,
-    [user.first_name || 'Alex', user.last_name || 'Candidate', user.email]
-  );
-  return newCand.rows[0].id;
-}
 
 // ============================================================
 // POST /vacancies/:vacancyId/interest
@@ -113,7 +91,7 @@ router.post('/vacancies/:vacancyId/interest', async (req, res) => {
       vacancyVersionId = newVer.rows[0].id;
     }
 
-    const candidateId = await getCandidateId(req.user);
+    const candidateId = req.candidateId;
 
     // 3. Rule: One interest record per candidate per vacancy version (prevent duplicates)
     const existingInterest = await client.query(
@@ -187,7 +165,7 @@ router.delete('/vacancies/:vacancyId/interest', async (req, res) => {
   }
 
   try {
-    const candidateId = await getCandidateId(req.user);
+    const candidateId = req.candidateId;
 
     const result = await pool.query(
       `UPDATE candidate_interest
@@ -221,7 +199,7 @@ router.delete('/vacancies/:vacancyId/interest', async (req, res) => {
 // ============================================================
 router.get('/interests', async (req, res) => {
   try {
-    const candidateId = await getCandidateId(req.user);
+    const candidateId = req.candidateId;
 
     const result = await pool.query(
       `SELECT ci.id AS interest_id, ci.interest_status, ci.created_at AS interested_at,

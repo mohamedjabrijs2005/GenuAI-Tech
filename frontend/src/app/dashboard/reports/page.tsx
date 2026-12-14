@@ -57,7 +57,7 @@ export default function ReportsPage() {
     setIsLoading(true);
     api.get('/reports/overview')
       .then(r => { if (r.data) setOverview(r.data); })
-      .catch(() => {}) // fallback to empty
+      .catch(() => { }) // fallback to empty
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -105,7 +105,7 @@ export default function ReportsPage() {
                 setIsLoading(true);
                 api.get('/reports/overview')
                   .then(r => setOverview(r.data))
-                  .catch(() => {})
+                  .catch(() => { })
                   .finally(() => {
                     setIsLoading(false);
                     toast.success('Report metrics synchronized');
@@ -197,7 +197,7 @@ export default function ReportsPage() {
                 {pipelineItems.map((p, i) => (
                   <div key={p.status} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ width: 90, fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{p.status}</div>
-                    <Bar value={p.count} max={maxPipelineCount} color={['#4059aa','#2563eb','#7c3aed','#059669','#d97706','#16a34a'][i]} />
+                    <Bar value={p.count} max={maxPipelineCount} color={['#4059aa', '#2563eb', '#7c3aed', '#059669', '#d97706', '#16a34a'][i]} />
                     <div style={{ width: 32, fontSize: 13, fontWeight: 700, textAlign: 'right', color: 'var(--text-primary)' }}>{p.count}</div>
                   </div>
                 ))}
@@ -239,7 +239,7 @@ export default function ReportsPage() {
               <DonutRing pct={Math.round((Number(ev.supporting) / (Number(ev.total_evidence) || 1)) * 100) || 81} color="#2563eb" label="Supporting" />
               <DonutRing pct={Math.round((1 - Number(ev.gap) / (Number(ev.total_evidence) || 1)) * 100) || 93} color="#d4af37" label="No Gaps" />
             </div>
-            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, textAlign: 'center' }}>
+            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
               {[
                 { label: 'Supporting', value: ev.supporting, color: '#059669' },
                 { label: 'Limited', value: ev.limited, color: '#d97706' },

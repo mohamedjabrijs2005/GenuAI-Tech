@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Tags,
   Plus,
@@ -163,12 +164,11 @@ export default function RoleTaxonomyPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              Platform Role Taxonomy
-            </h1>
+      <PageHeader
+        style={{ marginBottom: 0 }}
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span>Platform Role Taxonomy</span>
             <span
               style={{
                 fontSize: '11px',
@@ -181,31 +181,30 @@ export default function RoleTaxonomyPage() {
             >
               Platform Canonical Standard
             </span>
-          </div>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
-            Standardize global role definitions, skill ontology, and evaluation rubrics applied across all corporate tenants.
-          </p>
-        </div>
-
-        <button
-          onClick={() => setIsCreateOpen(true)}
-          style={{
-            padding: '8px 16px',
-            borderRadius: '8px',
-            background: '#b8860b',
-            color: '#ffffff',
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            boxShadow: '0 2px 6px rgba(184, 134, 11, 0.25)',
-          }}
-        >
-          <Plus size={15} /> Add Canonical Role
-        </button>
-      </div>
+          </span>
+        }
+        subtitle="Standardize global role definitions, skill ontology, and evaluation rubrics applied across all corporate tenants."
+        action={
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              background: '#b8860b',
+              color: '#ffffff',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              boxShadow: '0 2px 6px rgba(184, 134, 11, 0.25)',
+            }}
+          >
+            <Plus size={15} /> Add Canonical Role
+          </button>
+        }
+      />
 
       <FilterBar
         searchValue={search}

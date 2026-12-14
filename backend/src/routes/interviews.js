@@ -71,7 +71,7 @@ router.patch('/:id/feedback', async (req, res) => {
     await pool.query(
       `INSERT INTO audit_logs (company_id, user_id, actor_name, actor_email, entity_type, entity_id, action, details)
        VALUES ($1,$2,$3,$4,'interview',$5,'feedback_submitted',$6)`,
-      [companyId, req.user.id, `${req.user.firstName} ${req.user.lastName}`, req.user.email,
+      [companyId, req.user.id, `${req.user.first_name || ''} ${req.user.last_name || ''}`.trim() || req.user.email, req.user.email,
        id, JSON.stringify({ status, overallScore })]
     );
 

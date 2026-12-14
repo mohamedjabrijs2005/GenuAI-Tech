@@ -101,7 +101,7 @@ export default function EvidencePage() {
       evaluationGroup: 'Concurrency & Deadlock Resolution',
       assessmentVersion: 'AG-02 v1.0',
       evidence: 'Resolved memory leak anomaly; deadlock resolution took 2 retry cycles.',
-      integrityContext: '1x Tab Switch detected (2s duration) — Reviewed & Cleared',
+      integrityContext: '1x Tab Switch detected (2s duration) â€” Reviewed & Cleared',
       hash: 'fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9',
       timestamp: '2026-09-22 16:15 UTC',
       gapMitigation: 'Recommend asking candidate to explain race condition mitigation during Technical Interview.',
@@ -149,7 +149,7 @@ export default function EvidencePage() {
   const coveragePercent = Math.round(((supportingCount + limitedCount * 0.5) / requirements.length) * 100);
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">

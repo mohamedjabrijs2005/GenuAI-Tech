@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { PageHeader } from '@/components/PageHeader';
 import { ShieldAlert, CheckCircle2, XCircle, RefreshCw, Clock } from 'lucide-react';
 import { DataTable, Column } from '@/components/admin/DataTable';
 import { PermissionDeniedState } from '@/components/admin/States';
@@ -155,43 +156,41 @@ export default function ModerationCenterPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div className="flex-mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <PageHeader
+        style={{ marginBottom: 0 }}
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <ShieldAlert size={20} style={{ color: '#b45309' }} />
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-              Privacy &amp; Moderation Queue
-            </h1>
+            <span>Privacy &amp; Moderation Queue</span>
+          </span>
+        }
+        subtitle="Review candidate data deletion, correction, and export requests."
+        action={
+          <div className="flex-mobile-col mobile-full" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="form-select mobile-full"
+              style={{ minHeight: 44, fontSize: 12.5 }}
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="in_review">In Review</option>
+              <option value="completed">Completed</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <button
+              type="button"
+              onClick={loadRequests}
+              disabled={loading}
+              className="btn btn-secondary btn-sm btn-mobile-full"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
+            </button>
           </div>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            Review candidate data deletion, correction, and export requests.
-          </p>
-        </div>
-
-        <div className="flex-mobile-col mobile-full" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="form-select mobile-full"
-            style={{ minHeight: 44, fontSize: 12.5 }}
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="in_review">In Review</option>
-            <option value="completed">Completed</option>
-            <option value="rejected">Rejected</option>
-          </select>
-          <button
-            type="button"
-            onClick={loadRequests}
-            disabled={loading}
-            className="btn btn-secondary btn-sm btn-mobile-full"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-          >
-            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       <DataTable columns={columns} data={filtered} keyExtractor={(item) => item.id} />
     </div>

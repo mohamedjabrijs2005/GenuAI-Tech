@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Shield, Clock } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function AdminSecurityComingSoonPage() {
   return (
@@ -12,12 +13,11 @@ export default function AdminSecurityComingSoonPage() {
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 99, background: '#f1f5f9', color: '#475569', fontSize: 11, fontWeight: 700, marginBottom: 12 }}>
         <Clock size={12} /> COMING SOON
       </div>
-      <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 8px', color: 'var(--text-primary)' }}>
-        Security &amp; Session Controls
-      </h1>
-      <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
-        Advanced admin security policies and session management controls are coming soon. RBAC, tenant isolation, and audit logging are active across all API endpoints.
-      </p>
+      <PageHeader
+        title="Security & Session Controls"
+        subtitle="Advanced admin security policies and session management controls are coming soon. RBAC, tenant isolation, and audit logging are active across all API endpoints."
+        style={{ marginBottom: 0, textAlign: 'center' }}
+      />
     </div>
   );
 }

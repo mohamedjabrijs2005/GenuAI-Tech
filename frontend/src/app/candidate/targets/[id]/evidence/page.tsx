@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams } from 'next/navigation';
 import { FileCheck, ArrowLeft, Plus, X, Send, Info, ExternalLink, Trash2 } from 'lucide-react';
 import api from '@/lib/api';
@@ -110,19 +111,22 @@ export default function TargetEvidencePage() {
 
       {/* Header */}
       <div className="card" style={{ background: '#fff', borderRadius: 12, padding: '22px 26px', border: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-        <div className="flex-mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <div style={{ minWidth: 0, flex: '1 1 240px' }}>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span style={{ padding: '3px 10px', borderRadius: 99, background: '#fff7ed', border: '1px solid #fed7aa', fontSize: 11, fontWeight: 700, color: '#c2410c' }}>Evidence Locker</span>
               <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f0fdf4', border: '1px solid #bbf7d0', fontSize: 11, fontWeight: 700, color: '#166534' }}>{active.length} Submitted</span>
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: '4px 0 6px' }}>Evidence Locker</h1>
-            <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>Submit work samples, project links, certificates, and credentials linked to role requirements.</p>
-          </div>
-          <button onClick={() => setShowForm(!showForm)} className="btn btn-gold btn-mobile-full" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            {showForm ? <X size={14} /> : <Plus size={14} />} {showForm ? 'Cancel' : 'Add Evidence'}
-          </button>
-        </div>
+          }
+          title="Evidence Locker"
+          subtitle="Submit work samples, project links, certificates, and credentials linked to role requirements."
+          action={
+            <button onClick={() => setShowForm(!showForm)} className="btn btn-gold btn-mobile-full" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              {showForm ? <X size={14} /> : <Plus size={14} />} {showForm ? 'Cancel' : 'Add Evidence'}
+            </button>
+          }
+        />
       </div>
 
       {/* Policy */}

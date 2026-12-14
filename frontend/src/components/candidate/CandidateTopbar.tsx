@@ -11,12 +11,18 @@ const BREADCRUMB_MAP: Record<string, string> = {
   '/candidate': 'Candidate Overview',
   '/candidate/profile': 'Global Candidate Profile',
   '/candidate/vacancies': 'Explore Published Vacancies',
+  '/candidate/target': 'My Career Targets',
   '/candidate/targets': 'My Career Targets',
   '/candidate/activity': 'Candidate Activity Trail',
+  '/candidate/evidence': 'Evidence Locker',
+  '/candidate/learn': 'Learning Center',
+  '/candidate/practice': 'Practice Center',
   '/candidate/notifications': 'Notifications',
+  '/candidate/onboarding': 'Candidate Onboarding',
   '/candidate/privacy': 'Privacy & Data Separation',
   '/candidate/accessibility': 'Accessibility & Accommodations',
   '/candidate/settings': 'Account Settings',
+  '/candidate/subscription': 'Subscription Plans',
 };
 
 interface CandidateTopbarProps {

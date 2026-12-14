@@ -7,14 +7,24 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext';
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/admin': 'Overview',
+  '/admin/analytics': 'Pilot Funnel Analytics',
+  '/admin/audit': 'Audit Trail',
+  '/admin/blueprints': 'AI Role Blueprints',
+  '/admin/disputes': 'Reports & Disputes',
+  '/admin/evidence': 'Evidence Governance',
+  '/admin/integrity': 'Integrity Review',
+  '/admin/login': 'Admin Sign In',
+  '/admin/moderation': 'Privacy & Moderation',
+  '/admin/notifications': 'Admin Notifications',
+  '/admin/security': 'Security & Sessions',
+  '/admin/settings': 'Settings',
+  '/admin/system': 'System Status',
+  '/admin/taxonomy/assessments': 'Assessment Taxonomy',
+  '/admin/taxonomy/roles': 'Role Taxonomy',
+  '/admin/users': 'User Management',
+  '/admin/verification/assessments': 'Assessment Review',
   '/admin/verification/companies': 'Company Verification',
   '/admin/verification/vacancies': 'Vacancy Moderation',
-  '/admin/verification/assessments': 'Assessment Review',
-  '/admin/users': 'User Management',
-  '/admin/disputes': 'Reports & Disputes',
-  '/admin/integrity': 'Integrity Review',
-  '/admin/audit': 'Audit Trail',
-  '/admin/settings': 'Settings',
 };
 
 interface AdminTopbarProps {

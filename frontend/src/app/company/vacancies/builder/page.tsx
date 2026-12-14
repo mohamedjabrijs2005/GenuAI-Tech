@@ -11,7 +11,7 @@ import {
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
 
-// ─── Types ──────────────────────────────────────────────────────
+// â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface Requirement {
   id: string;
   persisted?: boolean;
@@ -41,7 +41,7 @@ interface RoleMasterItem {
 
 interface Department { id: string; name: string; is_active: boolean; }
 
-// ─── Constants ───────────────────────────────────────────────────
+// â”€â”€â”€ Constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const STEPS = [
   { id: 1, title: 'Job Details',           short: 'Job',      icon: FileText },
   { id: 2, title: 'Skills & Requirements', short: 'Skills',   icon: Target },
@@ -107,7 +107,7 @@ function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => 
     <div className="card" style={{ padding: '20px 24px', marginBottom: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
         <span style={{ fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#b45309' }}>
-          Step {current} of 5 — {STEPS[current - 1].title}
+          Step {current} of 5 â€” {STEPS[current - 1].title}
         </span>
         <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>
           {Math.round((current / 5) * 100)}%
@@ -661,7 +661,7 @@ function VacancyBuilderContent() {
     setStep(3);
   };
 
-  // Step 3 next — persist eligibility settings to vacancy draft
+  // Step 3 next â€” persist eligibility settings to vacancy draft
   const handleStep3Next = async () => {
     if (!validateStep3()) return;
     if (vacancyId) {
@@ -708,7 +708,7 @@ function VacancyBuilderContent() {
 
   if (loadingDraft) {
     return (
-      <div className="page-content flex items-center justify-center min-h-[300px]">
+      <div className="flex items-center justify-center min-h-[300px]">
         <div className="text-center">
           <Loader2 size={24} className="animate-spin mx-auto mb-2 text-amber-600" />
           <div className="text-xs text-slate-500">Loading saved draft...</div>
@@ -718,7 +718,7 @@ function VacancyBuilderContent() {
   }
 
   return (
-    <div className="page-content">
+    <div>
       {/* Page Header */}
       <div className="page-header" style={{ marginBottom: 24 }}>
         <div className="breadcrumbs">
@@ -740,7 +740,7 @@ function VacancyBuilderContent() {
       {/* Stepper */}
       <Stepper current={step} onGoTo={(s) => { if (s < step) setStep(s); }} />
 
-      {/* ─── STEP 1: Job Details ─────────────────────────────── */}
+      {/* â”€â”€â”€ STEP 1: Job Details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {step === 1 && (
         <div className="card p-4 sm:p-6">
           <div className="card-header mb-4">
@@ -773,7 +773,7 @@ function VacancyBuilderContent() {
                   value={job.departmentId}
                   onChange={(e) => setJob((j) => ({ ...j, departmentId: e.target.value, departmentName: '' }))}
                 >
-                  <option value="">— Select or leave blank to auto-create —</option>
+                  <option value="">â€” Select or leave blank to auto-create â€”</option>
                   {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               ) : (
@@ -842,7 +842,7 @@ function VacancyBuilderContent() {
                   className="form-input min-h-[44px] w-full"
                   value={job.salaryRange}
                   onChange={(e) => setJob((j) => ({ ...j, salaryRange: e.target.value }))}
-                  placeholder="e.g. ₹8–12 LPA or Competitive"
+                  placeholder="e.g. â‚¹8â€“12 LPA or Competitive"
                 />
               </div>
             </div>
@@ -892,11 +892,11 @@ function VacancyBuilderContent() {
                       value={selectedRoleMasterId}
                       onChange={(e) => handleSelectRoleMaster(e.target.value)}
                     >
-                      <option value="">— Custom vacancy (default) —</option>
+                      <option value="">â€” Custom vacancy (default) â€”</option>
                       {roleMasters.map((rm) => (
                         <option key={rm.id} value={rm.id}>
                           {rm.title}
-                          {rm.department_name ? ` · ${rm.department_name}` : ''}
+                          {rm.department_name ? ` Â· ${rm.department_name}` : ''}
                           {rm.approved_role_blueprint_id ? ' [Has Approved Template]' : ''}
                           {` (${rm.id.slice(0, 6)})`}
                         </option>
@@ -921,7 +921,7 @@ function VacancyBuilderContent() {
         </div>
       )}
 
-      {/* ─── STEP 2: Skills & Requirements ───────────────────── */}
+      {/* â”€â”€â”€ STEP 2: Skills & Requirements â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {step === 2 && (
         <div className="flex flex-col gap-4">
           <div className="card p-4 sm:p-6">
@@ -975,11 +975,11 @@ function VacancyBuilderContent() {
                     value={selectedBpId}
                     onChange={(e) => handleSelectBlueprint(e.target.value)}
                   >
-                    <option value="">— Select a role template —</option>
+                    <option value="">â€” Select a role template â€”</option>
                     {blueprints.map((bp) => (
                       <option key={bp.id} value={bp.id}>
                         {bp.role_title} ({(bp.suggested_skills || []).length} skills)
-                        {importedTemplateIds.includes(bp.id) ? ' — Imported' : ''}
+                        {importedTemplateIds.includes(bp.id) ? ' â€” Imported' : ''}
                       </option>
                     ))}
                   </select>
@@ -1121,7 +1121,7 @@ function VacancyBuilderContent() {
                 </span>
                 {requirements.length > 0 && (
                   <span className="text-xs text-slate-500">
-                    {requirements.filter((r) => r.type === 'Required').length} required · {requirements.filter((r) => r.type === 'Preferred').length} preferred
+                    {requirements.filter((r) => r.type === 'Required').length} required Â· {requirements.filter((r) => r.type === 'Preferred').length} preferred
                   </span>
                 )}
               </div>
@@ -1189,7 +1189,7 @@ function VacancyBuilderContent() {
                               <span className="font-bold text-sm text-slate-900 break-words">{r.name}</span>
                             </div>
                             <div className="text-xs text-slate-500 mt-1">
-                              {r.proficiency} · {METHOD_OPTIONS.find((m) => m.value === r.method)?.label || r.method}
+                              {r.proficiency} Â· {METHOD_OPTIONS.find((m) => m.value === r.method)?.label || r.method}
                             </div>
                             {r.description && <div className="text-xs text-slate-600 mt-1">{r.description}</div>}
                           </div>
@@ -1236,7 +1236,7 @@ function VacancyBuilderContent() {
         </div>
       )}
 
-      {/* ─── STEP 3: Application Settings ────────────────────── */}
+      {/* â”€â”€â”€ STEP 3: Application Settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {step === 3 && (
         <div className="flex flex-col gap-4">
           <div className="card p-4 sm:p-6">
@@ -1322,7 +1322,7 @@ function VacancyBuilderContent() {
 
               <div className="form-group mb-0 sm:col-span-2">
                 <label className="form-label">
-                  Minimum Proof Coverage % <span className="font-normal text-slate-500">(optional — unset by default)</span>
+                  Minimum Proof Coverage % <span className="font-normal text-slate-500">(optional â€” unset by default)</span>
                 </label>
                 <input
                   className={`form-input min-h-[44px] w-full sm:max-w-[300px]${errors.minCoverage ? ' error' : ''}`}
@@ -1352,7 +1352,7 @@ function VacancyBuilderContent() {
         </div>
       )}
 
-      {/* ─── STEP 4: Review & Submit ──────────────────────────── */}
+      {/* â”€â”€â”€ STEP 4: Review & Submit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {step === 4 && (
         <div className="flex flex-col gap-4">
           <div className="card p-4 sm:p-6">
@@ -1400,7 +1400,7 @@ function VacancyBuilderContent() {
                         r.type === 'Required' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
                       }`}>{r.type}</span>
                       <span className="font-semibold text-slate-900">{r.name}</span>
-                      <span className="text-slate-500">· {r.proficiency}</span>
+                      <span className="text-slate-500">Â· {r.proficiency}</span>
                     </div>
                   ))}
                 </div>
@@ -1432,7 +1432,7 @@ function VacancyBuilderContent() {
               <div className="text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-2">Candidate-Facing Preview</div>
               <div className="bg-white rounded-lg border border-slate-200 p-3.5 space-y-2">
                 <div className="font-extrabold text-sm text-slate-900">{job.title}</div>
-                <div className="text-xs text-slate-600">{job.workMode} · {job.location} {job.salaryRange ? `· ${job.salaryRange}` : ''}</div>
+                <div className="text-xs text-slate-600">{job.workMode} Â· {job.location} {job.salaryRange ? `Â· ${job.salaryRange}` : ''}</div>
                 {job.description && <p className="text-xs text-slate-700 line-clamp-3">{job.description}</p>}
                 <div className="text-xs text-slate-600">
                   <strong>{requirements.length} skill requirement{requirements.length !== 1 ? 's' : ''}:</strong>{' '}
@@ -1473,7 +1473,7 @@ function VacancyBuilderContent() {
         </div>
       )}
 
-      {/* ─── STEP 5: Confirmation ────────────────────────────── */}
+      {/* â”€â”€â”€ STEP 5: Confirmation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       {step === 5 && (
         <div className="card text-center py-10 px-5 sm:px-8">
           <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
@@ -1514,7 +1514,7 @@ function VacancyBuilderContent() {
 
 export default function VacancyBuilderPage() {
   return (
-    <Suspense fallback={<div className="page-content text-center py-12 text-xs text-slate-500">Loading vacancy wizard...</div>}>
+    <Suspense fallback={<div className="text-center py-12 text-xs text-slate-500">Loading vacancy wizard...</div>}>
       <VacancyBuilderContent />
     </Suspense>
   );

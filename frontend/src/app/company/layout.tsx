@@ -76,7 +76,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       />
       <div className="main-content">
         <Topbar onToggleMobileSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)} />
-        <main className="dashboard-main-content" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <main className="dashboard-main-content page-content" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           {children}
         </main>
       </div>

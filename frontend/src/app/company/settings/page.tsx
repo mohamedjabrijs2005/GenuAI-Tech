@@ -128,7 +128,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="page-content">
+    <div>
       <div className="page-header">
         <div className="breadcrumbs">
           <span>Platform</span>

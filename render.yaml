@@ -19,11 +19,27 @@ services:
         value: production
       - key: FRONTEND_URL
         sync: false
+      - key: APP_URL
+        sync: false
+      - key: DEADLINE_TZ
+        value: UTC
       - key: GMAIL_USER
         sync: false
       - key: GMAIL_APP_PASSWORD
         sync: false
+      - key: SMTP_CONNECTION_TIMEOUT_MS
+        value: "5000"
+      - key: SMTP_GREETING_TIMEOUT_MS
+        value: "5000"
+      - key: SMTP_SOCKET_TIMEOUT_MS
+        value: "8000"
+      - key: SMTP_SEND_TIMEOUT_MS
+        value: "10000"
       - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
         sync: false
       - key: ALLOW_DEVELOPMENT_SEED
         value: "false"
@@ -43,6 +59,12 @@ services:
       - key: NODE_OPTIONS
         value: "--max-old-space-size=460"
       - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: GENUAI_BACKEND_URL
         sync: false
       - key: NODE_ENV
         value: production

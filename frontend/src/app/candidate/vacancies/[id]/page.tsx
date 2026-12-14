@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Compass,
@@ -211,7 +212,7 @@ export default function VacancyDetailPage() {
               )}
             </div>
 
-            <h1 style={{ fontSize: 26, fontWeight: 800, margin: '4px 0 10px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>{vacancy.title}</h1>
+            <PageHeader style={{ marginBottom: 10 }} title={vacancy.title} />
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 12.5, color: 'var(--text-secondary)' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>

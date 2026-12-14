@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Bell, Clock } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
 
 export default function AdminNotificationsComingSoonPage() {
   return (
@@ -12,12 +13,11 @@ export default function AdminNotificationsComingSoonPage() {
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 99, background: '#f1f5f9', color: '#475569', fontSize: 11, fontWeight: 700, marginBottom: 12 }}>
         <Clock size={12} /> COMING SOON
       </div>
-      <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 8px', color: 'var(--text-primary)' }}>
-        Admin Notification Center
-      </h1>
-      <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
-        Platform-wide admin notification broadcasts and alert subscriptions are coming soon. Use Company Verification, Vacancy Review, and Privacy Moderation queues for active tasks.
-      </p>
+      <PageHeader
+        title="Admin Notification Center"
+        subtitle="Platform-wide admin notification broadcasts and alert subscriptions are coming soon. Use Company Verification, Vacancy Review, and Privacy Moderation queues for active tasks."
+        style={{ marginBottom: 0, textAlign: 'center' }}
+      />
     </div>
   );
 }

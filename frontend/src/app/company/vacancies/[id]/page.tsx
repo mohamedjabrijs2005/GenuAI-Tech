@@ -105,7 +105,7 @@ export default function VacancyDetailPage() {
       const reqsRes = await api.get(`/vacancies/${vacancy.id}/requirements`).catch(() => null);
       if (!reqsRes?.data?.requirements || reqsRes.data.requirements.length === 0) {
         await api.post(`/vacancies/${vacancy.id}/requirements`, {
-          name: `Core Competency — ${vacancy.title}`,
+          name: `Core Competency â€” ${vacancy.title}`,
           category: 'Technical',
           reqType: 'Required',
         }).catch(() => null);
@@ -130,7 +130,7 @@ export default function VacancyDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="page-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300 }}>
         <RefreshCw className="animate-spin text-muted" size={24} />
       </div>
     );
@@ -138,7 +138,7 @@ export default function VacancyDetailPage() {
 
   if (!vacancy) {
     return (
-      <div className="page-content">
+      <div>
         <div className="empty-state">
           <div className="empty-title">Vacancy not found</div>
           <Link href="/company/vacancies" className="btn btn-secondary btn-sm" style={{ marginTop: 12 }}>
@@ -150,7 +150,7 @@ export default function VacancyDetailPage() {
   }
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">
@@ -171,7 +171,7 @@ export default function VacancyDetailPage() {
                 </span>
               </div>
               <p className="page-subtitle" style={{ marginTop: 4 }}>
-                {vacancy.dept} • {vacancy.location || 'Remote'} • {vacancy.openings} opening(s)
+                {vacancy.dept} â€¢ {vacancy.location || 'Remote'} â€¢ {vacancy.openings} opening(s)
               </p>
             </div>
           </div>
@@ -336,7 +336,7 @@ export default function VacancyDetailPage() {
                     <td>
                       <span className={`badge ${STAGE_COLOR[c.stage] || 'badge-gray'}`}>{c.stage}</span>
                     </td>
-                    <td className="td-mono font-bold text-emerald-600">{c.score ? `${c.score}%` : '—'}</td>
+                    <td className="td-mono font-bold text-emerald-600">{c.score ? `${c.score}%` : 'â€”'}</td>
                     <td className="td-mono font-semibold">{c.evidence}</td>
                     <td>
                       <span className="text-emerald-600 font-semibold" style={{ fontSize: 12 }}>
@@ -389,8 +389,8 @@ export default function VacancyDetailPage() {
                       <div>
                         <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>Version {v.version_number}</div>
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                          {v.change_summary || 'Initial version'} · Created {new Date(v.created_at).toLocaleDateString()}
-                          {v.application_count ? ` · ${v.application_count} application(s)` : ''}
+                          {v.change_summary || 'Initial version'} Â· Created {new Date(v.created_at).toLocaleDateString()}
+                          {v.application_count ? ` Â· ${v.application_count} application(s)` : ''}
                         </div>
                       </div>
                     </div>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams } from 'next/navigation';
 import {
   ClipboardCheck,
@@ -241,14 +242,18 @@ export default function TargetPracticePage() {
                 Requirement-Linked Practice
               </span>
             </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
-              Candidate Practice Sandbox
-            </h1>
-            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, maxWidth: 680 }}>
-              Self-test your knowledge on the exact competencies required for{' '}
-              <strong style={{ color: 'var(--text-primary)' }}>{target?.vacancy_title}</strong>. Attempt questions,
-              review detailed explanations, and identify topics to revisit before official assessment.
-            </p>
+            <PageHeader
+              style={{ marginBottom: 0 }}
+              title="Candidate Practice Sandbox"
+              subtitle={
+                <>
+                  Self-test your knowledge on the exact competencies required for{' '}
+                  <strong style={{ color: 'var(--text-primary)' }}>{target?.vacancy_title}</strong>. Attempt questions,
+                  review detailed explanations, and identify topics to revisit before official assessment.
+                </>
+              }
+              subtitleStyle={{ maxWidth: 680 }}
+            />
           </div>
 
           {/* Practice Summary Box */}
@@ -651,7 +656,7 @@ export default function TargetPracticePage() {
             Available Practice Sets by Requirement
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
             {requirementSets.map((set) => (
               <div
                 key={set.requirementId}

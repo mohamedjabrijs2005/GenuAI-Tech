@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Briefcase,
   ClipboardList,
@@ -106,12 +107,11 @@ export default function PlatformAnalyticsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div className="flex-mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              Platform Pilot Funnel Analytics
-            </h1>
+      <PageHeader
+        style={{ marginBottom: 0 }}
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span>Platform Pilot Funnel Analytics</span>
             <span
               style={{
                 fontSize: '11px',
@@ -124,22 +124,21 @@ export default function PlatformAnalyticsPage() {
             >
               Live Telemetry
             </span>
-          </div>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
-            Real-time event counts from the core GenuAI vacancy, checklist, application, shortlist, and outcome funnel.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={loadFunnel}
-          disabled={loading}
-          className="btn btn-secondary btn-sm"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-        >
-          <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
-        </button>
-      </div>
+          </span>
+        }
+        subtitle="Real-time event counts from the core GenuAI vacancy, checklist, application, shortlist, and outcome funnel."
+        action={
+          <button
+            type="button"
+            onClick={loadFunnel}
+            disabled={loading}
+            className="btn btn-secondary btn-sm"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh
+          </button>
+        }
+      />
 
       {error && (
         <div style={{ padding: '12px 16px', borderRadius: 8, background: '#fef2f2', color: '#991b1b', fontSize: 13 }}>

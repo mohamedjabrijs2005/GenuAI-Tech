@@ -89,9 +89,18 @@ router.post('/', async (req, res) => {
 // ============================================================
 router.post('/:agId/evaluation-groups', async (req, res) => {
   try {
+    const companyId = req.companyMembership.company_id;
     const { agId } = req.params;
     const { name, description, mappedRequirementId } = req.body;
     if (!name) return res.status(422).json({ error: 'name required' });
+
+    const agCheck = await pool.query(
+      'SELECT id FROM assessment_groups WHERE id = $1 AND company_id = $2',
+      [agId, companyId]
+    );
+    if (agCheck.rowCount === 0) {
+      return res.status(404).json({ error: 'Assessment group not found' });
+    }
 
     const result = await pool.query(
       `INSERT INTO evaluation_groups (assessment_group_id, name, description, mapped_requirement_id)
@@ -110,9 +119,23 @@ router.post('/:agId/evaluation-groups', async (req, res) => {
 // ============================================================
 router.get('/:agId/evaluation-groups/:egId/questions', async (req, res) => {
   try {
+    const companyId = req.companyMembership.company_id;
+    const { agId, egId } = req.params;
+
+    const egCheck = await pool.query(
+      `SELECT eg.id
+       FROM evaluation_groups eg
+       JOIN assessment_groups ag ON ag.id = eg.assessment_group_id
+       WHERE eg.id = $1 AND ag.id = $2 AND ag.company_id = $3`,
+      [egId, agId, companyId]
+    );
+    if (egCheck.rowCount === 0) {
+      return res.status(404).json({ error: 'Evaluation group not found' });
+    }
+
     const result = await pool.query(
       'SELECT * FROM questions WHERE evaluation_group_id = $1 ORDER BY created_at',
-      [req.params.egId]
+      [egId]
     );
     return res.json({ questions: result.rows });
   } catch (err) {
@@ -126,9 +149,21 @@ router.get('/:agId/evaluation-groups/:egId/questions', async (req, res) => {
 // ============================================================
 router.post('/:agId/evaluation-groups/:egId/questions', async (req, res) => {
   try {
-    const { egId } = req.params;
+    const companyId = req.companyMembership.company_id;
+    const { agId, egId } = req.params;
     const { content, questionType, points, options, correctAnswer } = req.body;
     if (!content) return res.status(422).json({ error: 'content required' });
+
+    const egCheck = await pool.query(
+      `SELECT eg.id
+       FROM evaluation_groups eg
+       JOIN assessment_groups ag ON ag.id = eg.assessment_group_id
+       WHERE eg.id = $1 AND ag.id = $2 AND ag.company_id = $3`,
+      [egId, agId, companyId]
+    );
+    if (egCheck.rowCount === 0) {
+      return res.status(404).json({ error: 'Evaluation group not found' });
+    }
 
     const result = await pool.query(
       `INSERT INTO questions (evaluation_group_id, content, question_type, points, options, correct_answer)
@@ -154,8 +189,16 @@ router.post('/:agId/evaluation-groups/:egId/questions', async (req, res) => {
 // ============================================================
 router.delete('/questions/:qid', async (req, res) => {
   try {
+    const companyId = req.companyMembership.company_id;
     const result = await pool.query(
-      'DELETE FROM questions WHERE id = $1 RETURNING evaluation_group_id', [req.params.qid]
+      `DELETE FROM questions q
+       USING evaluation_groups eg
+       JOIN assessment_groups ag ON ag.id = eg.assessment_group_id
+       WHERE q.id = $1
+         AND q.evaluation_group_id = eg.id
+         AND ag.company_id = $2
+       RETURNING q.evaluation_group_id`,
+      [req.params.qid, companyId]
     );
     if (!result.rows[0]) return res.status(404).json({ error: 'Question not found' });
 

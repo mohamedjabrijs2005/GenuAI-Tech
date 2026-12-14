@@ -1,5 +1,5 @@
 const express = require('express');
-const { authenticate, requireCandidate } = require('../middleware/auth');
+const { authenticate, requireCandidate, requireCompany } = require('../middleware/auth');
 const skillClaimController = require('../controllers/skillClaimController');
 const {
   createSkillClaimsValidator,
@@ -17,4 +17,8 @@ router.patch('/:claimId/confirm', claimIdValidator, skillClaimController.confirm
 router.delete('/:claimId', claimIdValidator, skillClaimController.withdrawClaim);
 router.get('/targets/:targetId/proof', targetIdProofValidator, skillClaimController.getTargetProof);
 
-module.exports = { router };
+const companyRouter = express.Router();
+companyRouter.use(authenticate, requireCompany);
+companyRouter.get('/targets/:targetId/proof', targetIdProofValidator, skillClaimController.getCompanyTargetProof);
+
+module.exports = { router, companyRouter };

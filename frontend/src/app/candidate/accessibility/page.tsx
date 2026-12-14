@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Accessibility,
   CheckCircle2,
@@ -101,27 +102,27 @@ export default function CandidateAccessibilityPage() {
           border: '1px solid #e2e8f0',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span
-            style={{
-              padding: '3px 10px',
-              borderRadius: 99,
-              background: 'rgba(59, 130, 246, 0.1)',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#1d4ed8',
-              textTransform: 'uppercase',
-            }}
-          >
-            Inclusive Hiring &amp; Universal Design
-          </span>
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: '#0f172a' }}>
-          Accessibility &amp; Accommodations
-        </h1>
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0, maxWidth: 650 }}>
-          GenuAI is committed to accessible recruitment. Request evaluation adjustments, time extensions, or assistive technology compatibility without unnecessary medical disclosure.
-        </p>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: 'rgba(59, 130, 246, 0.1)',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#1d4ed8',
+                textTransform: 'uppercase',
+              }}
+            >
+              Inclusive Hiring &amp; Universal Design
+            </span>
+          }
+          title="Accessibility & Accommodations"
+          subtitle="GenuAI is committed to accessible recruitment. Request evaluation adjustments, time extensions, or assistive technology compatibility without unnecessary medical disclosure."
+          subtitleStyle={{ maxWidth: 650 }}
+        />
       </div>
 
       {/* Commitments Box */}

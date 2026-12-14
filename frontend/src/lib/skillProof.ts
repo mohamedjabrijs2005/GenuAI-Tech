@@ -4,11 +4,13 @@ export interface SkillProofItem {
   skillName?: string;
   skill_name?: string;
   importance?: string;
-  proofLevel?: string;
+  proofLevel?: 'verified' | 'assessed' | 'claimed' | 'not_assessed' | string;
   proof_level?: string;
-  status?: string;
+  status?: 'meets' | 'partial' | 'trainable' | 'missing' | string;
   trainable?: boolean;
   reason?: string;
+  score?: number | null;
+  maxScore?: number | null;
   evidenceId?: string | null;
   assessmentResultId?: string | null;
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useRouter } from 'next/navigation';
 import {
   Target,
@@ -92,41 +93,38 @@ export default function CandidateTargetsPage() {
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <span
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: 99,
-                  background: '#fef3c7',
-                  border: '1px solid #fde68a',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#b45309',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Multi-Target Management
-              </span>
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
-              My Career Targets
-            </h1>
-            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, maxWidth: 650 }}>
-              Each Target represents a distinct vacancy with isolated requirements, learning roadmaps, submitted evidence, and recruiter review workflows.
-            </p>
-          </div>
-
-          <Link
-            href="/candidate/vacancies"
-            className="btn btn-primary"
-            style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
-          >
-            <Compass size={15} />
-            <span>Target New Vacancy</span>
-          </Link>
-        </div>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: '#fef3c7',
+                border: '1px solid #fde68a',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#b45309',
+                textTransform: 'uppercase',
+              }}
+            >
+              Multi-Target Management
+            </span>
+          }
+          title="My Career Targets"
+          subtitle="Each Target represents a distinct vacancy with isolated requirements, learning roadmaps, submitted evidence, and recruiter review workflows."
+          subtitleStyle={{ maxWidth: 650 }}
+          action={
+            <Link
+              href="/candidate/vacancies"
+              className="btn btn-primary"
+              style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}
+            >
+              <Compass size={15} />
+              <span>Target New Vacancy</span>
+            </Link>
+          }
+        />
       </div>
 
       {/* Filter & Search */}

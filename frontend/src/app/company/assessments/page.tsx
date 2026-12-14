@@ -275,7 +275,7 @@ export default function AssessmentsPage() {
   });
 
   return (
-    <div className="page-content">
+    <div>
       <div className="page-header">
         <div className="breadcrumbs">
           <span>Assessments</span>
@@ -457,17 +457,17 @@ export default function AssessmentsPage() {
                           <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{att.vacancy_title}</span>
                         </td>
                         <td style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                          {att.submitted_at ? new Date(att.submitted_at).toLocaleDateString() : '—'}
+                          {att.submitted_at ? new Date(att.submitted_at).toLocaleDateString() : 'â€”'}
                         </td>
                         <td style={{ fontWeight: 700, color: '#0369a1' }}>
-                          {att.objective_score != null ? `${att.objective_score} pts` : '—'}
+                          {att.objective_score != null ? `${att.objective_score} pts` : 'â€”'}
                         </td>
                         <td style={{ fontWeight: 700, color: '#b45309' }}>
                           {att.scenario_score != null ? `${att.scenario_score} pts` : '0 pts'}
                         </td>
                         <td>
                           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)' }}>
-                            {att.score != null ? `${att.score} / 100` : '—'}
+                            {att.score != null ? `${att.score} / 100` : 'â€”'}
                           </span>
                         </td>
                         <td>

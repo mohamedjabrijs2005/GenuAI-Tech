@@ -2,20 +2,9 @@
 
 import React from 'react';
 import { ShieldCheck, CheckCircle2, Sparkles, AlertCircle, Clock } from 'lucide-react';
+import type { SkillProofItem } from '@/lib/skillProof';
 
-export interface SkillProofItem {
-  requirementId?: string;
-  skillName?: string;
-  skill_name?: string;
-  importance?: string;
-  proofLevel?: 'verified' | 'assessed' | 'claimed' | 'not_assessed' | string;
-  proof_level?: string;
-  status?: 'meets' | 'partial' | 'trainable' | 'missing' | string;
-  trainable?: boolean;
-  reason?: string;
-  score?: number | null;
-  maxScore?: number | null;
-}
+export type { SkillProofItem };
 
 export function getProofBadgeConfig(item: SkillProofItem) {
   const level = (item.proofLevel || item.proof_level || 'not_assessed').toLowerCase();

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Sliders,
   Lock,
@@ -107,27 +108,26 @@ export default function CandidateSettingsPage() {
           border: '1px solid #e2e8f0',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span
-            style={{
-              padding: '3px 10px',
-              borderRadius: 99,
-              background: 'rgba(212, 175, 55, 0.12)',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#92400e',
-              textTransform: 'uppercase',
-            }}
-          >
-            Account &amp; Security
-          </span>
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: '#0f172a' }}>
-          Candidate Settings
-        </h1>
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0 }}>
-          Manage your account credentials, security options, and notification channels.
-        </p>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: 'rgba(212, 175, 55, 0.12)',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#92400e',
+                textTransform: 'uppercase',
+              }}
+            >
+              Account &amp; Security
+            </span>
+          }
+          title="Candidate Settings"
+          subtitle="Manage your account credentials, security options, and notification channels."
+        />
       </div>
 
       {/* Account Info */}

@@ -144,7 +144,7 @@ export default function CandidateSubscriptionPage() {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
 
   return (
-    <div className="page-content" style={{ maxWidth: 1280 }}>
+    <div style={{ maxWidth: 1280, margin: '0 auto' }}>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">

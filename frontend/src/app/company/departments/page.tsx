@@ -11,9 +11,9 @@ import {
   Briefcase, X, MoreVertical, Eye,
 } from 'lucide-react';
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Types
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface Department {
   id: string;
   name: string;
@@ -35,9 +35,9 @@ interface Role {
   status: string;
 }
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Helpers
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const EXP_LABELS: Record<string, string> = {
   entry: 'Entry Level', mid: 'Mid Level', senior: 'Senior',
   lead: 'Lead', executive: 'Executive',
@@ -47,9 +47,9 @@ const EMP_LABELS: Record<string, string> = {
   internship: 'Internship', freelance: 'Freelance',
 };
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Department Modal
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function DepartmentModal({
   dept, onClose, onSaved,
 }: { dept: Department | null; onClose: () => void; onSaved: (d: Department) => void }) {
@@ -136,7 +136,7 @@ function DepartmentModal({
               <textarea
                 id="dept-desc"
                 className="form-textarea"
-                placeholder="Briefly describe this department's purpose and responsibilities…"
+                placeholder="Briefly describe this department's purpose and responsibilitiesâ€¦"
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 style={{ minHeight: 90, resize: 'vertical' }}
@@ -149,7 +149,7 @@ function DepartmentModal({
             </button>
             <button id="save-dept" type="submit" className="btn btn-primary btn-sm" disabled={saving} style={{ minWidth: 130 }}>
               {saving
-                ? <><Loader2 size={13} style={{animation:'spin 0.6s linear infinite'}}/> Saving…</>
+                ? <><Loader2 size={13} style={{animation:'spin 0.6s linear infinite'}}/> Savingâ€¦</>
                 : isEdit ? 'Save Changes' : 'Create Department'
               }
             </button>
@@ -160,9 +160,9 @@ function DepartmentModal({
   );
 }
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Role Modal
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function RoleModal({
   role, departments, onClose, onSaved,
 }: { role: Role | null; departments: Department[]; onClose: () => void; onSaved: (r: Role) => void }) {
@@ -328,9 +328,9 @@ function RoleModal({
   );
 }
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Confirm Dialog
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function ConfirmDialog({
   title, message, confirmLabel, onConfirm, onCancel, danger = true,
 }: { title: string; message: string; confirmLabel: string; onConfirm: () => void; onCancel: () => void; danger?: boolean }) {
@@ -353,9 +353,9 @@ function ConfirmDialog({
   );
 }
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Role View Modal
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function RoleViewModal({ role, onClose, onEdit }: { role: Role; onClose: () => void; onEdit: () => void }) {
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true">
@@ -396,9 +396,9 @@ function RoleViewModal({ role, onClose, onEdit }: { role: Role; onClose: () => v
   );
 }
 
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Main Page
-// ─────────────────────────────────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function DepartmentsPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -441,7 +441,7 @@ function DepartmentsPageInner() {
     router.replace(`/company/departments${tab === 'roles' ? '?tab=roles' : ''}`, { scroll: false });
   };
 
-  // ── Department handlers ──
+  // â”€â”€ Department handlers â”€â”€
   const handleDeptSaved = (d: Department) => {
     setDepartments(prev => {
       const idx = prev.findIndex(x => x.id === d.id);
@@ -486,7 +486,7 @@ function DepartmentsPageInner() {
 
   if (loading) {
     return (
-      <div className="page-content">
+      <div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {[1,2,3].map(i => <div key={i} className="skeleton" style={{ height: 64, borderRadius: 8 }} />)}
         </div>
@@ -495,7 +495,7 @@ function DepartmentsPageInner() {
   }
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header */}
       <div className="page-header page-header-row">
         <div>
@@ -565,7 +565,7 @@ function DepartmentsPageInner() {
         ))}
       </div>
 
-      {/* ── DEPARTMENTS TAB ── */}
+      {/* â”€â”€ DEPARTMENTS TAB â”€â”€ */}
       {activeTab === 'departments' && (
         <>
           {departments.length === 0 ? (
@@ -653,7 +653,7 @@ function DepartmentsPageInner() {
         </>
       )}
 
-      {/* ── ROLES TAB ── */}
+      {/* â”€â”€ ROLES TAB â”€â”€ */}
       {activeTab === 'roles' && (
         <>
           <div style={{
@@ -787,13 +787,13 @@ function DepartmentsPageInner() {
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 14 }}>{role.title}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        {role.department_name} · {role.location || 'Remote'} · {role.vacancy_count} vacancies
+                        {role.department_name} Â· {role.location || 'Remote'} Â· {role.vacancy_count} vacancies
                       </div>
                     </div>
                     <span className={`badge badge-${role.status.toLowerCase()}`}>{role.status}</span>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                    {EXP_LABELS[role.experience_level] ?? role.experience_level} · {EMP_LABELS[role.employment_type] ?? role.employment_type}
+                    {EXP_LABELS[role.experience_level] ?? role.experience_level} Â· {EMP_LABELS[role.employment_type] ?? role.employment_type}
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 6, borderTop: '1px solid var(--border)' }}>
                     <button className="btn btn-secondary btn-sm" onClick={() => setViewRole(role)}><Eye size={13} /> View</button>
@@ -817,7 +817,7 @@ function DepartmentsPageInner() {
         </>
       )}
 
-      {/* ── MODALS ── */}
+      {/* â”€â”€ MODALS â”€â”€ */}
       {deptModal.open && (
         <DepartmentModal
           dept={deptModal.dept}
@@ -869,7 +869,7 @@ function DepartmentsPageInner() {
 
 export default function DepartmentsPage() {
   return (
-    <Suspense fallback={<div className="page-content"><div className="spinner spinner-lg" style={{ color: 'var(--color-brand)', margin: '60px auto' }} /></div>}>
+    <Suspense fallback={<div><div className="spinner spinner-lg" style={{ color: 'var(--color-brand)', margin: '60px auto' }} /></div>}>
       <DepartmentsPageInner />
     </Suspense>
   );

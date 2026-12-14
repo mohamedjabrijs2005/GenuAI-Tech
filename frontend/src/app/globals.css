@@ -424,10 +424,11 @@ img { display: block; max-width: 100%; }
 }
 
 .page-content {
-  padding: 28px 36px 48px;
+  padding: 28px 36px;
   flex: 1;
   max-width: 1360px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -467,7 +468,7 @@ img { display: block; max-width: 100%; }
   }
 
   .page-content {
-    padding: 16px 14px 40px !important;
+    padding: 16px 14px !important;
     width: 100% !important;
     max-width: 100% !important;
   }
@@ -2519,9 +2520,6 @@ a.btn,
     gap: 8px !important;
     height: 52px !important;
   }
-  .admin-page-main {
-    padding: 16px 12px 48px !important;
-  }
 }
 
 @media (max-width: 480px) {
@@ -2828,8 +2826,16 @@ a.btn,
     flex-wrap: wrap !important;
     gap: 8px !important;
   }
-  /* Minimum 44px touch targets */
-  .btn, button, a.btn, select, input[type="button"], input[type="submit"], .form-input, .form-select, .input-field {
+  /* Minimum 44px touch targets (excluding compact .btn-xs and icon buttons) */
+  .btn:not(.btn-xs):not(.btn-icon):not(.modal-close),
+  button:not(.btn-xs):not(.btn-icon):not(.topbar-mobile-btn):not(.sidebar-close-btn):not(.modal-close),
+  a.btn:not(.btn-xs):not(.btn-icon),
+  select,
+  input[type="button"],
+  input[type="submit"],
+  .form-input,
+  .form-select,
+  .input-field {
     min-height: 44px !important;
   }
   /* Prevent fixed-width columns from overflowing */

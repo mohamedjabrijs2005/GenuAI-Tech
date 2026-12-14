@@ -528,7 +528,8 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                 <X size={14} />
               </button>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <div className="table-responsive" style={{ overflowX: 'auto', width: '100%' }}>
+              <table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ borderBottom: '2px solid var(--border)', textAlign: 'left' }}>
                   <th style={{ padding: '10px 8px' }}>Skill / Metric</th>
@@ -559,6 +560,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}

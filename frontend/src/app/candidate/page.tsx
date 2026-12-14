@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useRouter } from 'next/navigation';
 import {
   Compass,
@@ -161,28 +162,30 @@ export default function CandidateDashboardPage() {
         gap: 20,
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-            <span style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '3px 10px', borderRadius: 99,
-              background: '#fef3c7', border: '1px solid #fde68a',
-              fontSize: 10.5, fontWeight: 700, color: '#b45309', letterSpacing: '0.5px',
-              textTransform: 'uppercase',
-            }}>
-              <Shield size={11} style={{ color: '#b45309' }} />
-              Private Career Workspace
-            </span>
-            <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-              Connected · {lastSyncTime}
-            </span>
-          </div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-0.4px', color: 'var(--text-primary)' }}>
-            {getGreeting()}, {candidateFirstName}
-          </h1>
-          <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, maxWidth: 600, lineHeight: 1.6 }}>
-            Your private recruitment workspace — understand role requirements, submit requirement-linked evidence, and track human recruiter review.
-          </p>
+          <PageHeader
+            style={{ marginBottom: 0 }}
+            badge={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  padding: '3px 10px', borderRadius: 99,
+                  background: '#fef3c7', border: '1px solid #fde68a',
+                  fontSize: 10.5, fontWeight: 700, color: '#b45309', letterSpacing: '0.5px',
+                  textTransform: 'uppercase',
+                }}>
+                  <Shield size={11} style={{ color: '#b45309' }} />
+                  Private Career Workspace
+                </span>
+                <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+                  Connected · {lastSyncTime}
+                </span>
+              </div>
+            }
+            title={`${getGreeting()}, ${candidateFirstName}`}
+            subtitle="Your private recruitment workspace — understand role requirements, submit requirement-linked evidence, and track human recruiter review."
+            subtitleStyle={{ maxWidth: 600, lineHeight: 1.6 }}
+          />
         </div>
 
       </div>
@@ -391,7 +394,7 @@ export default function CandidateDashboardPage() {
         </div>
 
         {vacancies.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 310px), 1fr))', gap: 16 }}>
             {vacancies.slice(0, 4).map((v) => {
               const isTargeted = (data?.targets || []).some((t: any) => t.vacancy_id === v.id && !['WITHDRAWN', 'CLOSED'].includes(t.target_status));
               const hasInterest = interests.some((i: any) => i.vacancy_id === v.id && i.interest_status === 'EXPRESSED');

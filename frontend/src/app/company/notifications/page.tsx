@@ -85,7 +85,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">

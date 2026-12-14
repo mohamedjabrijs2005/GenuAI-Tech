@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams } from 'next/navigation';
 import {
   Calendar,
@@ -91,28 +92,31 @@ export default function TargetInterviewPage() {
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span
-            style={{
-              padding: '3px 10px',
-              borderRadius: 99,
-              background: 'rgba(37, 99, 235, 0.1)',
-              border: '1px solid rgba(37, 99, 235, 0.25)',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#2563eb',
-              textTransform: 'uppercase',
-            }}
-          >
-            {target?.company_name} · Interview Stage
-          </span>
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
-          Interview Workspace
-        </h1>
-        <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0 }}>
-          Interview schedules, meeting links, and preparation guidance for <strong style={{ color: 'var(--text-primary)' }}>{target?.vacancy_title}</strong>.
-        </p>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: 'rgba(37, 99, 235, 0.1)',
+                border: '1px solid rgba(37, 99, 235, 0.25)',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#2563eb',
+                textTransform: 'uppercase',
+              }}
+            >
+              {target?.company_name} · Interview Stage
+            </span>
+          }
+          title="Interview Workspace"
+          subtitle={
+            <>
+              Interview schedules, meeting links, and preparation guidance for <strong style={{ color: 'var(--text-primary)' }}>{target?.vacancy_title}</strong>.
+            </>
+          }
+        />
       </div>
 
       {/* Privacy Notice */}

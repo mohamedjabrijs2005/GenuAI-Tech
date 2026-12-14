@@ -1,6 +1,6 @@
 const express = require('express');
 const pool = require('../database/pool');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, requireCandidate } = require('../middleware/auth');
 const { recomputeTargetCoverage } = require('../services/evidenceService');
 const { computeTargetSkillProof } = require('../services/skillProofService');
 const { sendEmail } = require('../services/email');
@@ -20,25 +20,6 @@ function safeParseAnswers(raw) {
   if (!raw) return {};
   if (typeof raw === 'object') return raw;
   try { return JSON.parse(raw); } catch (_) { return {}; }
-}
-
-/**
- * Middleware: Ensure the authenticated user has role = 'CANDIDATE' or 'APPLICANT'
- */
-async function requireCandidate(req, res, next) {
-  const role = (req.user?.role || '').toUpperCase();
-  if (role !== 'CANDIDATE' && role !== 'APPLICANT' && role !== 'USER') {
-    return res.status(403).json({ error: 'Forbidden: Requires Candidate account.' });
-  }
-  if (!req.candidateId && req.user?.email) {
-    try {
-      const cRes = await pool.query('SELECT id FROM candidates WHERE LOWER(email) = LOWER($1)', [req.user.email]);
-      if (cRes.rowCount > 0) {
-        req.candidateId = cRes.rows[0].id;
-      }
-    } catch (_) { }
-  }
-  next();
 }
 
 /**

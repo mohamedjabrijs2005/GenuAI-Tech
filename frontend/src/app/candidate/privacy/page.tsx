@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Shield,
   Lock,
@@ -99,27 +100,27 @@ export default function CandidatePrivacyPage() {
           border: '1px solid #e2e8f0',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span
-            style={{
-              padding: '3px 10px',
-              borderRadius: 99,
-              background: 'rgba(5, 150, 105, 0.1)',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#065f46',
-              textTransform: 'uppercase',
-            }}
-          >
-            Privacy &amp; Tenant Isolation Architecture
-          </span>
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: '#0f172a' }}>
-          Privacy, Data Separation &amp; Control Center
-        </h1>
-        <p style={{ fontSize: 13, color: '#64748b', margin: 0, maxWidth: 650 }}>
-          Understand your privacy boundaries, company data separation, and control your personal recruitment records.
-        </p>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: 'rgba(5, 150, 105, 0.1)',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#065f46',
+                textTransform: 'uppercase',
+              }}
+            >
+              Privacy &amp; Tenant Isolation Architecture
+            </span>
+          }
+          title="Privacy, Data Separation & Control Center"
+          subtitle="Understand your privacy boundaries, company data separation, and control your personal recruitment records."
+          subtitleStyle={{ maxWidth: 650 }}
+        />
       </div>
 
       {/* Mandatory Multi-Target Separation Statement */}

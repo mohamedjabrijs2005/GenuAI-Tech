@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams } from 'next/navigation';
 import {
   BookOpen,
@@ -213,13 +214,17 @@ export default function TargetLearnPage() {
                 Requirement-Mapped Curriculum
               </span>
             </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
-              Target Learning Curriculum
-            </h1>
-            <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0, maxWidth: 680 }}>
-              Curated technical documentation, architectural guides, and engineering standards organized strictly by{' '}
-              <strong style={{ color: 'var(--text-primary)' }}>{target?.vacancy_title}</strong> requirements.
-            </p>
+            <PageHeader
+              style={{ marginBottom: 0 }}
+              title="Target Learning Curriculum"
+              subtitle={
+                <>
+                  Curated technical documentation, architectural guides, and engineering standards organized strictly by{' '}
+                  <strong style={{ color: 'var(--text-primary)' }}>{target?.vacancy_title}</strong> requirements.
+                </>
+              }
+              subtitleStyle={{ maxWidth: 680 }}
+            />
           </div>
 
           {/* Progress Card */}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import {
   User,
   Mail,
@@ -250,28 +251,27 @@ export default function CandidateProfilePage() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <span
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: 99,
-                  background: 'rgba(212, 175, 55, 0.12)',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#92400e',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Global Candidate Profile
-              </span>
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: '#0f172a' }}>
-              {firstName} {lastName}
-            </h1>
-            <p style={{ fontSize: 13, color: '#64748b', margin: 0, maxWidth: 600 }}>
-              This is your reusable candidate background. It provides foundational details across all targets, while
-              target-specific evidence is submitted per vacancy requirement.
-            </p>
+            <PageHeader
+              style={{ marginBottom: 0 }}
+              badge={
+                <span
+                  style={{
+                    padding: '3px 10px',
+                    borderRadius: 99,
+                    background: 'rgba(212, 175, 55, 0.12)',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: '#92400e',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  Global Candidate Profile
+                </span>
+              }
+              title={`${firstName} ${lastName}`}
+              subtitle="This is your reusable candidate background. It provides foundational details across all targets, while target-specific evidence is submitted per vacancy requirement."
+              subtitleStyle={{ maxWidth: 600 }}
+            />
           </div>
 
           {/* Profile Completion Checklist */}

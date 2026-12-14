@@ -113,7 +113,7 @@ function RecruiterReviewContent() {
     </div>
   );
 
-  if (loading) return <div style={{ padding: 48, textAlign: 'center', color: '#94a3b8' }}>Loading recruiter review…</div>;
+  if (loading) return <div style={{ padding: 48, textAlign: 'center', color: '#94a3b8' }}>Loading recruiter reviewâ€¦</div>;
 
   return (
     <div style={{ padding: '28px 32px', maxWidth: 1060, margin: '0 auto' }}>
@@ -130,7 +130,7 @@ function RecruiterReviewContent() {
             </h1>
             {appData && (
               <p style={{ fontSize: 13.5, color: '#64748b', margin: '4px 0 0' }}>
-                {appData.vacancy_title} · Stage: {appData.status}
+                {appData.vacancy_title} Â· Stage: {appData.status}
               </p>
             )}
           </div>
@@ -174,12 +174,12 @@ function RecruiterReviewContent() {
               AI may summarise evidence but must NOT output &quot;Best Candidate&quot;, &quot;Hire&quot;, or a suitability score. The final decision is yours.
             </p>
             {[
-              { label: 'Candidate Summary', value: summary, set: setSummary, ph: 'Brief summary of this candidate…' },
-              { label: 'Evidence Note', value: evidenceNote, set: setEvidenceNote, ph: 'Observations on supporting evidence…' },
-              { label: 'Evidence Gap Note', value: gapNote, set: setGapNote, ph: 'Notes on any evidence gaps or missing coverage…' },
-              { label: 'Integrity Signal Note', value: integrityNote, set: setIntegrityNote, ph: 'Observations on any integrity signals…' },
-              { label: 'Interview Note', value: interviewNote, set: setInterviewNote, ph: 'Interview observations…' },
-              { label: 'Overall Recruiter Note', value: overallNote, set: setOverallNote, ph: 'Overall assessment context note…' },
+              { label: 'Candidate Summary', value: summary, set: setSummary, ph: 'Brief summary of this candidateâ€¦' },
+              { label: 'Evidence Note', value: evidenceNote, set: setEvidenceNote, ph: 'Observations on supporting evidenceâ€¦' },
+              { label: 'Evidence Gap Note', value: gapNote, set: setGapNote, ph: 'Notes on any evidence gaps or missing coverageâ€¦' },
+              { label: 'Integrity Signal Note', value: integrityNote, set: setIntegrityNote, ph: 'Observations on any integrity signalsâ€¦' },
+              { label: 'Interview Note', value: interviewNote, set: setInterviewNote, ph: 'Interview observationsâ€¦' },
+              { label: 'Overall Recruiter Note', value: overallNote, set: setOverallNote, ph: 'Overall assessment context noteâ€¦' },
             ].map(f => (
               <div key={f.label} style={{ marginBottom: 14 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b', marginBottom: 5, textTransform: 'uppercase' }}>
@@ -201,7 +201,7 @@ function RecruiterReviewContent() {
             <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '20px 24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <h2 style={{ fontSize: 15, fontWeight: 700, color: '#1e293b', margin: 0 }}>Evidence Coverage</h2>
-                <a href={`/company/evidence/coverage?appId=${appId}`} style={{ fontSize: 12.5, color: 'var(--brand)', textDecoration: 'none' }}>View Full Matrix →</a>
+                <a href={`/company/evidence/coverage?appId=${appId}`} style={{ fontSize: 12.5, color: 'var(--brand)', textDecoration: 'none' }}>View Full Matrix â†’</a>
               </div>
               {matrix.slice(0, 6).map((row, i) => {
                 const colorMap: Record<string, string> = { Supporting: '#059669', Pending: '#d97706', Limited: '#b45309', Gap: '#ba1a1a', 'Evidence Gap': '#ba1a1a', 'Not Applicable': '#94a3b8' };
@@ -268,7 +268,7 @@ function RecruiterReviewContent() {
                   color: '#fff', fontSize: 14, fontWeight: 700, cursor: !selectedDecision || !rationale.trim() ? 'not-allowed' : 'pointer',
                   opacity: submitting ? 0.7 : 1,
                 }}>
-                {submitting ? 'Recording…' : 'Record Human Decision'}
+                {submitting ? 'Recordingâ€¦' : 'Record Human Decision'}
               </button>
               <p style={{ fontSize: 11, color: '#94a3b8', textAlign: 'center', marginTop: 8 }}>
                 This action is immutable and creates an audit trail entry.
@@ -283,7 +283,7 @@ function RecruiterReviewContent() {
 
 export default function RecruiterReviewPage() {
   return (
-    <Suspense fallback={<div className="page-content" style={{ padding: 48, textAlign: 'center', color: '#94a3b8' }}>Loading review portal...</div>}>
+    <Suspense fallback={<div style={{ padding: 48, textAlign: 'center', color: '#94a3b8' }}>Loading review portal...</div>}>
       <RecruiterReviewContent />
     </Suspense>
   );

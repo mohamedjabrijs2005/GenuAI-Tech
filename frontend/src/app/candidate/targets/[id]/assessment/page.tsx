@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams, useRouter } from 'next/navigation';
 import {
   BadgeCheck, ArrowLeft, Play, Send, Info, RotateCcw, CheckCircle2,
@@ -341,13 +342,11 @@ export default function TargetOfficialAssessmentPage() {
                 {activeSession ? 'IN PROGRESS' : (resultSummary ? 'COMPLETED' : 'READY')}
               </span>
             </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 6px', color: '#0f172a' }}>
-              {target.title || 'Official Role Readiness Assessment'}
-            </h1>
-            <p style={{ fontSize: 13.5, color: '#64748b', margin: 0 }}>
-              {target.company ? `Company: ${target.company} · ` : ''}
-              Time Limit: {timeLimit} minutes · Max Attempts: {maxAttempts}
-            </p>
+            <PageHeader
+              style={{ marginBottom: 0 }}
+              title={target.title || 'Official Role Readiness Assessment'}
+              subtitle={`${target.company ? `Company: ${target.company} · ` : ''}Time Limit: ${timeLimit} minutes · Max Attempts: ${maxAttempts}`}
+            />
           </div>
 
           {/* Active Countdown Timer Display */}

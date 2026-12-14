@@ -9,22 +9,28 @@ const BREADCRUMB_MAP: Record<string, string> = {
   '/company': 'Dashboard Overview',
   '/company/company-profile': 'Company Profile',
   '/company/vacancies': 'Vacancies & Roles',
+  '/company/vacancies/builder': 'Create Vacancy',
   '/company/readiness': 'Role Readiness Funnel',
   '/company/requirements': 'Role Requirements',
   '/company/assessments': 'Assessment Groups & Results',
   '/company/candidates': 'Candidates Pipeline',
   '/company/evidence': 'Evidence & Coverage',
+  '/company/evidence/coverage': 'Evidence Coverage Matrix',
   '/company/interviews': 'Interviews',
   '/company/integrity': 'Integrity Review',
   '/company/intelligence': 'Recruiter Intelligence',
+  '/company/intelligence/review': 'Assessment Review',
   '/company/intelligence/role-intelligence': 'Cross-Company Role Intelligence',
-  '/company/vacancies/builder': 'Create Vacancy',
   '/company/reports': 'Intelligence Reports',
   '/company/notifications': 'Live Notifications',
   '/company/agreement': 'Company Agreement',
   '/company/settings': 'Settings & Preferences',
   '/company/audit': 'Audit Log',
   '/company/departments': 'Departments',
+  '/company/blueprints': 'Role Blueprints',
+  '/company/onboarding': 'Company Onboarding',
+  '/company/subscription': 'Subscription Plans',
+  '/company/verification-status': 'Verification Status',
 };
 
 interface TopbarProps {
@@ -37,14 +43,20 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
 
   const mappedTitle = BREADCRUMB_MAP[pathname];
   const candidateDetailMatch = pathname.match(/^\/company\/candidates\/(c\d+|[\w-]+)$/);
+  const vacancyReadinessMatch = pathname.match(/^\/company\/vacancies\/[^/]+\/readiness$/);
+  const vacancyCandidateMatch = pathname.match(/^\/company\/vacancies\/[^/]+\/candidates\/[^/]+$/);
   const vacancyDetailMatch = !mappedTitle && pathname.match(/^\/company\/vacancies\/([\w-]+)$/);
 
   const title = mappedTitle
     ? mappedTitle
     : candidateDetailMatch
-    ? `Candidate Detail`
+    ? 'Candidate Detail'
+    : vacancyReadinessMatch
+    ? 'Vacancy Readiness'
+    : vacancyCandidateMatch
+    ? 'Candidate Review'
     : vacancyDetailMatch
-    ? `Vacancy Details`
+    ? 'Vacancy Details'
     : 'Dashboard';
 
   const rawStatus = (company?.verificationStatus || '').toUpperCase();

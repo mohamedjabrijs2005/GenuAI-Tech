@@ -610,7 +610,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ================= 5. TWO-COLUMN OPERATIONAL BASE: ACTIVITY & TRACEABILITY ================= */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 24 }}>
         
         {/* Left: Recent Activity from Real Audit Logs */}
         <div style={{

@@ -126,7 +126,7 @@ export default function RoleIntelligencePage() {
   };
 
   return (
-    <div className="page-content" style={{ maxWidth: 1320 }}>
+    <div style={{ maxWidth: 1320 }}>
       {/* Page Header with Single Primary CTA */}
       <div className="page-header" style={{ marginBottom: 20 }}>
         <div className="breadcrumbs">
@@ -377,7 +377,7 @@ export default function RoleIntelligencePage() {
               <div className="card-subtitle">Active requirements in your requisition</div>
             </div>
             <Link href="/company/requirements" className="btn btn-secondary btn-sm" style={{ fontSize: 11 }}>
-              Configure →
+              Configure â†’
             </Link>
           </div>
 

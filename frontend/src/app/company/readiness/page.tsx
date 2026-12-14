@@ -28,7 +28,7 @@ import api from '@/lib/api';
 import { DataService, Vacancy } from '@/lib/dataService';
 import { useAuth } from '@/contexts/AuthContext';
 
-/* ─── Types ────────────────────────────────────────────────────── */
+/* â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 interface FunnelData {
   targetsCreated: number;
   preparationStarted: number;
@@ -53,7 +53,7 @@ interface ReadyCandidate {
   last_activity_at: string;
 }
 
-/* ─── Zero Initial Funnel Data ─────────────────────────────────── */
+/* â”€â”€â”€ Zero Initial Funnel Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const EMPTY_FUNNEL: FunnelData = {
   targetsCreated: 0,
   preparationStarted: 0,
@@ -66,7 +66,7 @@ const EMPTY_FUNNEL: FunnelData = {
   hired: 0,
 };
 
-/* ─── Funnel Stage Config ──────────────────────────────────────── */
+/* â”€â”€â”€ Funnel Stage Config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 const FUNNEL_STAGES = [
   {
     key: 'targetsCreated' as keyof FunnelData,
@@ -116,7 +116,7 @@ const FUNNEL_STAGES = [
   {
     key: 'coverageQualified' as keyof FunnelData,
     label: 'Coverage Qualified',
-    sublabel: 'Candidates meeting minimum coverage (≥60%)',
+    sublabel: 'Candidates meeting minimum coverage (â‰¥60%)',
     icon: UserCheck,
     color: '#b8860b',
     bg: 'rgba(184,134,11,0.08)',
@@ -152,7 +152,7 @@ const FUNNEL_STAGES = [
 ];
 
 function dropPct(current: number, next: number): string {
-  if (current === 0) return '—';
+  if (current === 0) return 'â€”';
   const dropped = ((current - next) / current) * 100;
   return `${dropped.toFixed(0)}% drop`;
 }
@@ -236,8 +236,8 @@ export default function RoleReadinessPage() {
   const filteredCandidates = Math.max(0, funnelData.targetsCreated - funnelData.coverageQualified);
 
   return (
-    <div className="page-content" style={{ background: 'var(--surface)', minHeight: '100vh' }}>
-      {/* ── Page Header ─────────────────────────────────────────── */}
+    <div style={{ background: 'var(--surface)', minHeight: '100vh' }}>
+      {/* â”€â”€ Page Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <div className="page-header" style={{ marginBottom: 24 }}>
         <div className="breadcrumbs">
           <Link href="/company">Dashboard</Link>
@@ -260,9 +260,9 @@ export default function RoleReadinessPage() {
             </div>
             <p className="text-xs text-slate-500 mt-1 font-medium">
               {vacanciesLoading
-                ? 'Loading role readiness pipeline…'
+                ? 'Loading role readiness pipelineâ€¦'
                 : roleTitle
-                ? `${roleTitle} — candidate qualification pipeline`
+                ? `${roleTitle} â€” candidate qualification pipeline`
                 : 'Track verified candidate readiness across your active vacancies'}
             </p>
           </div>
@@ -309,7 +309,7 @@ export default function RoleReadinessPage() {
         </div>
       </div>
 
-      {/* ── Loading State ── */}
+      {/* â”€â”€ Loading State â”€â”€ */}
       {vacanciesLoading ? (
         <div style={{
           background: '#ffffff',
@@ -332,7 +332,7 @@ export default function RoleReadinessPage() {
             Loading Readiness Pipeline
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-            Retrieving real vacancy metrics for {companyDisplayName}…
+            Retrieving real vacancy metrics for {companyDisplayName}â€¦
           </div>
         </div>
       ) : vacancies.length === 0 ? (
@@ -392,7 +392,7 @@ export default function RoleReadinessPage() {
             return null;
           })()}
 
-          {/* ── Executive Value Proposition Summary Card (Clean, light theme) ── */}
+          {/* â”€â”€ Executive Value Proposition Summary Card (Clean, light theme) â”€â”€ */}
           <div style={{
             background: '#ffffff',
             border: '1px solid var(--border)',
@@ -419,7 +419,7 @@ export default function RoleReadinessPage() {
                 Recruiter reviews only the <span style={{ color: '#059669', background: 'rgba(5,150,105,0.08)', padding: '1px 6px', borderRadius: 4 }}>{funnelData.coverageQualified} candidates meeting coverage</span>, not all {funnelData.targetsCreated}.
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.5 }}>
-                {filteredCandidates} candidates filter themselves before human review through transparent competency thresholds — no arbitrary keyword rejection.
+                {filteredCandidates} candidates filter themselves before human review through transparent competency thresholds â€” no arbitrary keyword rejection.
               </div>
             </div>
 
@@ -448,7 +448,7 @@ export default function RoleReadinessPage() {
             </div>
           </div>
 
-          {/* ── Funnel Bars ─────────────────────────────────────────── */}
+          {/* â”€â”€ Funnel Bars â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div style={{ marginBottom: 24 }}>
             <div style={{
               background: '#fff',
@@ -576,7 +576,7 @@ export default function RoleReadinessPage() {
             </div>
           </div>
 
-          {/* ── Stage Cards Grid (responsive summary cards) ──────────── */}
+          {/* â”€â”€ Stage Cards Grid (responsive summary cards) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
@@ -616,7 +616,7 @@ export default function RoleReadinessPage() {
             })}
           </div>
 
-          {/* ── View Ready Candidates Panel ──────────────────────────── */}
+          {/* â”€â”€ View Ready Candidates Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {showCandidates && (
             <div style={{ marginBottom: 24 }}>
               <div style={{
@@ -650,7 +650,7 @@ export default function RoleReadinessPage() {
                         Ready Candidates ({readyCandidates.length})
                       </div>
                       <div style={{ fontSize: 11.5, color: '#a16207' }}>
-                        Target created · Assessment completed · Evidence submitted · ≥60% Coverage
+                        Target created Â· Assessment completed Â· Evidence submitted Â· â‰¥60% Coverage
                       </div>
                     </div>
                   </div>
@@ -671,7 +671,7 @@ export default function RoleReadinessPage() {
                       No ready candidates for this vacancy yet
                     </div>
                     <div style={{ fontSize: 12.5, color: '#94a3b8', maxWidth: 420, margin: '0 auto' }}>
-                      Candidates appear here once they complete Target creation, assessment, evidence submission, and meet the ≥60% coverage threshold.
+                      Candidates appear here once they complete Target creation, assessment, evidence submission, and meet the â‰¥60% coverage threshold.
                     </div>
                   </div>
                 ) : (
@@ -726,7 +726,7 @@ export default function RoleReadinessPage() {
                                   {c.application_status}
                                 </span>
                               ) : (
-                                <span style={{ color: '#94a3b8', fontSize: 12 }}>—</span>
+                                <span style={{ color: '#94a3b8', fontSize: 12 }}>â€”</span>
                               )}
                             </td>
                             <td style={{ padding: '12px 16px', fontSize: 12, color: '#64748b', whiteSpace: 'nowrap' }}>
@@ -764,7 +764,7 @@ export default function RoleReadinessPage() {
                           </span>
                         </div>
                         <div style={{ fontSize: 12, color: '#64748b' }}>
-                          {c.application_status || 'Ready'} · {new Date(c.last_activity_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                          {c.application_status || 'Ready'} Â· {new Date(c.last_activity_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </div>
                         <Link href="/company/candidates" className="btn btn-secondary btn-sm btn-mobile-full" style={{ textDecoration: 'none' }}>
                           <ExternalLink size={12} /> View Profile
@@ -778,7 +778,7 @@ export default function RoleReadinessPage() {
             </div>
           )}
 
-          {/* ── Business Value Explainer ─────────────────────────────── */}
+          {/* â”€â”€ Business Value Explainer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           <div style={{
             background: '#fff',
             border: '1px solid var(--border)',

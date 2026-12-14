@@ -1,13 +1,13 @@
 import type { NextConfig } from "next";
+import { getBackendOrigin } from "./src/lib/env";
+
+const backendOrigin = getBackendOrigin();
 
 const commitSha = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_COMMIT_SHA || "").trim();
 
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_COMMIT_SHA: commitSha,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
   },
   async redirects() {
     return [
@@ -70,17 +70,15 @@ const nextConfig: NextConfig = {
       { source: "/genuai-landing/terms", destination: "/terms" },
       { source: "/genuai-landing/trust", destination: "/trust" },
 
-      // Keep API requests same-origin in the browser and proxy them to the deployed backend.
-      {
-        source: "/api/:path*",
-        destination: `${
-          process.env.BACKEND_URL ||
-          process.env.GENUAI_BACKEND_URL ||
-          (process.env.NODE_ENV === "production"
-            ? "https://genuai-backend.onrender.com"
-            : "http://127.0.0.1:4000")
-        }/api/:path*`,
-      },
+      // Keep API requests same-origin in the browser and proxy them to the configured backend.
+      ...(backendOrigin
+        ? [
+            {
+              source: "/api/:path*",
+              destination: `${backendOrigin}/api/:path*`,
+            },
+          ]
+        : []),
     ];
   },
 };

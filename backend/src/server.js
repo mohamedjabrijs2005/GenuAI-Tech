@@ -25,7 +25,7 @@ const candidateInterestRoutes = require('./routes/candidateInterest');
 const readinessRoutes = require('./routes/readiness');
 const { router: roleBlueprintRoutes } = require('./routes/roleBlueprints');
 const { router: shortlistRoutes } = require('./routes/shortlist');
-const { router: skillClaimRoutes } = require('./routes/skillClaims');
+const { router: skillClaimRoutes, companyRouter: companySkillClaimRoutes } = require('./routes/skillClaims');
 
 const { requestLogger } = require('./middleware/requestLogger');
 const { sendSuccess, sendError } = require('./utils/apiResponse');
@@ -103,6 +103,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/company/vacancies', readinessRoutes);
 // New GenuAI proof-level core: explainable shortlist + hiring outcomes + skill claims
 app.use('/api/company/vacancies', shortlistRoutes);
+app.use('/api/company/skill-claims', companySkillClaimRoutes);
 app.use('/api/candidate/skill-claims', skillClaimRoutes);
 
 // Health check

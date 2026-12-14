@@ -13,10 +13,10 @@ const PLANS = [
     badge: 'Small teams',
     badgeColor: '#475569',
     badgeBg: '#f1f5f9',
-    monthlyPrice: '₹4,999',
-    annualPrice: '₹47,988',
+    monthlyPrice: 'â‚¹4,999',
+    annualPrice: 'â‚¹47,988',
     monthlyNote: '/month',
-    annualNote: '/year (₹3,999/mo billed annually)',
+    annualNote: '/year (â‚¹3,999/mo billed annually)',
     description: 'Structured hiring for small teams starting with verified vacancy management.',
     recommended: false,
     features: [
@@ -43,10 +43,10 @@ const PLANS = [
     badge: 'Growing teams',
     badgeColor: '#854d0e',
     badgeBg: '#fef3c7',
-    monthlyPrice: '₹14,999',
-    annualPrice: '₹1,43,988',
+    monthlyPrice: 'â‚¹14,999',
+    annualPrice: 'â‚¹1,43,988',
     monthlyNote: '/month',
-    annualNote: '/year (₹11,999/mo billed annually)',
+    annualNote: '/year (â‚¹11,999/mo billed annually)',
     description: 'For growing recruitment teams needing deeper evidence review workflows.',
     recommended: true,
     features: [
@@ -74,10 +74,10 @@ const PLANS = [
     badge: 'Multi-team orgs',
     badgeColor: '#1e40af',
     badgeBg: '#eff6ff',
-    monthlyPrice: '₹29,999',
-    annualPrice: '₹2,87,988',
+    monthlyPrice: 'â‚¹29,999',
+    annualPrice: 'â‚¹2,87,988',
     monthlyNote: '/month',
-    annualNote: '/year (₹23,999/mo billed annually)',
+    annualNote: '/year (â‚¹23,999/mo billed annually)',
     description: 'Full governance, structured interview workflow, and advanced reporting.',
     recommended: false,
     features: [
@@ -134,9 +134,9 @@ const PLANS = [
 ];
 
 const ADDONS = [
-  { name: 'Extra recruiter seat', price: '₹799/month per seat', desc: 'Additional recruiter access beyond plan limit' },
-  { name: 'Extra active vacancy', price: '₹999/month per vacancy', desc: 'Vacancy beyond plan limit' },
-  { name: 'Extra 100 active Targets', price: '₹1,499/month', desc: 'Candidate volume expansion' },
+  { name: 'Extra recruiter seat', price: 'â‚¹799/month per seat', desc: 'Additional recruiter access beyond plan limit' },
+  { name: 'Extra active vacancy', price: 'â‚¹999/month per vacancy', desc: 'Vacancy beyond plan limit' },
+  { name: 'Extra 100 active Targets', price: 'â‚¹1,499/month', desc: 'Candidate volume expansion' },
 ];
 
 export default function CompanySubscriptionPage() {
@@ -144,7 +144,7 @@ export default function CompanySubscriptionPage() {
   const [expandedAddon, setExpandedAddon] = useState<string | null>(null);
 
   return (
-    <div className="page-content" style={{ maxWidth: 1280 }}>
+    <div style={{ maxWidth: 1280 }}>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">
@@ -169,7 +169,7 @@ export default function CompanySubscriptionPage() {
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: '#d4af37', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Current Plan</div>
           <div style={{ fontSize: 18, fontWeight: 900, color: '#ffffff' }}>Company Starter</div>
-          <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 2 }}>Billing: Monthly — Renews next cycle</div>
+          <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 2 }}>Billing: Monthly â€” Renews next cycle</div>
         </div>
         <Link href="/contact" style={{
           padding: '10px 20px', borderRadius: 8,
@@ -280,8 +280,8 @@ export default function CompanySubscriptionPage() {
         <p style={{ fontSize: 13.5, color: '#64748b', marginBottom: 20 }}>Per-candidate assessment services billed separately from your plan.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
           {[
-            { name: 'Assessment Essentials', price: '₹199 per candidate attempt', features: ['Role-linked assessment', 'Requirement-level mapping', 'Result history', 'Basic recruiter result view'] },
-            { name: 'Assessment Plus', price: '₹399 per candidate attempt', features: ['Everything in Essentials', 'Scenario-based questions', 'Advanced requirement breakdown', 'Retake policy configuration', 'Priority assessment support'] },
+            { name: 'Assessment Essentials', price: 'â‚¹199 per candidate attempt', features: ['Role-linked assessment', 'Requirement-level mapping', 'Result history', 'Basic recruiter result view'] },
+            { name: 'Assessment Plus', price: 'â‚¹399 per candidate attempt', features: ['Everything in Essentials', 'Scenario-based questions', 'Advanced requirement breakdown', 'Retake policy configuration', 'Priority assessment support'] },
             { name: 'Custom Assessment Program', price: 'Quote-based', features: ['Company-specific design', 'Custom question bank', 'Evaluation rubrics', 'High-volume pricing', 'Implementation support'] },
           ].map(a => (
             <div key={a.name} style={{ background: '#fafaf9', borderRadius: 10, border: '1px solid #e2e8f0', padding: 18 }}>

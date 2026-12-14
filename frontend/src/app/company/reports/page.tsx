@@ -75,7 +75,7 @@ export default function ReportsPage() {
   const totalAssessed = Number(pl.assessed) || 0;
 
   return (
-    <div className="page-content">
+    <div>
       {/* Header */}
       <div className="page-header">
         <div className="breadcrumbs">
@@ -239,7 +239,7 @@ export default function ReportsPage() {
               <DonutRing pct={Number(ev.total_evidence) > 0 ? Math.round((Number(ev.supporting) / Number(ev.total_evidence)) * 100) : 0} color="#2563eb" label="Supporting" />
               <DonutRing pct={Number(ev.total_evidence) > 0 ? Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100) : 0} color="#d4af37" label="No Gaps" />
             </div>
-            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, textAlign: 'center' }}>
+            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
               {[
                 { label: 'Supporting', value: ev.supporting, color: '#059669' },
                 { label: 'Limited', value: ev.limited, color: '#d97706' },

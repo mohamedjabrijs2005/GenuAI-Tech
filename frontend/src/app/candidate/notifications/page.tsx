@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Bell,
   CheckCircle2,
@@ -42,14 +43,14 @@ export default function CandidateNotificationsPage() {
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
       );
-    } catch (_) {}
+    } catch (_) { }
   };
 
   const handleMarkAllAsRead = async () => {
     try {
       await api.post('/candidate-portal/notifications/mark-all-read');
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    } catch (_) {}
+    } catch (_) { }
   };
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
@@ -77,37 +78,37 @@ export default function CandidateNotificationsPage() {
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <span
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: 99,
-                  background: '#fef3c7',
-                  border: '1px solid #fde68a',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#b45309',
-                  textTransform: 'uppercase',
-                }}
-              >
-                In-App Notification Stream
-              </span>
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>Notifications</h1>
-          </div>
-
-          {unreadCount > 0 && (
-            <button
-              onClick={handleMarkAllAsRead}
-              className="btn btn-secondary"
-              style={{ fontSize: 12, padding: '6px 14px' }}
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: '#fef3c7',
+                border: '1px solid #fde68a',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#b45309',
+                textTransform: 'uppercase',
+              }}
             >
-              Mark All Read ({unreadCount})
-            </button>
-          )}
-        </div>
+              In-App Notification Stream
+            </span>
+          }
+          title="Notifications"
+          action={
+            unreadCount > 0 ? (
+              <button
+                onClick={handleMarkAllAsRead}
+                className="btn btn-secondary"
+                style={{ fontSize: 12, padding: '6px 14px' }}
+              >
+                Mark All Read ({unreadCount})
+              </button>
+            ) : undefined
+          }
+        />
       </div>
 
       {/* Notifications List */}

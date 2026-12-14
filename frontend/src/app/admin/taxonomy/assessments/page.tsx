@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Layers,
   Plus,
@@ -139,12 +140,11 @@ export default function AssessmentTaxonomyPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-              Platform Assessment Taxonomy
-            </h1>
+      <PageHeader
+        style={{ marginBottom: 0 }}
+        title={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span>Platform Assessment Taxonomy</span>
             <span
               style={{
                 fontSize: '11px',
@@ -157,31 +157,30 @@ export default function AssessmentTaxonomyPage() {
             >
               Evaluation Benchmark Catalog
             </span>
-          </div>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', margin: 0 }}>
-            Standardize authorized assessment sandbox modules, question schemas, and anti-tampering baseline profiles.
-          </p>
-        </div>
-
-        <button
-          onClick={() => setIsCreateOpen(true)}
-          style={{
-            padding: '8px 16px',
-            borderRadius: '8px',
-            background: '#b8860b',
-            color: '#ffffff',
-            fontSize: '12.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            boxShadow: '0 2px 6px rgba(184, 134, 11, 0.25)',
-          }}
-        >
-          <Plus size={15} /> Add Assessment Track
-        </button>
-      </div>
+          </span>
+        }
+        subtitle="Standardize authorized assessment sandbox modules, question schemas, and anti-tampering baseline profiles."
+        action={
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            style={{
+              padding: '8px 16px',
+              borderRadius: '8px',
+              background: '#b8860b',
+              color: '#ffffff',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              boxShadow: '0 2px 6px rgba(184, 134, 11, 0.25)',
+            }}
+          >
+            <Plus size={15} /> Add Assessment Track
+          </button>
+        }
+      />
 
       <FilterBar
         searchValue={search}

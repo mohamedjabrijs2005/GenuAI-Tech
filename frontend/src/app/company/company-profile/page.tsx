@@ -95,7 +95,7 @@ export default function CompanyProfilePage() {
   const isVerified = form.verificationStatus === 'APPROVED' || form.verificationStatus === 'VERIFIED';
 
   return (
-    <div className="page-content">
+    <div>
       {/* Page Header with Single Clear Action */}
       <div className="page-header">
         <div className="breadcrumbs">

@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AdminRole, adminDataService } from '@/lib/adminDataService';
+import api from '@/lib/api';
 
 export interface AdminUser {
   id: string;
@@ -16,6 +17,9 @@ export type RealtimeStatus = 'Connected' | 'Reconnecting' | 'Offline';
 
 interface AdminAuthContextType {
   adminUser: AdminUser;
+  isAuthorized: boolean;
+  isAuthLoading: boolean;
+  redirectTo: string | null;
   setAdminRole: (role: AdminRole) => void;
   realtimeStatus: RealtimeStatus;
   setRealtimeStatus: (status: RealtimeStatus) => void;
@@ -84,61 +88,107 @@ const ROLE_PERMISSIONS: Record<AdminRole, AdminPermission[]> = {
   ],
 };
 
-const DEFAULT_ADMIN: AdminUser = {
-  id: 'usr-adm-01',
-  name: 'Platform Administrator',
-  email: 'admin@genuaiadmin.com',
-  role: 'Super Admin',
-  avatar: 'PA',
+const GUEST_ADMIN: AdminUser = {
+  id: '',
+  name: '',
+  email: '',
+  role: 'Read-only Admin',
+  avatar: '',
   department: 'Platform Governance & Trust',
+};
+
+const BACKEND_ROLE_TO_ADMIN_ROLE: Record<string, AdminRole> = {
+  SUPER_ADMIN: 'Super Admin',
+  GENUAI_ADMIN: 'Super Admin',
+  VERIFICATION_ADMIN: 'Verification Admin',
+  SUPPORT_ADMIN: 'Support Admin',
 };
 
 const AdminAuthContext = createContext<AdminAuthContextType | null>(null);
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
-  const [adminUser, setAdminUser] = useState<AdminUser>(DEFAULT_ADMIN);
+  const [adminUser, setAdminUser] = useState<AdminUser>(GUEST_ADMIN);
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
+  const [redirectTo, setRedirectTo] = useState<string | null>(null);
   const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>('Connected');
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState<number>(0);
 
   useEffect(() => {
-    // Load authenticated user profile from session if available
-    try {
-      const storedUserStr = localStorage.getItem('genuai_user');
-      if (storedUserStr) {
-        const parsed = JSON.parse(storedUserStr);
-        if (parsed.email) {
-          const email = parsed.email;
-          const firstName = parsed.firstName || '';
-          const lastName = parsed.lastName || '';
-          let name = `${firstName} ${lastName}`.trim();
-          if (!name) {
-            const localPart = email.split('@')[0];
-            name = localPart.charAt(0).toUpperCase() + localPart.slice(1);
+    let active = true;
+
+    async function verifyAdminSession() {
+      try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('genuai_token') : null;
+        if (!token) {
+          if (active) {
+            setIsAuthorized(false);
+            setRedirectTo('/login');
           }
-          const initials = name
+          return;
+        }
+
+        const { data } = await api.get('/auth/me');
+        const user = data?.user;
+        const rawRole = String(user?.role || '').toUpperCase();
+        const mappedRole = BACKEND_ROLE_TO_ADMIN_ROLE[rawRole];
+
+        if (!user || !mappedRole) {
+          if (active) {
+            setIsAuthorized(false);
+            if (['CANDIDATE', 'APPLICANT', 'USER'].includes(rawRole)) {
+              setRedirectTo('/candidate');
+            } else if (user) {
+              setRedirectTo('/company');
+            } else {
+              setRedirectTo('/login');
+            }
+          }
+          return;
+        }
+
+        const email = user.email || '';
+        const firstName = user.firstName || user.first_name || '';
+        const lastName = user.lastName || user.last_name || '';
+        let name = `${firstName} ${lastName}`.trim();
+        if (!name && email) {
+          const localPart = email.split('@')[0];
+          name = localPart.charAt(0).toUpperCase() + localPart.slice(1);
+        }
+        const initials =
+          name
             .split(' ')
             .map((n: string) => n[0])
             .join('')
             .toUpperCase()
             .slice(0, 2) || 'AD';
 
-          const savedRole = (localStorage.getItem('genuai_admin_active_role') as AdminRole) || 'Super Admin';
-
+        if (active) {
           setAdminUser({
-            id: parsed.id || 'usr-adm-session',
-            name: name,
-            email: email,
-            role: ROLE_PERMISSIONS[savedRole] ? savedRole : 'Super Admin',
+            id: user.id,
+            name,
+            email,
+            role: mappedRole,
             avatar: initials,
             department: 'Platform Governance & Trust',
           });
+          setIsAuthorized(true);
+          setRedirectTo(null);
         }
+      } catch {
+        if (active) {
+          setAdminUser(GUEST_ADMIN);
+          setIsAuthorized(false);
+          setRedirectTo('/login');
+        }
+      } finally {
+        if (active) setIsAuthLoading(false);
       }
-    } catch {
-      // ignore JSON parse error
     }
+
+    verifyAdminSession();
 
     const updateCounts = () => {
       const notifs = adminDataService.getNotifications();
@@ -158,27 +208,34 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      active = false;
       unsubscribe();
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
   const setAdminRole = (role: AdminRole) => {
+    // Only a verified Super Admin session may preview lower role scopes in UI
+    if (!isAuthorized || adminUser.role !== 'Super Admin') return;
     setAdminUser((prev) => ({ ...prev, role }));
-    localStorage.setItem('genuai_admin_active_role', role);
   };
 
   const hasPermission = (permission: AdminPermission): boolean => {
+    if (!isAuthorized) return false;
     const permissions = ROLE_PERMISSIONS[adminUser.role] || [];
     return permissions.includes(permission);
   };
 
-  const canAccessSensitive = adminUser.role === 'Super Admin' || adminUser.role === 'Trust & Safety Admin';
+  const canAccessSensitive =
+    isAuthorized && (adminUser.role === 'Super Admin' || adminUser.role === 'Trust & Safety Admin');
 
   return (
     <AdminAuthContext.Provider
       value={{
         adminUser,
+        isAuthorized,
+        isAuthLoading,
+        redirectTo,
         setAdminRole,
         realtimeStatus,
         setRealtimeStatus,

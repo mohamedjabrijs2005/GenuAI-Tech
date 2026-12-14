@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminTopbar } from './AdminTopbar';
 import { AdminGlobalSearchModal } from './AdminGlobalSearchModal';
@@ -10,7 +11,31 @@ import { Shield, CheckCircle2, AlertTriangle, FileCheck, Lock, Users } from 'luc
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { isHelpOpen, setIsHelpOpen } = useAdminAuth();
+  const { isHelpOpen, setIsHelpOpen, isAuthorized, isAuthLoading, redirectTo } = useAdminAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isAuthLoading && !isAuthorized) {
+      router.replace(redirectTo || '/login');
+    }
+  }, [isAuthLoading, isAuthorized, redirectTo, router]);
+
+  if (isAuthLoading || !isAuthorized) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div
+            style={{
+              width: 36, height: 36, borderRadius: '50%',
+              border: '3px solid #e2e8f0', borderTopColor: '#b8860b',
+              animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
+            }}
+          />
+          <p style={{ color: '#64748b', fontSize: 13, fontWeight: 600 }}>Verifying platform admin access…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', background: '#f7f9fb' }}>
@@ -45,7 +70,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         className="admin-main-wrapper"
       >
         <AdminTopbar onToggleMobileSidebar={() => setIsMobileMenuOpen(!isMobileMenuOpen)} />
-        <main className="admin-page-main" style={{ padding: '28px 32px 64px', flex: 1, maxWidth: '1440px', width: '100%', margin: '0 auto' }}>
+        <main className="page-content">
           {children}
         </main>
       </div>

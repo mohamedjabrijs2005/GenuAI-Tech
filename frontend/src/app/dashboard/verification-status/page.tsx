@@ -212,7 +212,7 @@ export default function VerificationStatusPage() {
       </div>
 
       {/* Two Column Operational Context Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 20 }}>
         {/* Card 1: What is Allowed Right Now */}
         <div style={{
           background: '#ffffff',

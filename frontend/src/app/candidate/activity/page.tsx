@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import {
   Clock,
   Shield,
@@ -71,28 +72,27 @@ export default function CandidateActivityPage() {
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <span
-            style={{
-              padding: '3px 10px',
-              borderRadius: 99,
-              background: '#fef3c7',
-              border: '1px solid #fde68a',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#b45309',
-              textTransform: 'uppercase',
-            }}
-          >
-            Candidate-Visible Events Only
-          </span>
-        </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px', color: 'var(--text-primary)', letterSpacing: '-0.4px' }}>
-          Candidate Activity Trail
-        </h1>
-        <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: 0 }}>
-          A chronological, transparent log of all candidate-side actions and recruiter review milestones.
-        </p>
+        <PageHeader
+          style={{ marginBottom: 0 }}
+          badge={
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 99,
+                background: '#fef3c7',
+                border: '1px solid #fde68a',
+                fontSize: 11,
+                fontWeight: 700,
+                color: '#b45309',
+                textTransform: 'uppercase',
+              }}
+            >
+              Candidate-Visible Events Only
+            </span>
+          }
+          title="Candidate Activity Trail"
+          subtitle="A chronological, transparent log of all candidate-side actions and recruiter review milestones."
+        />
       </div>
 
       {/* Activity List */}

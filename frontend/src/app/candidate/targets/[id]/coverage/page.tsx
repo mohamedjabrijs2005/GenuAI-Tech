@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
 import { useParams } from 'next/navigation';
 import {
   Shield,
@@ -138,27 +139,28 @@ export default function TargetCoveragePage() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <span
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: 99,
-                  background: 'rgba(6, 95, 70, 0.2)',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: '#6ee7b7',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {target?.company_name} · Coverage & Gaps
-              </span>
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 8px' }}>
-              Requirement Coverage & Gaps
-            </h1>
-            <p style={{ fontSize: 13, color: '#cbd5e1', margin: 0, maxWidth: 650 }}>
-              Transparent requirement-by-requirement coverage ledger. We present exact evidence status instead of a pseudo-scientific AI score.
-            </p>
+            <PageHeader
+              style={{ marginBottom: 0 }}
+              badge={
+                <span
+                  style={{
+                    padding: '3px 10px',
+                    borderRadius: 99,
+                    background: 'rgba(6, 95, 70, 0.2)',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: '#6ee7b7',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {target?.company_name} · Coverage &amp; Gaps
+                </span>
+              }
+              title="Requirement Coverage & Gaps"
+              titleStyle={{ color: '#ffffff' }}
+              subtitle="Transparent requirement-by-requirement coverage ledger. We present exact evidence status instead of a pseudo-scientific AI score."
+              subtitleStyle={{ color: '#cbd5e1', maxWidth: 650 }}
+            />
           </div>
 
           {/* Transparent Counters */}

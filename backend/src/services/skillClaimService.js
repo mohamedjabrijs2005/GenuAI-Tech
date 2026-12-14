@@ -161,10 +161,23 @@ async function getTargetProof(targetId, candidateId) {
   return { targetId: own.rows[0].id, skills: proof.skills };
 }
 
+async function getCompanyTargetProof(targetId, companyId) {
+  const own = await pool.query(
+    `SELECT id, vacancy_id FROM targets WHERE id = $1 AND company_id = $2`,
+    [targetId, companyId]
+  );
+  if (own.rowCount === 0) {
+    return null;
+  }
+  const proof = await computeTargetSkillProof(pool, own.rows[0].id);
+  return { targetId: own.rows[0].id, skills: proof.skills };
+}
+
 module.exports = {
   listClaims,
   createClaims,
   confirmClaim,
   withdrawClaim,
   getTargetProof,
+  getCompanyTargetProof,
 };
