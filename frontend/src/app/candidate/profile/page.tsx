@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
+import { CandidateResumePanel } from '@/components/features/CandidateResumePanel';
 import {
   User,
   Mail,
@@ -346,6 +347,9 @@ export default function CandidateProfilePage() {
           <strong>Important Architecture Separation:</strong> Your Global Profile holds resume, education, and general experience. Projects, work samples, certificates, and specialized evidence are submitted inside each individual <strong>Target Workspace</strong> against exact vacancy requirements.
         </div>
       </div>
+
+      {/* Resume Upload & Parsed Skill Confirmation */}
+      <CandidateResumePanel />
 
       {/* Form Area */}
       <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

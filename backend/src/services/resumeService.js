@@ -1,0 +1,328 @@
+const pdfParse = require('pdf-parse');
+const mammoth = require('mammoth');
+const pool = require('../database/pool');
+const { logAudit } = require('./auditService');
+const { computeTargetSkillProof } = require('./skillProofService');
+const { recomputeTargetCoverage } = require('./evidenceService');
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const KNOWN_SKILLS = [
+  'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'Python', 'Django', 'FastAPI', 'Flask',
+  'Java', 'Spring Boot', 'Go', 'Rust', 'C++', 'C#', '.NET', 'SQL', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis',
+  'GraphQL', 'REST API', 'Microservices', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Terraform', 'Linux',
+  'Git', 'CI/CD', 'HTML', 'CSS', 'Tailwind CSS', 'Figma', 'UI/UX', 'Jest', 'Playwright', 'Cypress',
+  'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'Pandas', 'NumPy', 'Data Analysis', 'Power BI',
+  'Tableau', 'Excel', 'Agile', 'Scrum', 'System Design', 'Security', 'OAuth', 'JWT', 'AutoCAD', 'SolidWorks',
+  'MATLAB', 'PLC', 'CAD', 'Communication', 'Problem Solving', 'Leadership',
+];
+
+function isPdf(fileName, mimeType) {
+  return String(mimeType || '').toLowerCase().includes('pdf') || /\.pdf$/i.test(String(fileName || ''));
+}
+
+function isDocx(fileName, mimeType) {
+  const m = String(mimeType || '').toLowerCase();
+  return m.includes('wordprocessingml') || m.includes('docx') || /\.docx$/i.test(String(fileName || ''));
+}
+
+async function extractTextFromBuffer(buffer, mimeType, fileName) {
+  if (isPdf(fileName, mimeType)) {
+    const parsed = await pdfParse(buffer);
+    return String(parsed?.text || '').trim();
+  }
+  if (isDocx(fileName, mimeType)) {
+    const parsed = await mammoth.extractRawText({ buffer });
+    return String(parsed?.value || '').trim();
+  }
+  const err = new Error('Only PDF and DOCX resume files are supported.');
+  err.statusCode = 400;
+  throw err;
+}
+
+function parseResumeText(rawText) {
+  const text = String(rawText || '');
+  const lower = text.toLowerCase();
+
+  // 1. Extract canonical skills from known taxonomy + explicit Skills section
+  const foundSkillsMap = new Map();
+  for (const skill of KNOWN_SKILLS) {
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(^|[^a-z0-9])${escaped.toLowerCase()}([^a-z0-9]|$)`, 'i');
+    if (regex.test(lower)) {
+      foundSkillsMap.set(skill.toLowerCase(), skill);
+    }
+  }
+
+  // Also capture comma/pipe/bullet-separated items on "Skills:" lines
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    if (/^(technical\s+)?skills?\s*[:\-]/i.test(line)) {
+      const rest = line.replace(/^(technical\s+)?skills?\s*[:\-]/i, '');
+      for (const token of rest.split(/[,|•;/]+/)) {
+        const clean = token.trim();
+        if (clean.length >= 2 && clean.length <= 45) {
+          const key = clean.toLowerCase();
+          if (!foundSkillsMap.has(key)) {
+            foundSkillsMap.set(key, clean);
+          }
+        }
+      }
+    }
+  }
+
+  // 2. Extract work history entries (date-range lines or Experience section lines)
+  const workHistory = [];
+  let inExperienceSection = false;
+  const dateRangePattern = /(19|20)\d{2}\s*[-–—to]+\s*((19|20)\d{2}|present|current)/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^(work\s+history|experience|employment|professional\s+experience)\b/i.test(line)) {
+      inExperienceSection = true;
+      continue;
+    }
+    if (/^(education|skills|certifications|projects|summary|languages)\b/i.test(line) && line.length < 40) {
+      inExperienceSection = false;
+      continue;
+    }
+
+    if (dateRangePattern.test(line) || (inExperienceSection && line.length >= 10 && line.length <= 160)) {
+      const periodMatch = line.match(dateRangePattern);
+      workHistory.push({
+        title: line.replace(dateRangePattern, '').replace(/^[-–—•|\s]+|[-–—•|\s]+$/g, '') || line,
+        period: periodMatch ? periodMatch[0] : null,
+        raw: line,
+      });
+      if (workHistory.length >= 12) break;
+    }
+  }
+
+  return {
+    skills: Array.from(foundSkillsMap.values()).slice(0, 40),
+    workHistory,
+  };
+}
+
+async function recomputeCandidateTargets(client, candidateId) {
+  const tRes = await client.query(
+    `SELECT id FROM targets WHERE candidate_id = $1 AND status NOT IN ('WITHDRAWN', 'CLOSED')`,
+    [candidateId]
+  );
+  for (const row of tRes.rows) {
+    await computeTargetSkillProof(client, row.id).catch(() => {});
+    await recomputeTargetCoverage(client, row.id).catch(() => {});
+  }
+}
+
+async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fileBase64 }) {
+  if (!fileName || !fileBase64) {
+    const err = new Error('fileName and fileBase64 are required');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!isPdf(fileName, mimeType) && !isDocx(fileName, mimeType)) {
+    const err = new Error('Unsupported file type. Only PDF and DOCX resumes are allowed.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const cleanBase64 = String(fileBase64).replace(/^data:[^;]+;base64,/, '');
+  const buffer = Buffer.from(cleanBase64, 'base64');
+  if (!buffer.length || buffer.length > MAX_RESUME_BYTES) {
+    const err = new Error('Resume file must be between 1 byte and 5 MB.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const rawText = await extractTextFromBuffer(buffer, mimeType, fileName);
+  const { skills, workHistory } = parseResumeText(rawText);
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Mark prior resumes non-primary for this candidate
+    await client.query(`UPDATE resumes SET is_primary = FALSE WHERE candidate_id = $1`, [candidateId]);
+
+    const resumeIns = await client.query(
+      `INSERT INTO resumes (candidate_id, file_name, mime_type, file_size_bytes, raw_text, file_data, is_primary)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+       RETURNING id, candidate_id, file_name, mime_type, file_size_bytes, is_primary, uploaded_at`,
+      [candidateId, fileName, mimeType || null, buffer.length, rawText, buffer]
+    );
+    const resume = resumeIns.rows[0];
+
+    const parsedIns = await client.query(
+      `INSERT INTO parsed_resumes
+         (resume_id, candidate_id, parser_source, extracted_skills, extracted_experience, extracted_education, confirmed_by_candidate)
+       VALUES ($1, $2, 'rules', $3, $4, '[]'::jsonb, FALSE)
+       RETURNING id, resume_id, candidate_id, parser_source, extracted_skills, extracted_experience, confirmed_by_candidate, created_at`,
+      [resume.id, candidateId, JSON.stringify(skills), JSON.stringify(workHistory)]
+    );
+    const parsedResume = parsedIns.rows[0];
+
+    // Insert every parsed skill ONLY as unconfirmed `claimed` (`source = 'resume'`, NEVER assessed/verified)
+    const claimRows = [];
+    for (const skillName of skills) {
+      const existing = await client.query(
+        `SELECT id, skill_name, source, confirmed_by_candidate, withdrawn_at
+         FROM skill_claims
+         WHERE candidate_id = $1 AND LOWER(TRIM(skill_name)) = LOWER(TRIM($2)) AND withdrawn_at IS NULL
+         LIMIT 1`,
+        [candidateId, skillName]
+      );
+      if (existing.rowCount > 0) {
+        claimRows.push(existing.rows[0]);
+      } else {
+        const ins = await client.query(
+          `INSERT INTO skill_claims (candidate_id, skill_name, source, confirmed_by_candidate)
+           VALUES ($1, $2, 'resume', FALSE)
+           RETURNING id, skill_name, source, confirmed_by_candidate, created_at`,
+          [candidateId, skillName]
+        );
+        claimRows.push(ins.rows[0]);
+      }
+    }
+
+    await logAudit(client, {
+      user,
+      actorRole: 'CANDIDATE',
+      action: 'CANDIDATE_RESUME_UPLOADED',
+      entityType: 'Resume',
+      entityId: resume.id,
+      details: { candidateId, fileName, parsedSkillCount: skills.length, workHistoryCount: workHistory.length },
+    });
+
+    await client.query('COMMIT');
+    return {
+      resume: {
+        ...resume,
+        downloadUrl: `/api/candidate/resumes/${resume.id}/download`,
+      },
+      parsedResume,
+      skillClaims: claimRows,
+    };
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function getLatestParsedResume(candidateId) {
+  const resRes = await pool.query(
+    `SELECT id, candidate_id, file_name, mime_type, file_size_bytes, is_primary, uploaded_at
+     FROM resumes
+     WHERE candidate_id = $1
+     ORDER BY is_primary DESC, uploaded_at DESC
+     LIMIT 1`,
+    [candidateId]
+  );
+  if (resRes.rowCount === 0) {
+    return { resume: null, parsedResume: null, skillClaims: [] };
+  }
+  const resume = resRes.rows[0];
+
+  const [parsedRes, claimsRes] = await Promise.all([
+    pool.query(
+      `SELECT id, resume_id, candidate_id, parser_source, extracted_skills, extracted_experience, confirmed_by_candidate, confirmed_at, created_at
+       FROM parsed_resumes
+       WHERE resume_id = $1 AND candidate_id = $2
+       ORDER BY created_at DESC LIMIT 1`,
+      [resume.id, candidateId]
+    ),
+    pool.query(
+      `SELECT id, skill_name, source, confirmed_by_candidate, confirmed_at, created_at
+       FROM skill_claims
+       WHERE candidate_id = $1 AND source = 'resume' AND withdrawn_at IS NULL
+       ORDER BY created_at ASC`,
+      [candidateId]
+    ),
+  ]);
+
+  return {
+    resume: {
+      ...resume,
+      downloadUrl: `/api/candidate/resumes/${resume.id}/download`,
+    },
+    parsedResume: parsedRes.rows[0] || null,
+    skillClaims: claimsRes.rows,
+  };
+}
+
+async function confirmOrRemoveParsedSkills(candidateId, user, { parsedResumeId = null, acceptSkillIds = [], removeSkillIds = [] }) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    if (Array.isArray(acceptSkillIds) && acceptSkillIds.length > 0) {
+      await client.query(
+        `UPDATE skill_claims
+         SET confirmed_by_candidate = TRUE,
+             confirmed_at = COALESCE(confirmed_at, NOW()),
+             updated_at = NOW()
+         WHERE id = ANY($1::uuid[]) AND candidate_id = $2 AND withdrawn_at IS NULL`,
+        [acceptSkillIds, candidateId]
+      );
+    }
+
+    if (Array.isArray(removeSkillIds) && removeSkillIds.length > 0) {
+      await client.query(
+        `UPDATE skill_claims
+         SET withdrawn_at = NOW(),
+             confirmed_by_candidate = FALSE,
+             updated_at = NOW()
+         WHERE id = ANY($1::uuid[]) AND candidate_id = $2 AND withdrawn_at IS NULL`,
+        [removeSkillIds, candidateId]
+      );
+    }
+
+    if (parsedResumeId) {
+      await client.query(
+        `UPDATE parsed_resumes
+         SET confirmed_by_candidate = TRUE, confirmed_at = NOW(), updated_at = NOW()
+         WHERE id = $1 AND candidate_id = $2`,
+        [parsedResumeId, candidateId]
+      );
+    }
+
+    await recomputeCandidateTargets(client, candidateId);
+
+    await logAudit(client, {
+      user,
+      actorRole: 'CANDIDATE',
+      action: 'CANDIDATE_RESUME_SKILLS_CONFIRMED',
+      entityType: 'ParsedResume',
+      entityId: parsedResumeId || candidateId,
+      details: { candidateId, acceptedCount: acceptSkillIds.length, removedCount: removeSkillIds.length },
+    });
+
+    await client.query('COMMIT');
+    return getLatestParsedResume(candidateId);
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function downloadResumeFile(resumeId, candidateId) {
+  const res = await pool.query(
+    `SELECT id, file_name, mime_type, file_data
+     FROM resumes
+     WHERE id = $1 AND candidate_id = $2`,
+    [resumeId, candidateId]
+  );
+  return res.rows[0] || null;
+}
+
+module.exports = {
+  parseResumeText,
+  uploadAndParseResume,
+  getLatestParsedResume,
+  confirmOrRemoveParsedSkills,
+  downloadResumeFile,
+};

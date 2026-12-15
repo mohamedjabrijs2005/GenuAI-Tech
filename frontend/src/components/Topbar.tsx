@@ -43,6 +43,7 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
 
   const mappedTitle = BREADCRUMB_MAP[pathname];
   const candidateDetailMatch = pathname.match(/^\/company\/candidates\/(c\d+|[\w-]+)$/);
+  const vacancyShortlistMatch = pathname.match(/^\/company\/vacancies\/[^/]+\/shortlist$/);
   const vacancyReadinessMatch = pathname.match(/^\/company\/vacancies\/[^/]+\/readiness$/);
   const vacancyCandidateMatch = pathname.match(/^\/company\/vacancies\/[^/]+\/candidates\/[^/]+$/);
   const vacancyDetailMatch = !mappedTitle && pathname.match(/^\/company\/vacancies\/([\w-]+)$/);
@@ -51,6 +52,8 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
     ? mappedTitle
     : candidateDetailMatch
     ? 'Candidate Detail'
+    : vacancyShortlistMatch
+    ? 'Ranked Shortlist'
     : vacancyReadinessMatch
     ? 'Vacancy Readiness'
     : vacancyCandidateMatch

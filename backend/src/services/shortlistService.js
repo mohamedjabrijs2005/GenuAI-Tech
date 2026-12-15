@@ -181,6 +181,14 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
     const override = overrideMap.get(t.id) || null;
     const outcome = outcomeMap.get(t.id) || null;
 
+    const skillsMet = skills.filter((s) => s.status === 'meets').map((s) => s.skill);
+    const topSkillWithProof =
+      skills.find((s) => s.proofLevel === 'verified') ||
+      skills.find((s) => s.proofLevel === 'assessed') ||
+      skills.find((s) => s.proofLevel === 'claimed') ||
+      null;
+    const topEvidence = topSkillWithProof ? `${topSkillWithProof.skill}: ${topSkillWithProof.reason}` : null;
+
     candidates.push({
       targetId: t.id,
       candidateId: t.candidate_id,
@@ -203,6 +211,8 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
         : null,
       hiringOutcome: outcome || null,
       skills,
+      skillsMet,
+      topEvidence,
       missingSkills: skills.filter((s) => s.status === 'missing').map((s) => s.skill),
       trainableGaps: skills.filter((s) => s.status === 'trainable').map((s) => s.skill),
       interviewFocus: skills.filter((s) => s.interviewFocus).map((s) => s.interviewFocus),
@@ -218,7 +228,23 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
   });
 
   const totalCount = candidates.length;
+  const FIT_FILTER_ALIAS = {
+    meets: ['strong', 'promising'],
+    strong: ['strong'],
+    promising: ['promising'],
+    partial: ['partial'],
+    trainable: ['partial'],
+    missing: ['not_ready'],
+    not_ready: ['not_ready'],
+  };
   const filtered = candidates.filter((c) => {
+    if (filters.fitStatus) {
+      const f = String(filters.fitStatus).toLowerCase();
+      const allowedFits = FIT_FILTER_ALIAS[f] || [f];
+      const matchesFit = allowedFits.includes(c.overallFit);
+      const matchesSkillStatus = c.skills.some((s) => s.status === f);
+      if (!matchesFit && !matchesSkillStatus) return false;
+    }
     if (filters.proofLevel && !c.skills.some((s) => s.proofLevel === filters.proofLevel)) return false;
     if (filters.assessmentStatus === 'invited' && !c.assessmentInvitedAt) return false;
     if (filters.assessmentStatus === 'not_invited' && c.assessmentInvitedAt) return false;

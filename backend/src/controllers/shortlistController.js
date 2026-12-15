@@ -5,6 +5,7 @@ async function getShortlist(req, res) {
   try {
     const companyId = req.companyMembership.company_id;
     const filters = {
+      fitStatus: req.query.fitStatus || '',
       proofLevel: req.query.proofLevel || '',
       assessmentStatus: req.query.assessmentStatus || '',
       missingSkill: req.query.missingSkill || '',

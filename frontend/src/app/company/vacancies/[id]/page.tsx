@@ -205,6 +205,10 @@ export default function VacancyDetailPage() {
                 <span>{vacancy.status === 'paused' ? 'Resume Hiring' : 'Pause Vacancy'}</span>
               </button>
             )}
+            <Link href={`/company/vacancies/${id}/shortlist`} className="btn btn-secondary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
+              <Shield size={14} />
+              <span>Ranked Shortlist</span>
+            </Link>
             <Link href={`/company/vacancies/${id}/readiness`} className="btn btn-secondary btn-sm" style={{ display: 'flex', alignItems: 'center', gap: 6, textDecoration: 'none', background: 'linear-gradient(135deg, #1e1b4b, #4338ca)', color: '#fff', border: 'none' }}>
               <BarChart3 size={14} />
               <span>Role Readiness Funnel</span>

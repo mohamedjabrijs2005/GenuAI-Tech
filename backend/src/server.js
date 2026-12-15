@@ -26,6 +26,7 @@ const readinessRoutes = require('./routes/readiness');
 const { router: roleBlueprintRoutes } = require('./routes/roleBlueprints');
 const { router: shortlistRoutes } = require('./routes/shortlist');
 const { router: skillClaimRoutes, companyRouter: companySkillClaimRoutes } = require('./routes/skillClaims');
+const { router: resumeRoutes } = require('./routes/resumes');
 
 const { requestLogger } = require('./middleware/requestLogger');
 const { sendSuccess, sendError } = require('./utils/apiResponse');
@@ -105,6 +106,7 @@ app.use('/api/company/vacancies', readinessRoutes);
 app.use('/api/company/vacancies', shortlistRoutes);
 app.use('/api/company/skill-claims', companySkillClaimRoutes);
 app.use('/api/candidate/skill-claims', skillClaimRoutes);
+app.use('/api/candidate/resumes', resumeRoutes);
 
 // Health check
 app.get('/', (req, res) => {

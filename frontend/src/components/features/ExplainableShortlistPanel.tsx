@@ -47,8 +47,10 @@ interface ShortlistCandidate {
     notes?: string | null;
   } | null;
   skills: SkillProofItem[];
+  skillsMet?: string[];
   missingSkills: string[];
   trainableGaps: string[];
+  topEvidence?: string | null;
   interviewFocus: string[];
 }
 
@@ -86,6 +88,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
   const [saving, setSaving] = useState(false);
 
   // Filters
+  const [fitStatus, setFitStatus] = useState('');
   const [proofLevel, setProofLevel] = useState('');
   const [assessmentStatus, setAssessmentStatus] = useState('');
   const [missingSkill, setMissingSkill] = useState('');
@@ -111,6 +114,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
     setError('');
     try {
       const params = new URLSearchParams();
+      if (fitStatus) params.set('fitStatus', fitStatus);
       if (proofLevel) params.set('proofLevel', proofLevel);
       if (assessmentStatus) params.set('assessmentStatus', assessmentStatus);
       if (missingSkill.trim()) params.set('missingSkill', missingSkill.trim());
@@ -123,7 +127,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
     } finally {
       setLoading(false);
     }
-  }, [vacancyId, proofLevel, assessmentStatus, missingSkill, trainableOnly]);
+  }, [vacancyId, fitStatus, proofLevel, assessmentStatus, missingSkill, trainableOnly]);
 
   useEffect(() => {
     if (vacancyId) loadShortlist();
@@ -298,6 +302,14 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
         <span style={{ fontSize: 12, fontWeight: 700, color: '#475569', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <Filter size={13} /> Filters:
         </span>
+        <select value={fitStatus} onChange={(e) => setFitStatus(e.target.value)} className="form-select" style={{ height: 38, lineHeight: 'normal', padding: '4px 10px', fontSize: 12, width: 155 }}>
+          <option value="">All Fit Statuses</option>
+          <option value="meets">Meets / Strong</option>
+          <option value="promising">Promising</option>
+          <option value="partial">Partial / Trainable</option>
+          <option value="missing">Missing / Not Ready</option>
+        </select>
+
         <select value={proofLevel} onChange={(e) => setProofLevel(e.target.value)} className="form-select" style={{ height: 38, lineHeight: 'normal', padding: '4px 10px', fontSize: 12, width: 165 }}>
           <option value="">All Proof Levels</option>
           <option value="verified">Has Verified Skill</option>
@@ -323,10 +335,10 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
           <input type="checkbox" checked={trainableOnly} onChange={(e) => setTrainableOnly(e.target.checked)} />
           Only trainable gaps
         </label>
-        {(proofLevel || assessmentStatus || missingSkill || trainableOnly) && (
+        {(fitStatus || proofLevel || assessmentStatus || missingSkill || trainableOnly) && (
           <button
             type="button"
-            onClick={() => { setProofLevel(''); setAssessmentStatus(''); setMissingSkill(''); setTrainableOnly(false); }}
+            onClick={() => { setFitStatus(''); setProofLevel(''); setAssessmentStatus(''); setMissingSkill(''); setTrainableOnly(false); }}
             className="btn btn-secondary btn-xs"
           >
             Clear
@@ -475,7 +487,28 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                   </div>
                 )}
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, padding: '8px 10px', borderRadius: 8, background: '#f8fafc', border: '1px solid var(--border)', marginBottom: 10 }}>
+                  <div>
+                    <strong style={{ color: '#065f46' }}>Skills Met:</strong>{' '}
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      {cand.skillsMet && cand.skillsMet.length > 0 ? cand.skillsMet.join(', ') : 'None yet'}
+                    </span>
+                  </div>
+                  <div>
+                    <strong style={{ color: '#991b1b' }}>Skills Missing:</strong>{' '}
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      {cand.missingSkills.length > 0 ? cand.missingSkills.join(', ') : 'None'}
+                    </span>
+                  </div>
+                  <div>
+                    <strong style={{ color: '#1e40af' }}>Top Evidence:</strong>{' '}
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      {cand.topEvidence || 'No verified/submitted evidence yet'}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 8 }}>
                   {cand.skills.map((sk, idx) => {
                     const pb = PROOF_BADGE[sk.proofLevel] || PROOF_BADGE.not_assessed;
                     return (
