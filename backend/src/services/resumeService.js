@@ -1,5 +1,3 @@
-const pdfParse = require('pdf-parse');
-const mammoth = require('mammoth');
 const pool = require('../database/pool');
 const { logAudit } = require('./auditService');
 const { computeTargetSkillProof } = require('./skillProofService');
@@ -28,10 +26,12 @@ function isDocx(fileName, mimeType) {
 
 async function extractTextFromBuffer(buffer, mimeType, fileName) {
   if (isPdf(fileName, mimeType)) {
+    const pdfParse = require('pdf-parse/lib/pdf-parse.js');
     const parsed = await pdfParse(buffer);
     return String(parsed?.text || '').trim();
   }
   if (isDocx(fileName, mimeType)) {
+    const mammoth = require('mammoth');
     const parsed = await mammoth.extractRawText({ buffer });
     return String(parsed?.value || '').trim();
   }
