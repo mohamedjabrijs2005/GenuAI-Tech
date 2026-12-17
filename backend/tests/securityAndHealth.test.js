@@ -125,8 +125,8 @@ describe('Security, Health Check, Startup Guards & CORS', () => {
     const childEnv = {
       ...process.env,
       NODE_ENV: 'development',
+      DATABASE_URL: '',
     };
-    delete childEnv.DATABASE_URL;
 
     const result = spawnSync(process.execPath, ['src/server.js'], {
       cwd: path.join(__dirname, '..'),

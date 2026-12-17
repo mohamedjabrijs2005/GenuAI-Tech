@@ -75,22 +75,25 @@ async function ensureOfficialQuestionsForRole(roleId, requirements) {
     });
   }
 
-  // Insert into DB
-  for (const q of questionsToInsert) {
+  // Batch insert into DB
+  if (questionsToInsert.length > 0) {
     await pool.query(
       `INSERT INTO official_assessment_questions
          (role_id, requirement_id, question_text, question_type, options, correct_answer, explanation, marks, display_order)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+       SELECT * FROM UNNEST(
+         $1::uuid[], $2::uuid[], $3::text[], $4::text[], $5::jsonb[],
+         $6::text[], $7::text[], $8::int[], $9::int[]
+       )`,
       [
-        q.roleId,
-        q.requirementId,
-        q.questionText,
-        q.questionType,
-        JSON.stringify(q.options),
-        q.correctAnswer,
-        q.explanation,
-        q.marks,
-        q.order,
+        questionsToInsert.map((q) => q.roleId),
+        questionsToInsert.map((q) => q.requirementId),
+        questionsToInsert.map((q) => q.questionText),
+        questionsToInsert.map((q) => q.questionType),
+        questionsToInsert.map((q) => JSON.stringify(q.options)),
+        questionsToInsert.map((q) => q.correctAnswer),
+        questionsToInsert.map((q) => q.explanation),
+        questionsToInsert.map((q) => q.marks),
+        questionsToInsert.map((q) => q.order),
       ]
     );
   }

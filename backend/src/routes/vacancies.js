@@ -282,29 +282,31 @@ router.post(
         );
       }
 
-      // 2. Insert any initial requirements provided by the frontend
+      // 2. Batch-insert any initial requirements provided by the frontend
       const reqList = Array.isArray(requirements) && requirements.length > 0 ? requirements : [];
-
-      for (const r of reqList) {
+      if (reqList.length > 0) {
         try {
           await pool.query(
             `INSERT INTO requirements
              (role_id, company_id, name, description, category, req_type, priority, proficiency, eval_method, importance, weight)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'REQUIRED', 1.0)`,
+             SELECT $1, $2, r_name, r_desc, r_cat, r_type, r_prio, r_prof, r_method, 'REQUIRED', 1.0
+             FROM UNNEST(
+               $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::text[]
+             ) AS t(r_name, r_desc, r_cat, r_type, r_prio, r_prof, r_method)`,
             [
               vacancy.id,
               companyId,
-              r.name || r.title || 'Core Requirement',
-              r.description || null,
-              r.category || 'Technical',
-              r.type || r.reqType || 'Required',
-              r.priority || 'High',
-              r.proficiency || 'Intermediate',
-              r.method || 'Official Technical Assessment',
+              reqList.map((r) => r.name || r.title || 'Core Requirement'),
+              reqList.map((r) => r.description || null),
+              reqList.map((r) => r.category || 'Technical'),
+              reqList.map((r) => r.type || r.reqType || 'Required'),
+              reqList.map((r) => r.priority || 'High'),
+              reqList.map((r) => r.proficiency || 'Intermediate'),
+              reqList.map((r) => r.method || 'Official Technical Assessment'),
             ]
           );
         } catch (rErr) {
-          console.warn('Initial requirement insertion note:', rErr.message);
+          console.warn('Initial requirement batch insertion note:', rErr.message);
         }
       }
 
