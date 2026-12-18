@@ -16,7 +16,8 @@ const pool = require('../database/pool');
  * AI-generated explanations can later fill match_explanations with generated_by='ai'.
  */
 
-const ASSESSMENT_PASS_RATIO = 0.70;
+const { DEFAULT_PASS_MARK } = require('../config/passMark');
+const ASSESSMENT_PASS_RATIO = DEFAULT_PASS_MARK / 100;
 const PROVISIONAL_RATIO = 0.40;
 
 // Skills considered "adjacent" for trainable-gap classification (Phase 1 heuristic).
