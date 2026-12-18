@@ -653,10 +653,14 @@ router.post(
 // ============================================================
 // Google OAuth 2.0 Web Client Setup
 // ============================================================
-function getGoogleOAuth2WebClient() {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const redirectUri = process.env.GOOGLE_CALLBACK_URL || `${process.env.APP_URL || 'http://localhost:4000'}/api/auth/google/callback`;
+function getGoogleOAuth2WebClient(req) {
+  const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+  const requestOrigin = req ? `${req.protocol}://${req.get('host')}` : '';
+  const redirectUri = (
+    process.env.GOOGLE_CALLBACK_URL ||
+    `${requestOrigin || process.env.APP_URL || 'http://localhost:4000'}/api/auth/google/callback`
+  ).trim();
 
   if (!clientId || !clientSecret) {
     return null;
@@ -714,7 +718,7 @@ async function verifyAndConsumeOAuthState(state) {
 // Query params: role (CANDIDATE | COMPANY | COLLEGE), returnTo
 // ============================================================
 router.get('/google', loginLimiter, async (req, res) => {
-  const client = getGoogleOAuth2WebClient();
+  const client = getGoogleOAuth2WebClient(req);
   const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
   if (!client) {
@@ -966,7 +970,7 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
     return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent('Invalid or expired OAuth state parameter. Please try signing in again.')}`);
   }
 
-  const client = getGoogleOAuth2WebClient();
+  const client = getGoogleOAuth2WebClient(req);
   if (!client) {
     return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent('Google OAuth is not configured on this server.')}`);
   }
@@ -1029,9 +1033,9 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
     let targetPath = '/candidate';
     const roleUpper = (user.role || '').toUpperCase();
     if (roleUpper === 'COMPANY_OWNER' || roleUpper === 'COMPANY') {
-      targetPath = companyData?.onboardingSubmitted ? '/dashboard' : '/dashboard/onboarding';
+      targetPath = companyData?.onboardingSubmitted ? '/company' : '/company/onboarding';
     } else if (roleUpper === 'COLLEGE') {
-      targetPath = '/dashboard';
+      targetPath = '/company';
     } else if (isNewUser && !storedState.role) {
       targetPath = '/login?googleSelectRole=true';
     }
