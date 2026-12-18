@@ -1,4 +1,5 @@
 const pool = require('../database/pool');
+const { getPassMark } = require('../config/passMark');
 const { recomputeTargetCoverage } = require('./evidenceService');
 const {
   ensureOfficialQuestionsForRole,
@@ -306,7 +307,7 @@ async function submitSession(email, targetId, { sessionId, answers = {} }) {
   }
 
   const scorePct = totalMarks > 0 ? Math.round((earnedMarks / totalMarks) * 10000) / 100 : 0;
-  const passFail = scorePct >= 60 ? 'PASS' : 'FAIL';
+  const passFail = scorePct >= getPassMark({}) ? 'PASS' : 'FAIL';
   const finalStatus = isExpired ? 'EXPIRED' : 'SUBMITTED';
   const errorCode = isExpired ? 'ASSESSMENT_EXPIRED' : null;
   const submittedAt = new Date().toISOString();
