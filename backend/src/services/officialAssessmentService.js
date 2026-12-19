@@ -70,7 +70,7 @@ async function ensureOfficialQuestionsForRole(roleId, requirements) {
       options: [],
       correctAnswer: 'Automated integration tests, load testing under simulated peak traffic, and continuous schema verification.',
       explanation: 'Rigorous staging verification requires comprehensive integration tests covering edge cases, synthetic peak-load simulations, and strict schema validation.',
-      rubric: { keywords: ['integration', 'load', 'schema', 'staging', 'test'], minHits: 2 },
+      rubric: null,
       marks: 10,
       order: order++,
     });
