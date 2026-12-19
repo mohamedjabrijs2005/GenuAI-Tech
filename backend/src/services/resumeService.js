@@ -269,63 +269,6 @@ async function getLatestParsedResume(candidateId) {
   };
 }
 
-async function confirmOrRemoveParsedSkills(candidateId, user, { parsedResumeId = null, acceptSkillIds = [], removeSkillIds = [] }) {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-
-    if (Array.isArray(acceptSkillIds) && acceptSkillIds.length > 0) {
-      await client.query(
-        `UPDATE skill_claims
-         SET confirmed_by_candidate = TRUE,
-             confirmed_at = COALESCE(confirmed_at, NOW()),
-             updated_at = NOW()
-         WHERE id = ANY($1::uuid[]) AND candidate_id = $2 AND withdrawn_at IS NULL`,
-        [acceptSkillIds, candidateId]
-      );
-    }
-
-    if (Array.isArray(removeSkillIds) && removeSkillIds.length > 0) {
-      await client.query(
-        `UPDATE skill_claims
-         SET withdrawn_at = NOW(),
-             confirmed_by_candidate = FALSE,
-             updated_at = NOW()
-         WHERE id = ANY($1::uuid[]) AND candidate_id = $2 AND withdrawn_at IS NULL`,
-        [removeSkillIds, candidateId]
-      );
-    }
-
-    if (parsedResumeId) {
-      await client.query(
-        `UPDATE parsed_resumes
-         SET confirmed_by_candidate = TRUE, confirmed_at = NOW(), updated_at = NOW()
-         WHERE id = $1 AND candidate_id = $2`,
-        [parsedResumeId, candidateId]
-      );
-    }
-
-    await recomputeCandidateTargets(client, candidateId);
-
-    await logAudit(client, {
-      user,
-      actorRole: 'CANDIDATE',
-      action: 'CANDIDATE_RESUME_SKILLS_CONFIRMED',
-      entityType: 'ParsedResume',
-      entityId: parsedResumeId || candidateId,
-      details: { candidateId, acceptedCount: acceptSkillIds.length, removedCount: removeSkillIds.length },
-    });
-
-    await client.query('COMMIT');
-    return getLatestParsedResume(candidateId);
-  } catch (err) {
-    try { await client.query('ROLLBACK'); } catch (_) {}
-    throw err;
-  } finally {
-    client.release();
-  }
-}
-
 async function downloadResumeFile(resumeId, candidateId) {
   const res = await pool.query(
     `SELECT id, file_name, mime_type, file_data
@@ -336,10 +279,103 @@ async function downloadResumeFile(resumeId, candidateId) {
   return res.rows[0] || null;
 }
 
+async function getSuggestedSkills(candidateId, resumeId) {
+  const { rows } = await pool.query(
+    `SELECT pr.extracted_skills, pr.confirmed_by_candidate, pr.confirmed_skills
+       FROM public.parsed_resumes pr
+       JOIN public.resumes r ON r.id = pr.resume_id
+      WHERE pr.resume_id = $1 AND r.candidate_id = $2
+      LIMIT 1`,
+    [resumeId, candidateId]
+  );
+  if (rows.length === 0) {
+    const err = new Error('Resume not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  const row = rows[0];
+  return {
+    suggested: Array.isArray(row.extracted_skills) ? row.extracted_skills : [],
+    confirmed: Array.isArray(row.confirmed_skills) ? row.confirmed_skills : [],
+    isConfirmed: row.confirmed_by_candidate === true,
+  };
+}
+
+async function confirmSkills(candidateId, resumeId, confirmed) {
+  const suggested = await pool.query(
+    `SELECT pr.extracted_skills
+       FROM public.parsed_resumes pr
+       JOIN public.resumes r ON r.id = pr.resume_id
+      WHERE pr.resume_id = $1 AND r.candidate_id = $2
+      LIMIT 1`,
+    [resumeId, candidateId]
+  );
+  if (suggested.rows.length === 0) {
+    const err = new Error('Resume not found');
+    err.statusCode = 404;
+    throw err;
+  }
+  // Only keep skills the parser actually suggested (no injected skills)
+  const extracted = Array.isArray(suggested.rows[0].extracted_skills) ? suggested.rows[0].extracted_skills : [];
+  const allowed = new Set(extracted);
+  const clean = [...new Set(confirmed)].filter((s) => allowed.has(s));
+  const cleanLower = clean.map((s) => s.toLowerCase().trim());
+  const withdrawnLower = extracted.filter((s) => !clean.includes(s)).map((s) => s.toLowerCase().trim());
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    await client.query(
+      `UPDATE public.parsed_resumes pr
+          SET confirmed_skills = $1::jsonb,
+              confirmed_by_candidate = TRUE,
+              confirmed_at = NOW(),
+              updated_at = NOW()
+         FROM public.resumes r
+        WHERE pr.resume_id = r.id AND r.id = $2 AND r.candidate_id = $3`,
+      [JSON.stringify(clean), resumeId, candidateId]
+    );
+
+    if (cleanLower.length > 0) {
+      await client.query(
+        `UPDATE public.skill_claims
+         SET confirmed_by_candidate = TRUE,
+             confirmed_at = COALESCE(confirmed_at, NOW()),
+             withdrawn_at = NULL,
+             updated_at = NOW()
+         WHERE candidate_id = $1 AND LOWER(TRIM(skill_name)) = ANY($2::text[])`,
+        [candidateId, cleanLower]
+      );
+    }
+
+    if (withdrawnLower.length > 0) {
+      await client.query(
+        `UPDATE public.skill_claims
+         SET withdrawn_at = NOW(),
+             confirmed_by_candidate = FALSE,
+             updated_at = NOW()
+         WHERE candidate_id = $1 AND source = 'resume' AND LOWER(TRIM(skill_name)) = ANY($2::text[]) AND withdrawn_at IS NULL`,
+        [candidateId, withdrawnLower]
+      );
+    }
+
+    await recomputeCandidateTargets(client, candidateId);
+    await client.query('COMMIT');
+    return { confirmed: clean };
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   parseResumeText,
   uploadAndParseResume,
   getLatestParsedResume,
-  confirmOrRemoveParsedSkills,
   downloadResumeFile,
+  getSuggestedSkills,
+  confirmSkills,
 };

@@ -44,28 +44,6 @@ router.post(
   }
 );
 
-router.post(
-  '/confirm-skills',
-  [
-    body('parsedResumeId').optional({ nullable: true }).isUUID(),
-    body('acceptSkillIds').optional().isArray(),
-    body('removeSkillIds').optional().isArray(),
-    handleValidationErrors,
-  ],
-  async (req, res) => {
-    try {
-      const data = await resumeService.confirmOrRemoveParsedSkills(req.candidateId, req.user, req.body || {});
-      return sendSuccess(res, {
-        ...data,
-        message: 'Parsed resume skills updated as claimed.',
-      });
-    } catch (err) {
-      console.error('Confirm resume skills error:', err);
-      return sendError(res, { statusCode: 500, error: 'Failed to update resume skill confirmations' });
-    }
-  }
-);
-
 router.get(
   '/:id/download',
   [param('id').isUUID(), handleValidationErrors],
@@ -81,6 +59,51 @@ router.get(
     } catch (err) {
       console.error('Download resume error:', err);
       return sendError(res, { statusCode: 500, error: 'Failed to download resume' });
+    }
+  }
+);
+
+// Get suggested skills for one of the candidate's resumes
+router.get(
+  '/:id/skills',
+  [param('id').isUUID(), handleValidationErrors],
+  async (req, res) => {
+    try {
+      const data = await resumeService.getSuggestedSkills(req.candidateId, req.params.id);
+      return sendSuccess(res, data);
+    } catch (err) {
+      return sendError(res, {
+        statusCode: err.statusCode || 500,
+        error: err.message || 'Failed to load resume skills',
+        code: 'RESUME_SKILLS_ERROR',
+      });
+    }
+  }
+);
+
+// Candidate confirms which skills are real (only these become claimed)
+router.post(
+  '/:id/skills/confirm',
+  [
+    param('id').isUUID(),
+    body('confirmed').isArray({ max: 100 }),
+    body('confirmed.*').isString().trim().isLength({ min: 1, max: 60 }),
+    handleValidationErrors,
+  ],
+  async (req, res) => {
+    try {
+      const data = await resumeService.confirmSkills(
+        req.candidateId,
+        req.params.id,
+        req.body.confirmed
+      );
+      return sendSuccess(res, data);
+    } catch (err) {
+      return sendError(res, {
+        statusCode: err.statusCode || 500,
+        error: err.message || 'Failed to confirm resume skills',
+        code: 'RESUME_SKILLS_ERROR',
+      });
     }
   }
 );

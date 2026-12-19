@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Upload, FileText, CheckCircle2, Trash2, Download, Briefcase, Clock } from 'lucide-react';
+import { Upload, FileText, Download, Briefcase } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
+import SkillConfirmChecklist from '@/components/features/SkillConfirmChecklist';
 
 interface ParsedSkillClaim {
   id: string;
@@ -38,24 +39,17 @@ function readFileAsBase64(file: File): Promise<string> {
 
 export function CandidateResumePanel() {
   const [resume, setResume] = useState<ResumeMetadata | null>(null);
-  const [parsedResumeId, setParsedResumeId] = useState<string | null>(null);
   const [workHistory, setWorkHistory] = useState<WorkHistoryEntry[]>([]);
-  const [claims, setClaims] = useState<ParsedSkillClaim[]>([]);
-  const [removedIds, setRemovedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   const loadLatest = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get('/candidate/resumes/latest');
       setResume(res.data?.resume || null);
-      setParsedResumeId(res.data?.parsedResume?.id || null);
       const exp = res.data?.parsedResume?.extracted_experience;
       setWorkHistory(Array.isArray(exp) ? exp : []);
-      setClaims(Array.isArray(res.data?.skillClaims) ? res.data.skillClaims : []);
-      setRemovedIds([]);
     } catch (_) {
       // Quiet fallback
     } finally {
@@ -89,41 +83,14 @@ export function CandidateResumePanel() {
         fileBase64,
       });
       setResume(res.data?.resume || null);
-      setParsedResumeId(res.data?.parsedResume?.id || null);
       const exp = res.data?.parsedResume?.extracted_experience;
       setWorkHistory(Array.isArray(exp) ? exp : []);
-      setClaims(Array.isArray(res.data?.skillClaims) ? res.data.skillClaims : []);
-      setRemovedIds([]);
-      toast.success('Resume parsed! Review and confirm your claimed skills below.');
+      toast.success('Resume parsed! Review and confirm your skills below.');
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Failed to upload and parse resume');
     } finally {
       setUploading(false);
       e.target.value = '';
-    }
-  };
-
-  const toggleRemoveSkill = (id: string) => {
-    setRemovedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
-  };
-
-  const handleConfirmSkills = async () => {
-    const acceptSkillIds = claims.filter((c) => !removedIds.includes(c.id)).map((c) => c.id);
-    const removeSkillIds = removedIds;
-    setSaving(true);
-    try {
-      const res = await api.post('/candidate/resumes/confirm-skills', {
-        parsedResumeId,
-        acceptSkillIds,
-        removeSkillIds,
-      });
-      setClaims(Array.isArray(res.data?.skillClaims) ? res.data.skillClaims : []);
-      setRemovedIds([]);
-      toast.success('Parsed skills confirmed as Claimed (never auto-assessed or verified).');
-    } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to save skill confirmations');
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -211,67 +178,7 @@ export function CandidateResumePanel() {
           )}
 
           {/* Parsed Skills Confirmation */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-primary)' }}>
-                Extracted Skills ({claims.length}) — Accept or Remove
-              </div>
-              {claims.length > 0 && (
-                <button
-                  type="button"
-                  onClick={handleConfirmSkills}
-                  disabled={saving}
-                  className="btn btn-primary btn-sm"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                >
-                  <CheckCircle2 size={14} />
-                  <span>{saving ? 'Saving…' : 'Confirm Selected as Claimed'}</span>
-                </button>
-              )}
-            </div>
-
-            {claims.length === 0 ? (
-              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-                No skills extracted or all parsed skills were removed.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {claims.map((claim) => {
-                  const markedRemove = removedIds.includes(claim.id);
-                  return (
-                    <div
-                      key={claim.id}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        padding: '6px 10px',
-                        borderRadius: 8,
-                        fontSize: 12.5,
-                        background: markedRemove ? '#fef2f2' : claim.confirmed_by_candidate ? '#fef3c7' : '#f8fafc',
-                        border: `1px solid ${markedRemove ? '#fecaca' : claim.confirmed_by_candidate ? '#fde68a' : '#e2e8f0'}`,
-                        textDecoration: markedRemove ? 'line-through' : 'none',
-                      }}
-                    >
-                      <span style={{ fontWeight: 600 }}>{claim.skill_name}</span>
-                      <span style={{ fontSize: 10.5, fontWeight: 700, color: '#92400e', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                        <Clock size={10} /> {claim.confirmed_by_candidate ? 'Claimed' : 'Pending Claim'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => toggleRemoveSkill(claim.id)}
-                        className="btn btn-xs"
-                        title={markedRemove ? 'Keep skill' : 'Remove skill'}
-                        style={{ padding: '2px 6px', color: markedRemove ? '#059669' : '#b91c1c' }}
-                      >
-                        {markedRemove ? 'Keep' : <Trash2 size={12} />}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {resume?.id && <SkillConfirmChecklist resumeId={resume.id} />}
         </div>
       ) : (
         <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
