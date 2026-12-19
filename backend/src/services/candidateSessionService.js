@@ -1,5 +1,6 @@
 const pool = require('../database/pool');
 const { getPassMark } = require('../config/passMark');
+const { gradeShortAnswer } = require('../config/shortAnswerRubric');
 const { recomputeTargetCoverage } = require('./evidenceService');
 const {
   ensureOfficialQuestionsForRole,
@@ -247,7 +248,7 @@ async function submitSession(email, targetId, { sessionId, answers = {} }) {
   const isExpired = new Date() > new Date(session.expires_at);
   const qRes = await pool.query(
     `SELECT id, requirement_id, question_text, question_type, options,
-            correct_answer, explanation, marks, display_order
+            correct_answer, explanation, marks, display_order, rubric
      FROM official_assessment_questions
      WHERE role_id = $1
      ORDER BY display_order ASC`,
@@ -257,6 +258,7 @@ async function submitSession(email, targetId, { sessionId, answers = {} }) {
 
   let totalMarks = 0;
   let earnedMarks = 0;
+  let needsReview = false;
   const questionsReview = [];
   const requirementScoreMap = {};
 
@@ -267,6 +269,7 @@ async function submitSession(email, targetId, { sessionId, answers = {} }) {
     const givenAnswer = answers[q.id];
     let isCorrect = false;
     let marksAwarded = 0;
+    needsReview = false;
 
     if (q.question_type === 'MCQ' || q.question_type === 'TRUE_FALSE') {
       if (givenAnswer && String(givenAnswer).trim().toUpperCase() === String(q.correct_answer).trim().toUpperCase()) {
@@ -274,12 +277,10 @@ async function submitSession(email, targetId, { sessionId, answers = {} }) {
         marksAwarded = qMarks;
       }
     } else if (q.question_type === 'SHORT_ANSWER') {
-      if (givenAnswer && String(givenAnswer).trim().length >= 10) {
-        isCorrect = true;
-        marksAwarded = qMarks;
-      } else if (givenAnswer && String(givenAnswer).trim().length > 0) {
-        marksAwarded = Math.round(qMarks * 0.5 * 10) / 10;
-      }
+      const sa = gradeShortAnswer(givenAnswer, q.rubric);
+      marksAwarded = Math.round(qMarks * sa.score * 100) / 100;
+      isCorrect = sa.score === 1;
+      needsReview = sa.needsReview;
     }
 
     earnedMarks += marksAwarded;
@@ -303,6 +304,7 @@ async function submitSession(email, targetId, { sessionId, answers = {} }) {
       marks_awarded: marksAwarded,
       max_marks: qMarks,
       is_correct: isCorrect,
+      needs_review: needsReview,
     });
   }
 

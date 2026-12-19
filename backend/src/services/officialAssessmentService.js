@@ -70,6 +70,7 @@ async function ensureOfficialQuestionsForRole(roleId, requirements) {
       options: [],
       correctAnswer: 'Automated integration tests, load testing under simulated peak traffic, and continuous schema verification.',
       explanation: 'Rigorous staging verification requires comprehensive integration tests covering edge cases, synthetic peak-load simulations, and strict schema validation.',
+      rubric: { keywords: ['integration', 'load', 'schema', 'staging', 'test'], minHits: 2 },
       marks: 10,
       order: order++,
     });
@@ -79,10 +80,10 @@ async function ensureOfficialQuestionsForRole(roleId, requirements) {
   if (questionsToInsert.length > 0) {
     await pool.query(
       `INSERT INTO official_assessment_questions
-         (role_id, requirement_id, question_text, question_type, options, correct_answer, explanation, marks, display_order)
+         (role_id, requirement_id, question_text, question_type, options, correct_answer, explanation, rubric, marks, display_order)
        SELECT * FROM UNNEST(
          $1::uuid[], $2::uuid[], $3::text[], $4::text[], $5::jsonb[],
-         $6::text[], $7::text[], $8::int[], $9::int[]
+         $6::text[], $7::text[], $8::jsonb[], $9::int[], $10::int[]
        )`,
       [
         questionsToInsert.map((q) => q.roleId),
@@ -92,6 +93,7 @@ async function ensureOfficialQuestionsForRole(roleId, requirements) {
         questionsToInsert.map((q) => JSON.stringify(q.options)),
         questionsToInsert.map((q) => q.correctAnswer),
         questionsToInsert.map((q) => q.explanation),
+        questionsToInsert.map((q) => (q.rubric ? JSON.stringify(q.rubric) : null)),
         questionsToInsert.map((q) => q.marks),
         questionsToInsert.map((q) => q.order),
       ]
