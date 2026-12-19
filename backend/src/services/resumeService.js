@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const pool = require('../database/pool');
 const { logAudit } = require('./auditService');
 const { computeTargetSkillProof } = require('./skillProofService');
@@ -129,6 +130,7 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
 
   const cleanBase64 = String(fileBase64).replace(/^data:[^;]+;base64,/, '');
   const buffer = Buffer.from(cleanBase64, 'base64');
+  const fileSha256 = crypto.createHash('sha256').update(buffer).digest('hex');
   if (!buffer.length || buffer.length > MAX_RESUME_BYTES) {
     const err = new Error('Resume file must be between 1 byte and 5 MB.');
     err.statusCode = 400;
@@ -142,14 +144,29 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
   try {
     await client.query('BEGIN');
 
+    // Block cross-account duplicate resume files
+    const dup = await client.query(
+      `SELECT 1 FROM public.resumes
+       WHERE file_sha256 = $1 AND candidate_id <> $2
+       LIMIT 1`,
+      [fileSha256, candidateId]
+    );
+    if (dup.rowCount > 0) {
+      const err = new Error(
+        'This resume is already linked to another account. Contact support if this is your resume.'
+      );
+      err.statusCode = 409;
+      throw err;
+    }
+
     // Mark prior resumes non-primary for this candidate
     await client.query(`UPDATE resumes SET is_primary = FALSE WHERE candidate_id = $1`, [candidateId]);
 
     const resumeIns = await client.query(
-      `INSERT INTO resumes (candidate_id, file_name, mime_type, file_size_bytes, raw_text, file_data, is_primary)
-       VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+      `INSERT INTO resumes (candidate_id, file_name, mime_type, file_size_bytes, raw_text, file_data, is_primary, file_sha256)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE, $7)
        RETURNING id, candidate_id, file_name, mime_type, file_size_bytes, is_primary, uploaded_at`,
-      [candidateId, fileName, mimeType || null, buffer.length, rawText, buffer]
+      [candidateId, fileName, mimeType || null, buffer.length, rawText, buffer, fileSha256]
     );
     const resume = resumeIns.rows[0];
 
