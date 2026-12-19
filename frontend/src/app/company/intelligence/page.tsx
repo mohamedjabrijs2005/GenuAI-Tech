@@ -43,9 +43,10 @@ export default function IntelligencePage() {
 
   const highFitCount = candidates.filter(c => (c.score || 0) >= 80).length;
   const verifiedCount = candidates.filter(c => c.integrity === 'clear').length;
-  const averageScore = candidates.length > 0
-    ? Math.round(candidates.reduce((acc, c) => acc + (c.score || 0), 0) / candidates.filter(c => c.score !== null).length || 85)
-    : 85;
+  const scoredCandidates = candidates.filter(c => c.score !== null && c.score !== undefined);
+  const averageScore = scoredCandidates.length > 0
+    ? Math.round(scoredCandidates.reduce((acc, c) => acc + (c.score ?? 0), 0) / scoredCandidates.length)
+    : null;
 
   return (
     <div style={{ maxWidth: 1320 }}>
@@ -117,7 +118,7 @@ export default function IntelligencePage() {
         {[
           { label: 'Active Candidates Evaluated', value: candidates.length, color: 'var(--brand)', cardClass: 'stat-card-gold' },
           { label: 'High Competency Match (â‰¥80%)', value: highFitCount, color: 'var(--success)', cardClass: 'stat-card-success' },
-          { label: 'Average Assessment Score', value: `${averageScore}%`, color: 'var(--warning)', cardClass: 'stat-card-warning' },
+          { label: 'Average Assessment Score', value: averageScore === null ? 'No scores yet' : `${averageScore}%`, color: 'var(--warning)', cardClass: 'stat-card-warning' },
           { label: 'Proctored Telemetry Verified', value: `${verifiedCount}/${candidates.length}`, color: 'var(--text-muted)', cardClass: 'stat-card-brand' },
         ].map((s) => (
           <div key={s.label} className={`stat-card ${s.cardClass}`} style={{ padding: '16px 20px' }}>

@@ -234,23 +234,31 @@ export default function ReportsPage() {
             <div className="card-header" style={{ marginBottom: 20 }}>
               <div className="card-title">Evidence Quality Overview</div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-              <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
-              <DonutRing pct={Number(ev.total_evidence) > 0 ? Math.round((Number(ev.supporting) / Number(ev.total_evidence)) * 100) : 0} color="#2563eb" label="Supporting" />
-              <DonutRing pct={Number(ev.total_evidence) > 0 ? Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100) : 0} color="#d4af37" label="No Gaps" />
-            </div>
-            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
-              {[
-                { label: 'Supporting', value: ev.supporting, color: '#059669' },
-                { label: 'Limited', value: ev.limited, color: '#d97706' },
-                { label: 'Gaps', value: ev.gap, color: '#dc2626' },
-              ].map(item => (
-                <div key={item.label} style={{ padding: '8px 4px', borderRadius: 8, background: 'var(--surface-container-low)' }}>
-                  <div style={{ fontSize: 20, fontWeight: 800, color: item.color }}>{item.value}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>{item.label}</div>
+            {Number(ev.total_evidence || 0) === 0 ? (
+              <div style={{ textAlign: 'center', padding: '32px 0' }}>
+                <p className="text-slate-500">No coverage data yet.</p>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+                  <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
+                  <DonutRing pct={Math.round((Number(ev.supporting) / Number(ev.total_evidence)) * 100)} color="#2563eb" label="Supporting" />
+                  <DonutRing pct={Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100)} color="#d4af37" label="No Gaps" />
                 </div>
-              ))}
-            </div>
+                <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
+                  {[
+                    { label: 'Supporting', value: ev.supporting, color: '#059669' },
+                    { label: 'Limited', value: ev.limited, color: '#d97706' },
+                    { label: 'Gaps', value: ev.gap, color: '#dc2626' },
+                  ].map(item => (
+                    <div key={item.label} style={{ padding: '8px 4px', borderRadius: 8, background: 'var(--surface-container-low)' }}>
+                      <div style={{ fontSize: 20, fontWeight: 800, color: item.color }}>{item.value}</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>{item.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {/* Integrity Summary */}

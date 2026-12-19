@@ -61,7 +61,7 @@ export default function EvidencePage() {
       category: 'Technical',
       priority: 'High',
       proficiency: 'Advanced',
-      score: currentCandidate?.score || 88,
+      score: currentCandidate?.score ?? null,
       method: 'Proctored Technical Sandbox',
       status: 'supporting',
       evaluationGroup: 'Java OOP & Concurrency',
@@ -219,7 +219,7 @@ export default function EvidencePage() {
                     onClick={() => setSelectedCandidateId(c.id)}
                     className={`btn btn-sm ${selectedCandidateId === c.id ? 'btn-gold' : 'btn-secondary'}`}
                   >
-                    {c.name} ({c.score ? `${c.score}%` : c.stage})
+                    {c.name} ({c.score !== null && c.score !== undefined ? `${c.score}%` : c.stage})
                   </button>
                 ))}
               </div>
@@ -335,7 +335,12 @@ export default function EvidencePage() {
                     <span className="td-muted">Proctored Telemetry:</span> <span style={{ color: 'var(--text-primary)' }}>{req.integrityContext}</span>
                   </div>
                   <div>
-                    <span className="td-muted">Evaluation Score:</span> <strong style={{ color: req.score ? '#b8860b' : 'var(--text-muted)' }}>{req.score ? `${req.score}%` : 'Unassessed'}</strong>
+                    <span className="td-muted">Evaluation Score:</span>{' '}
+                    {req.score === null ? (
+                      <span className="text-slate-400">No score yet</span>
+                    ) : (
+                      <strong style={{ color: '#b8860b' }}>{req.score}%</strong>
+                    )}
                   </div>
                 </div>
 
