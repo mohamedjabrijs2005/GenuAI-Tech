@@ -99,11 +99,28 @@ router.post(
     try {
       await client.query('BEGIN');
 
-      // Check email uniqueness
-      const existing = await client.query('SELECT id FROM users WHERE email = $1', [email]);
+      const normalizedEmail = String(email || '').trim().toLowerCase();
+
+      // 1. Free up expired, never-verified sign-ups (same email, any case)
+      await client.query(
+        `DELETE FROM users
+         WHERE LOWER(email) = $1
+           AND email_verified = FALSE
+           AND email_verification_expires < NOW()
+           AND NOT EXISTS (SELECT 1 FROM role_blueprint_approval rba WHERE rba.approved_by = users.id)`,
+        [normalizedEmail]
+      );
+
+      // 2. Block only if a verified account exists
+      const existing = await client.query(
+        'SELECT id FROM users WHERE LOWER(email) = $1 AND email_verified = TRUE LIMIT 1',
+        [normalizedEmail]
+      );
       if (existing.rowCount > 0) {
         await client.query('ROLLBACK');
-        return res.status(409).json({ error: 'Email already registered' });
+        return res.status(409).json({
+          error: 'This email is already registered. Log in or contact support.',
+        });
       }
 
       // Hash password
@@ -124,7 +141,7 @@ router.post(
         `INSERT INTO users (email, password_hash, first_name, last_name, role, email_verified, email_verification_token, email_verification_expires)
          VALUES ($1, $2, $3, $4, $5, FALSE, $6, $7)
          RETURNING id, email, first_name, last_name, role, token_version`,
-        [email, passwordHash, firstName, lastName, userRole, hashedVerificationToken, verificationExpires]
+        [normalizedEmail, passwordHash, firstName, lastName, userRole, hashedVerificationToken, verificationExpires]
       );
       const user = userResult.rows[0];
 
@@ -221,6 +238,11 @@ router.post(
       });
     } catch (err) {
       try { await client.query('ROLLBACK'); } catch (_) {}
+      if (err.code === '23505') {
+        return res.status(409).json({
+          error: 'This email is already registered. Log in or contact support.',
+        });
+      }
       console.error('Register error:', err);
       return res.status(500).json({ error: 'Registration failed' });
     } finally {

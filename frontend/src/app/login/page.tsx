@@ -60,6 +60,7 @@ export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedTerms, setAgreedTerms] = useState(false);
@@ -168,6 +169,7 @@ export default function AuthPage() {
     if (err) { setError(err); return; }
     setLoading(true);
     setError('');
+    setEmailError('');
     try {
       if (isLogin) {
         await login(form.email.trim().toLowerCase(), form.password);
@@ -187,10 +189,11 @@ export default function AuthPage() {
       }
     } catch (e: any) {
       if (e.response?.status === 409) {
-        setIsLogin(true);
-        const msg = 'This email is already registered. Please sign in instead.';
-        setError(msg);
-        toast(msg, { icon: 'ℹ️' });
+        const msg =
+          typeof e.response?.data?.error === 'string'
+            ? e.response.data.error
+            : 'This email is already registered. Log in or contact support.';
+        setEmailError(msg);
         return;
       }
       const rawError = e.response?.data?.error;
@@ -555,12 +558,20 @@ export default function AuthPage() {
                 placeholder={config.emailPlaceholder}
                 autoComplete="email"
                 value={form.email}
-                onChange={(e) => set('email', e.target.value)}
-                style={inputStyle}
+                onChange={(e) => {
+                  set('email', e.target.value);
+                  if (emailError) setEmailError('');
+                }}
+                style={emailError ? { ...inputStyle, borderColor: '#dc2626' } : inputStyle}
                 className="auth-input"
                 required
               />
             </div>
+            {emailError && (
+              <p role="alert" style={{ fontSize: 12, color: '#dc2626', marginTop: 5, fontWeight: 600 }}>
+                {emailError}
+              </p>
+            )}
           </div>
 
           {/* PASSWORD */}
