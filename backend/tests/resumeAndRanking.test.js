@@ -59,4 +59,27 @@ describe('vacancy ranking', () => {
     assert.equal(frontend.unmapped.length, 1);
     assert.equal(frontend.missing.includes('Req'), false);
   });
+
+  test('preserves UI output shape for DB snake_case rows', () => {
+    const dbRows = [
+      { vacancy_id: 'v-1', title: 'Backend', company_name: 'Acme', requirement_name: 'Node.js', skill_key: 'nodejs' },
+      { vacancy_id: 'v-1', title: 'Backend', company_name: 'Acme', requirement_name: 'SQL', skill_key: 'sql' },
+    ];
+    const out = rankVacancies(new Set(['nodejs']), dbRows);
+    assert.equal(out.length, 1);
+    assert.deepEqual(Object.keys(out[0]).sort(), [
+      'claimedCount',
+      'claimedText',
+      'companyName',
+      'missing',
+      'requiredCount',
+      'title',
+      'unmapped',
+      'vacancyId',
+    ]);
+    assert.equal(out[0].companyName, 'Acme');
+    assert.equal(out[0].claimedText, '1 of 2 required skills claimed');
+    assert.deepEqual(out[0].missing, ['SQL']);
+    assert.deepEqual(out[0].unmapped, []);
+  });
 });
