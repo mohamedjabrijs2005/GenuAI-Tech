@@ -1,4 +1,3 @@
-const pool = require('../database/pool');
 const { normalizeSkill } = require('../config/skillNormalize');
 
 function rankVacancies(claimed, rows) {
@@ -64,6 +63,7 @@ function rankVacancies(claimed, rows) {
 }
 
 async function getRankedVacancies(candidateId) {
+  const pool = require('../database/pool');
   // 1. Candidate's confirmed, not-withdrawn skills
   const claims = await pool.query(
     `SELECT skill_name FROM public.skill_claims
