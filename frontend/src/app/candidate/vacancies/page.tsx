@@ -20,6 +20,7 @@ import {
   Clock,
 } from 'lucide-react';
 import api from '@/lib/api';
+import VacancyRankingList from '@/components/features/VacancyRankingList';
 
 export default function CandidateVacanciesPage() {
   const router = useRouter();
@@ -113,6 +114,8 @@ export default function CandidateVacanciesPage() {
           subtitleStyle={{ maxWidth: 650 }}
         />
       </div>
+
+      <VacancyRankingList />
 
       {/* Filter & Search Bar */}
       <div
