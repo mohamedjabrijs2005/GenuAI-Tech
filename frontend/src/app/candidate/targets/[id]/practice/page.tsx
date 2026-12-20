@@ -211,8 +211,8 @@ export default function TargetPracticePage() {
           boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
-          <div>
+        <div className="flex-mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ flex: '1 1 320px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <span
                 style={{
@@ -258,12 +258,14 @@ export default function TargetPracticePage() {
 
           {/* Practice Summary Box */}
           <div
+            className="mobile-full"
             style={{
               background: '#f8fafc',
               border: '1px solid var(--border)',
               borderRadius: 12,
               padding: '16px 20px',
-              minWidth: 220,
+              minWidth: 'min(100%, 220px)',
+              flexShrink: 0,
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: 4 }}>

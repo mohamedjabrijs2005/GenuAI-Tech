@@ -137,8 +137,8 @@ export default function TargetCoveragePage() {
           border: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
-          <div>
+        <div className="flex-mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
+          <div style={{ flex: '1 1 320px', minWidth: 0 }}>
             <PageHeader
               style={{ marginBottom: 0 }}
               badge={
@@ -172,6 +172,7 @@ export default function TargetCoveragePage() {
               borderRadius: 12,
               padding: '16px 20px',
               minWidth: 'min(100%, 240px)',
+              flexShrink: 0,
             }}
           >
             <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>
