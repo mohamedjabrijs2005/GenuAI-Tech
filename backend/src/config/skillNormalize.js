@@ -4,6 +4,7 @@ const ALIASES = {
   'postgres': 'postgresql', 'postgresql': 'postgresql', 'psql': 'postgresql',
   'rest': 'rest api', 'rest api': 'rest api', 'restful': 'rest api',
   'sql': 'sql', 'docker': 'docker', 'git': 'git', 'github': 'git',
+  'c': 'c', 'c program': 'c',
 };
 
 function normalizeSkill(name) {

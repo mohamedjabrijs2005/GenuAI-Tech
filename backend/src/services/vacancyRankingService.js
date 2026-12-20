@@ -1,51 +1,24 @@
-const pool = require('../database/pool');
 const { normalizeSkill } = require('../config/skillNormalize');
 
-async function getRankedVacancies(candidateId) {
-  // 1. Candidate's confirmed, not-withdrawn skills
-  const claims = await pool.query(
-    `SELECT skill_name FROM public.skill_claims
-      WHERE candidate_id = $1
-        AND confirmed_by_candidate = true
-        AND withdrawn_at IS NULL`,
-    [candidateId]
-  );
-  const claimed = new Set(claims.rows.map((r) => normalizeSkill(r.skill_name)).filter(Boolean));
-
-  // 2. Open vacancies with their confirmed requirements, in one query
-  const rows = await pool.query(
-    `SELECT cr.id AS vacancy_id, cr.title, c.name AS company_name,
-            r.name AS requirement_name, r.skill_key
-       FROM public.company_roles cr
-       JOIN public.companies c ON c.id = cr.company_id
-       JOIN public.requirements r ON r.role_id = cr.id AND r.req_status = 'Confirmed'
-      WHERE cr.status = 'PUBLISHED'
-        AND (c.verification_status = 'APPROVED' OR c.verification_status = 'ACTIVE')
-        AND c.suspended_at IS NULL
-        AND c.onboarding_submitted = TRUE
-        AND (cr.closing_date IS NULL OR cr.closing_date >= CURRENT_DATE)
-        AND (cr.application_deadline IS NULL OR cr.application_deadline >= CURRENT_DATE)
-      ORDER BY cr.id`
-  );
-
-  // 3. Group in memory (rows = vacancies × requirements, both small)
+function rankVacancies(claimed, rows) {
   const byVacancy = new Map();
-  for (const row of rows.rows) {
-    if (!byVacancy.has(row.vacancy_id)) {
-      byVacancy.set(row.vacancy_id, {
-        vacancyId: row.vacancy_id,
+  for (const row of rows) {
+    const vacancyId = row.vacancy_id ?? row.vacancyId;
+    const companyName = row.company_name ?? row.companyName;
+    if (!byVacancy.has(vacancyId)) {
+      byVacancy.set(vacancyId, {
+        vacancyId,
         title: row.title,
-        companyName: row.company_name,
+        companyName,
         requirements: [],
       });
     }
-    byVacancy.get(row.vacancy_id).requirements.push({
+    byVacancy.get(vacancyId).requirements.push({
       name: row.requirement_name,
       skillKey: row.skill_key || null,
     });
   }
 
-  // 4. Compare using canonical skill_key only (unmapped requirements are tracked separately, no score)
   const vacancies = [...byVacancy.values()].map((v) => {
     const missing = [];
     const unmapped = [];
@@ -79,7 +52,6 @@ async function getRankedVacancies(candidateId) {
     };
   });
 
-  // 5. Fewest missing first, then title (vacancies with 0 mapped skills sort after mapped ones)
   vacancies.sort((a, b) => {
     const aUnmappedOnly = a.requiredCount === 0 ? 1 : 0;
     const bUnmappedOnly = b.requiredCount === 0 ? 1 : 0;
@@ -87,10 +59,42 @@ async function getRankedVacancies(candidateId) {
     return a.missing.length - b.missing.length || a.title.localeCompare(b.title);
   });
 
+  return vacancies;
+}
+
+async function getRankedVacancies(candidateId) {
+  const pool = require('../database/pool');
+  // 1. Candidate's confirmed, not-withdrawn skills
+  const claims = await pool.query(
+    `SELECT skill_name FROM public.skill_claims
+      WHERE candidate_id = $1
+        AND confirmed_by_candidate = true
+        AND withdrawn_at IS NULL`,
+    [candidateId]
+  );
+  const claimed = new Set(claims.rows.map((r) => normalizeSkill(r.skill_name)).filter(Boolean));
+
+  // 2. Open vacancies with their confirmed requirements, in one query
+  const rows = await pool.query(
+    `SELECT cr.id AS vacancy_id, cr.title, c.name AS company_name,
+            r.name AS requirement_name, r.skill_key
+       FROM public.company_roles cr
+       JOIN public.companies c ON c.id = cr.company_id
+       JOIN public.requirements r ON r.role_id = cr.id AND r.req_status = 'Confirmed'
+      WHERE cr.status = 'PUBLISHED'
+        AND (c.verification_status = 'APPROVED' OR c.verification_status = 'ACTIVE')
+        AND c.suspended_at IS NULL
+        AND c.onboarding_submitted = TRUE
+        AND (cr.closing_date IS NULL OR cr.closing_date >= CURRENT_DATE)
+        AND (cr.application_deadline IS NULL OR cr.application_deadline >= CURRENT_DATE)
+      ORDER BY cr.id`
+  );
+
+  // 3. Pure ranking & grouping
   return {
     hasConfirmedSkills: claimed.size > 0,
-    vacancies,
+    vacancies: rankVacancies(claimed, rows.rows),
   };
 }
 
-module.exports = { getRankedVacancies };
+module.exports = { getRankedVacancies, rankVacancies };
