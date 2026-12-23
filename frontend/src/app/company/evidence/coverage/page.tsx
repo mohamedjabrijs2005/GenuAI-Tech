@@ -104,7 +104,7 @@ function MatrixRow({ row, onUpdateNote }: { row: CoverageMatrix; onUpdateNote: (
             </span>
           </div>
           <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-            {row.requirement.eval_method} Â· {row.requirement.proficiency}
+            {row.requirement.eval_method} · {row.requirement.proficiency}
           </div>
         </div>
 
@@ -131,7 +131,7 @@ function MatrixRow({ row, onUpdateNote }: { row: CoverageMatrix; onUpdateNote: (
                   <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', marginBottom: 4, textTransform: 'uppercase' }}>Assessment Score</div>
                   <div style={{ fontSize: 13, color: '#334155' }}>{row.evidence.score}%
                     <span style={{ fontSize: 11, color: '#94a3b8', marginLeft: 4 }}>
-                      (score on assessment â€” not a hiring suitability score)
+                      (score on assessment — not a hiring suitability score)
                     </span>
                   </div>
                 </div>
@@ -162,7 +162,7 @@ function MatrixRow({ row, onUpdateNote }: { row: CoverageMatrix; onUpdateNote: (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#fef2f2', borderRadius: 6 }}>
               <Info size={14} color="#ba1a1a" />
               <span style={{ fontSize: 13, color: '#7f1d1d' }}>
-                Evidence Gap â€” sufficient supporting evidence is currently unavailable for this requirement.
+                Evidence Gap — sufficient supporting evidence is currently unavailable for this requirement.
               </span>
             </div>
           )}
@@ -251,9 +251,9 @@ function CoverageGapsContent() {
             onChange={e => setSelectedAppId(e.target.value)}
             style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 13.5, color: '#1e293b', background: '#fff', outline: 'none' }}
           >
-            <option value="">{candidates.length === 0 ? 'No candidates in pipeline' : 'Select a candidateâ€¦'}</option>
+            <option value="">{candidates.length === 0 ? 'No candidates in pipeline' : 'Select a candidate…'}</option>
             {candidates.map(c => (
-              <option key={c.id} value={c.id}>{c.name} â€” {c.vacancy}</option>
+              <option key={c.id} value={c.id}>{c.name} — {c.vacancy}</option>
             ))}
           </select>
         </div>
@@ -300,7 +300,7 @@ function CoverageGapsContent() {
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '10px 14px', background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 8, marginBottom: 20 }}>
         <Info size={14} color="#0369a1" style={{ marginTop: 1, flexShrink: 0 }} />
         <p style={{ fontSize: 12.5, color: '#0c4a6e', margin: 0 }}>
-          Assessment Score â‰  Evidence â‰  Hiring Decision. Evidence indicates whether a candidate has demonstrated capability
+          Assessment Score ≠ Evidence ≠ Hiring Decision. Evidence indicates whether a candidate has demonstrated capability
           relative to a specific requirement. The final hiring decision must remain human-led.
         </p>
       </div>
@@ -326,7 +326,7 @@ function CoverageGapsContent() {
       {loading ? (
         <div style={{ textAlign: 'center', padding: 48, color: '#94a3b8' }}>
           <RefreshCw size={24} style={{ animation: 'spin 1s linear infinite', marginBottom: 8 }} />
-          <div style={{ fontSize: 13 }}>Loading evidence matrixâ€¦</div>
+          <div style={{ fontSize: 13 }}>Loading evidence matrix…</div>
         </div>
       ) : candidates.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '56px 24px', background: '#ffffff', borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>

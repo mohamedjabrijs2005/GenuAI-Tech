@@ -377,7 +377,7 @@ export default function RoleIntelligencePage() {
               <div className="card-subtitle">Active requirements in your requisition</div>
             </div>
             <Link href="/company/requirements" className="btn btn-secondary btn-sm" style={{ fontSize: 11 }}>
-              Configure â†’
+              Configure →
             </Link>
           </div>
 

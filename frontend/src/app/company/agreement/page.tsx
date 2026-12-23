@@ -79,7 +79,7 @@ export default function AgreementPage() {
         <div className="page-header-row">
           <div>
             <h1 className="page-title">
-              GenuAI â€” Company Agreement
+              GenuAI — Company Agreement
             </h1>
             <p className="page-subtitle">
               Master authorization policies covering recruitment assessment, evidence mapping, role intelligence, confidentiality, and human decision authority.
@@ -157,7 +157,7 @@ export default function AgreementPage() {
       <div className="card" style={{ marginBottom: 24 }}>
         <div className="card-header">
           <div>
-            <div className="card-title">GenuAI â€” Company Master Agreement Terms</div>
+            <div className="card-title">GenuAI — Company Master Agreement Terms</div>
             <div className="card-subtitle">
               Explicit agreement checkboxes for recruitment authorization &amp; privacy controls.
             </div>
@@ -318,7 +318,7 @@ export default function AgreementPage() {
                   {log.event}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500 }}>
-                  {log.by} â€” {log.date}
+                  {log.by} — {log.date}
                 </div>
               </div>
               <span className="badge badge-green" style={{ fontSize: 11, marginTop: 1 }}>

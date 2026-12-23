@@ -457,17 +457,17 @@ export default function AssessmentsPage() {
                           <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{att.vacancy_title}</span>
                         </td>
                         <td style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                          {att.submitted_at ? new Date(att.submitted_at).toLocaleDateString() : 'â€”'}
+                          {att.submitted_at ? new Date(att.submitted_at).toLocaleDateString() : '—'}
                         </td>
                         <td style={{ fontWeight: 700, color: '#0369a1' }}>
-                          {att.objective_score != null ? `${att.objective_score} pts` : 'â€”'}
+                          {att.objective_score != null ? `${att.objective_score} pts` : '—'}
                         </td>
                         <td style={{ fontWeight: 700, color: '#b45309' }}>
                           {att.scenario_score != null ? `${att.scenario_score} pts` : '0 pts'}
                         </td>
                         <td>
                           <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--text-primary)' }}>
-                            {att.score != null ? `${att.score} / 100` : 'â€”'}
+                            {att.score != null ? `${att.score} / 100` : '—'}
                           </span>
                         </td>
                         <td>

@@ -63,13 +63,13 @@ export default function IntelligencePage() {
               Evidence &amp; Candidate Review Hub
             </h1>
             <p className="page-subtitle">
-              Structured multi-modal competency proof â€” requirement coverage, verified evidence, and zero disqualification bias.
+              Structured multi-modal competency proof — requirement coverage, verified evidence, and zero disqualification bias.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <Link href="/company/blueprints" className="btn btn-gold">
               <Sparkles size={16} />
-              AI Role Skill Blueprint Generator â†’
+              AI Role Skill Blueprint Generator →
             </Link>
             <Link href="/company/intelligence/role-intelligence" className="btn btn-secondary">
               <BarChart2 size={16} />
@@ -117,7 +117,7 @@ export default function IntelligencePage() {
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         {[
           { label: 'Active Candidates Evaluated', value: candidates.length, color: 'var(--brand)', cardClass: 'stat-card-gold' },
-          { label: 'High Competency Match (â‰¥80%)', value: highFitCount, color: 'var(--success)', cardClass: 'stat-card-success' },
+          { label: 'High Competency Match (≥80%)', value: highFitCount, color: 'var(--success)', cardClass: 'stat-card-success' },
           { label: 'Average Assessment Score', value: averageScore === null ? 'No scores yet' : `${averageScore}%`, color: 'var(--warning)', cardClass: 'stat-card-warning' },
           { label: 'Proctored Telemetry Verified', value: `${verifiedCount}/${candidates.length}`, color: 'var(--text-muted)', cardClass: 'stat-card-brand' },
         ].map((s) => (
@@ -199,7 +199,7 @@ export default function IntelligencePage() {
                             {c.score}%
                           </span>
                         ) : (
-                          <span className="td-muted td-mono">â€”</span>
+                          <span className="td-muted td-mono">—</span>
                         )}
                       </td>
                       <td>

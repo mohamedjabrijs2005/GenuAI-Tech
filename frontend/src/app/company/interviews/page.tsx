@@ -95,7 +95,7 @@ export default function InterviewsPage() {
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
-                    {i.candidate_name || 'Candidate'} â€” {i.vacancy_title || 'Role'}
+                    {i.candidate_name || 'Candidate'} — {i.vacancy_title || 'Role'}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--text-secondary)' }}>
                     {i.interviewer_name && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} />{i.interviewer_name}</span>}

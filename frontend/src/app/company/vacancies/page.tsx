@@ -53,7 +53,7 @@ export default function VacanciesPage() {
       // If vacancy has 0 requirements, add baseline requirement so backend submit check passes
       if ((v.requirement_count || 0) < 1) {
         await api.post(`/vacancies/${v.id}/requirements`, {
-          name: `Core Competency â€” ${v.title}`,
+          name: `Core Competency — ${v.title}`,
           category: 'Technical',
           reqType: 'Required',
         }).catch(() => null);
@@ -304,7 +304,7 @@ export default function VacanciesPage() {
                     {v.title}
                   </Link>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                    {v.dept} Â· {v.location || 'Remote'} Â· {v.openings} opening{v.openings !== 1 ? 's' : ''}
+                    {v.dept} · {v.location || 'Remote'} · {v.openings} opening{v.openings !== 1 ? 's' : ''}
                   </div>
                 </div>
                 <span className={`badge ${STATUS_BADGE[v.status] || 'badge-gray'}`}>

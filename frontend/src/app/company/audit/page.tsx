@@ -41,7 +41,7 @@ const ACTION_BADGE: Record<string, { label: string; cls: string }> = {
 };
 
 function formatTime(iso?: string | null) {
-  if (!iso) return 'â€”';
+  if (!iso) return '—';
   try {
     const d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso);
@@ -175,7 +175,7 @@ export default function AuditTrailPage() {
         </select>
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto', alignSelf: 'center' }}>
           <Shield size={12} style={{ display: 'inline', marginRight: 4 }} />
-          Immutable â€” read only
+          Immutable — read only
         </div>
       </div>
 
@@ -211,7 +211,7 @@ export default function AuditTrailPage() {
               const expanded = expandedId === log.id;
               const actorLabel = log.actor_name || log.actor_email || 'System';
               const entityType = log.entity_type || 'system';
-              const entityId = log.entity_id ? `${log.entity_id.slice(0, 12)}â€¦` : 'â€”';
+              const entityId = log.entity_id ? `${log.entity_id.slice(0, 12)}…` : '—';
               const details = log.details && typeof log.details === 'object' ? log.details : {};
 
               return (
@@ -230,7 +230,7 @@ export default function AuditTrailPage() {
                         </div>
                         <div>
                           <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{actorLabel}</div>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{log.actor_email || 'â€”'}</div>
+                          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{log.actor_email || '—'}</div>
                         </div>
                       </div>
                     </td>
@@ -247,8 +247,8 @@ export default function AuditTrailPage() {
                     <td style={{ maxWidth: 200 }}>
                       <div style={{ fontSize: 12, color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {Object.entries(details).length > 0
-                          ? Object.entries(details).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' Â· ')
-                          : 'â€”'}
+                          ? Object.entries(details).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ')
+                          : '—'}
                       </div>
                     </td>
                     <td style={{ textAlign: 'right' }}>
@@ -308,8 +308,8 @@ export default function AuditTrailPage() {
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)', wordBreak: 'break-word' }}>
                   {Object.entries(details).length > 0
-                    ? Object.entries(details).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' Â· ')
-                    : 'â€”'}
+                    ? Object.entries(details).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ')
+                    : '—'}
                 </div>
                 {expanded && (
                   <pre style={{ margin: 0, fontSize: 11, background: 'var(--surface-container)', padding: 10, borderRadius: 8, overflowX: 'auto', whiteSpace: 'pre-wrap' }}>

@@ -195,7 +195,7 @@ export default function CandidatesPage() {
                       {c.score}%
                     </span>
                   ) : (
-                    <span className="td-muted td-mono">â€”</span>
+                    <span className="td-muted td-mono">—</span>
                   )}
                 </td>
                 <td className="td-mono font-semibold">{c.evidence}</td>
@@ -243,7 +243,7 @@ export default function CandidatesPage() {
                 <span className={`badge ${STAGE_COLOR[c.stage] || 'badge-gray'}`}>{c.stage}</span>
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                <strong>Role:</strong> {c.vacancy} Â· <strong>Score:</strong> {c.score !== null ? `${c.score}%` : 'â€”'} Â· <strong>Evidence:</strong> {c.evidence}
+                <strong>Role:</strong> {c.vacancy} · <strong>Score:</strong> {c.score !== null ? `${c.score}%` : '—'} · <strong>Evidence:</strong> {c.evidence}
               </div>
               <button onClick={() => setSelectedCandidate(c)} className="btn btn-secondary btn-sm btn-mobile-full">
                 <Eye size={13} /> <span>Review</span>
@@ -264,7 +264,7 @@ export default function CandidatesPage() {
                 </div>
                 <div>
                   <div className="modal-title">{selectedCandidate.name}</div>
-                  <div className="modal-subtitle">{selectedCandidate.vacancy} â€¢ Applied {selectedCandidate.date}</div>
+                  <div className="modal-subtitle">{selectedCandidate.vacancy} • Applied {selectedCandidate.date}</div>
                 </div>
               </div>
               <button onClick={() => setSelectedCandidate(null)} className="btn-icon">

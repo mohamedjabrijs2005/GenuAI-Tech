@@ -28,7 +28,7 @@ import { ExplainableShortlistPanel } from '@/components/features/ExplainableShor
 import { InterestedCandidatesPanel } from '@/components/features/InterestedCandidatesPanel';
 import { PilotFeedbackCard } from '@/components/features/PilotFeedbackCard';
 
-/* â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Types ────────────────────────────────────────────────────── */
 interface FunnelData {
   interestedCandidates?: number;
   targetsCreated: number;
@@ -70,7 +70,7 @@ interface ReadyCandidate {
   recruiter_decided_at: string | null;
 }
 
-/* â”€â”€â”€ Funnel stage definitions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Funnel stage definitions ─────────────────────────────────── */
 const FUNNEL_STAGES = [
   {
     key: 'interestedCandidates' as keyof FunnelData,
@@ -129,7 +129,7 @@ const FUNNEL_STAGES = [
   {
     key: 'coverageQualified' as keyof FunnelData,
     label: 'Coverage Qualified',
-    sublabel: 'Candidates meeting â‰¥60% requirement coverage',
+    sublabel: 'Candidates meeting ≥60% requirement coverage',
     icon: BarChart3,
     color: '#b8860b',
     bg: 'rgba(184,134,11,0.1)',
@@ -164,9 +164,9 @@ const FUNNEL_STAGES = [
   },
 ];
 
-/* â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Helpers ──────────────────────────────────────────────────── */
 function dropPct(current: number, next: number): string {
-  if (current === 0) return 'â€”';
+  if (current === 0) return '—';
   const dropped = ((current - next) / current) * 100;
   return `${dropped.toFixed(0)}% drop`;
 }
@@ -176,7 +176,7 @@ function barWidth(value: number, max: number): number {
   return Math.max(4, Math.round((value / max) * 100));
 }
 
-/* â”€â”€â”€ Main Page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ─── Main Page ─────────────────────────────────────────────────── */
 export default function RoleReadinessFunnelPage() {
   const params = useParams() as { id: string };
   const router = useRouter();
@@ -236,7 +236,7 @@ export default function RoleReadinessFunnelPage() {
     }
   };
 
-  /* â”€â”€ Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Loading ─────────────────────────────────────────────────── */
   if (loading) {
     return (
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', flexDirection: 'column', gap: 16 }}>
@@ -246,12 +246,12 @@ export default function RoleReadinessFunnelPage() {
           borderTopColor: '#b8860b',
           animation: 'spin 0.8s linear infinite',
         }} />
-        <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Loading Role Readiness Funnelâ€¦</p>
+        <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Loading Role Readiness Funnel…</p>
       </div>
     );
   }
 
-  /* â”€â”€ Error â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Error ───────────────────────────────────────────────────── */
   if (error || !funnel) {
     return (
       <div style={{ maxWidth: 560, margin: '60px auto', textAlign: 'center', padding: '0 16px' }}>
@@ -263,7 +263,7 @@ export default function RoleReadinessFunnelPage() {
           <h2 style={{ fontSize: 17, fontWeight: 800, marginBottom: 8 }}>Funnel Unavailable</h2>
           <p style={{ fontSize: 13, color: '#64748b', marginBottom: 20 }}>{error || 'Vacancy not found or access denied.'}</p>
           <Link href="/company/vacancies" className="btn btn-secondary" style={{ textDecoration: 'none' }}>
-            â† Back to Vacancies
+            ← Back to Vacancies
           </Link>
         </div>
       </div>
@@ -273,10 +273,10 @@ export default function RoleReadinessFunnelPage() {
   const funnelData = funnel.funnel;
   const maxValue = Math.max(funnelData.interestedCandidates || 0, funnelData.targetsCreated || 1);
 
-  /* â”€â”€ Main render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Main render ─────────────────────────────────────────────── */
   return (
     <div>
-      {/* â”€â”€ Page Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Page Header ─────────────────────────────────────────── */}
       <div className="page-header" style={{ marginBottom: 24 }}>
         <div className="breadcrumbs">
           <Link href="/company/vacancies">Vacancies</Link>
@@ -303,7 +303,7 @@ export default function RoleReadinessFunnelPage() {
                 </span>
               </div>
               <p className="page-subtitle" style={{ marginTop: 6 }}>
-                {funnel.roleTitle} â€” track how candidates move from Target to Hire
+                {funnel.roleTitle} — track how candidates move from Target to Hire
               </p>
             </div>
           </div>
@@ -320,13 +320,13 @@ export default function RoleReadinessFunnelPage() {
               style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 20px' }}
             >
               <Users size={15} />
-              <span>{candidatesLoading ? 'Loadingâ€¦' : showCandidates ? 'Hide Candidates' : 'View Ready Candidates'}</span>
+              <span>{candidatesLoading ? 'Loading…' : showCandidates ? 'Hide Candidates' : 'View Ready Candidates'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* â”€â”€ Recruiter Efficiency Value Card â”€â”€ */}
+      {/* ── Recruiter Efficiency Value Card ── */}
       <div style={{
         background: '#ffffff',
         border: '1px solid var(--border)',
@@ -382,7 +382,7 @@ export default function RoleReadinessFunnelPage() {
         </div>
       </div>
 
-      {/* â”€â”€ Funnel Bars â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Funnel Bars ─────────────────────────────────────────── */}
       <div style={{ marginBottom: 28 }}>
         <div style={{
           background: '#fff',
@@ -505,7 +505,7 @@ export default function RoleReadinessFunnelPage() {
         </div>
       </div>
 
-      {/* â”€â”€ Stage Cards Grid (mobile-friendly overview) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Stage Cards Grid (mobile-friendly overview) ──────────── */}
       <div className="stage-cards-auto-grid" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
@@ -556,7 +556,7 @@ export default function RoleReadinessFunnelPage() {
         })}
       </div>
 
-      {/* â”€â”€ View Ready Candidates Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── View Ready Candidates Panel ──────────────────────────── */}
       {showCandidates && (
         <div style={{ marginBottom: 28 }}>
           <div style={{
@@ -587,7 +587,7 @@ export default function RoleReadinessFunnelPage() {
                 </div>
               </div>
               <span style={{ padding: '4px 14px', borderRadius: 99, background: '#b8860b', color: '#fff', fontSize: 13, fontWeight: 800 }}>
-                {candidatesLoading ? 'â€¦' : `${readyCandidates.length} candidate${readyCandidates.length !== 1 ? 's' : ''}`}
+                {candidatesLoading ? '…' : `${readyCandidates.length} candidate${readyCandidates.length !== 1 ? 's' : ''}`}
               </span>
             </div>
 
@@ -596,7 +596,7 @@ export default function RoleReadinessFunnelPage() {
               <span style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>Filter:</span>
               {[
                 { key: '', label: 'All' },
-                { key: 'coverage_qualified', label: 'â‰¥60% Coverage' },
+                { key: 'coverage_qualified', label: '≥60% Coverage' },
                 { key: 'assessment_submitted', label: 'Assessment Submitted' },
                 { key: 'evidence_submitted', label: 'Evidence Submitted' },
                 { key: 'pending_review', label: 'Pending Review' },
@@ -662,14 +662,14 @@ export default function RoleReadinessFunnelPage() {
                           </td>
                           <td style={{ padding: '12px 14px' }}>
                             <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: '#f1f5f9', color: '#475569' }}>
-                              {c.assessment_status || 'Not Started'}{c.assessment_score != null ? ` Â· ${c.assessment_score}%` : ''}
+                              {c.assessment_status || 'Not Started'}{c.assessment_score != null ? ` · ${c.assessment_score}%` : ''}
                             </span>
                           </td>
                           <td style={{ padding: '12px 14px', fontSize: 13, color: '#475569' }}>
                             {c.evidence_count || 0} <span style={{ fontSize: 11, color: '#94a3b8' }}>({c.evidence_approved_count || 0} approved)</span>
                           </td>
                           <td style={{ padding: '12px 14px', fontSize: 12, color: '#64748b', whiteSpace: 'nowrap' }}>
-                            {c.last_activity_at ? new Date(c.last_activity_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'â€”'}
+                            {c.last_activity_at ? new Date(c.last_activity_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                           </td>
                           <td style={{ padding: '12px 14px' }}>
                             <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 4, background: ds.bg, color: ds.color }}>
@@ -690,7 +690,7 @@ export default function RoleReadinessFunnelPage() {
                                 onChange={e => { if (e.target.value) handleDecision(c.target_id, e.target.value); e.target.value = ''; }}
                                 style={{ fontSize: 11, padding: '4px 6px', borderRadius: 6, border: '1px solid #e2e8f0', background: '#fff', cursor: 'pointer' }}
                               >
-                                <option value="">Actionâ€¦</option>
+                                <option value="">Action…</option>
                                 <option value="SHORTLISTED">Shortlist</option>
                                 <option value="REQUEST_MORE_EVIDENCE">Request Evidence</option>
                                 <option value="INTERVIEW_SCHEDULED">Schedule Interview</option>
@@ -713,16 +713,16 @@ export default function RoleReadinessFunnelPage() {
         </div>
       )}
 
-      {/* â”€â”€ Interested Candidates â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Interested Candidates ───────────────────────────────── */}
       <InterestedCandidatesPanel vacancyId={vacancyId} />
 
-      {/* â”€â”€ Explainable Shortlist (Phase 1 Proof Engine) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Explainable Shortlist (Phase 1 Proof Engine) ─────────── */}
       <ExplainableShortlistPanel vacancyId={vacancyId} />
 
-      {/* â”€â”€ Pilot Feedback â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Pilot Feedback ──────────────────────────────────────── */}
       <PilotFeedbackCard vacancyId={vacancyId} />
 
-      {/* â”€â”€ Business Value Explainer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Business Value Explainer ─────────────────────────────── */}
       <div style={{
         background: '#fff',
         border: '1px solid var(--border)',
