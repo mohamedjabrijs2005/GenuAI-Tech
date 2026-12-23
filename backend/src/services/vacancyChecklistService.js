@@ -2,10 +2,37 @@ const pool = require('../database/pool');
 const { generateRoleBlueprint } = require('./aiRoleBlueprintGenerator');
 const { logAudit } = require('./auditService');
 const { trackEvent } = require('./analyticsService');
+const { loadSkillLibrary } = require('./skillLibraryService');
+const {
+  MAPPING_STATES,
+  getLockBlockingRequirements,
+  checklistNeedsNewVersion,
+} = require('../config/requirementMapping');
 
-function mapRequirementRow(item, index = 0) {
+const LOCK_GUARD_VERSION = 2;
+
+function mapRequirementRow(item, index = 0, validSkillKeys = null) {
   const impRaw = String(item.importance || item.reqType || 'REQUIRED').toUpperCase();
   const isPreferred = impRaw.includes('PREFERRED') || impRaw.includes('GOOD') || impRaw.includes('OPTIONAL');
+
+  const rawReason = item.nonSkillReason ?? item.non_skill_reason ?? null;
+  const nonSkillReason = typeof rawReason === 'string' && rawReason.trim() ? rawReason.trim() : null;
+  const requestedStatus = String(item.mappingStatus ?? item.mapping_status ?? '').trim().toLowerCase();
+
+  let skillKey = item.skillKey ?? item.skill_key ?? null;
+  skillKey = typeof skillKey === 'string' && skillKey.trim() ? skillKey.trim().toLowerCase().replace(/\s+/g, ' ') : null;
+  if (skillKey && validSkillKeys && !validSkillKeys.has(skillKey)) {
+    skillKey = null;
+  }
+
+  let mappingStatus = MAPPING_STATES.NEEDS_MAPPING;
+  if (requestedStatus === MAPPING_STATES.NON_SKILL && nonSkillReason) {
+    mappingStatus = MAPPING_STATES.NON_SKILL;
+    skillKey = null;
+  } else if (skillKey) {
+    mappingStatus = MAPPING_STATES.MAPPED;
+  }
+
   return {
     name: String(item.name || '').trim(),
     description: item.description ? String(item.description).trim() : null,
@@ -17,7 +44,29 @@ function mapRequirementRow(item, index = 0) {
     evalMethod: item.evalMethod || 'Official Technical Assessment',
     displayOrder: index + 1,
     weight: Number(item.weight) > 0 ? Number(item.weight) : 1.0,
+    skillKey,
+    mappingStatus,
+    nonSkillReason: mappingStatus === MAPPING_STATES.NON_SKILL ? nonSkillReason : null,
   };
+}
+
+function buildLockGuardError(blockers) {
+  const names = blockers.map((b) => b.name).join(', ');
+  const err = new Error(
+    `Cannot lock checklist: ${blockers.length} must-have requirement(s) need a canonical skill_key or a documented non-skill reason (${names}).`
+  );
+  err.statusCode = 422;
+  err.code = 'UNMAPPED_MUST_HAVE_REQUIREMENTS';
+  err.blockers = blockers;
+  return err;
+}
+
+function assertRequirementsReadyToLock(requirements = []) {
+  const blockers = getLockBlockingRequirements(requirements);
+  if (blockers.length > 0) {
+    throw buildLockGuardError(blockers);
+  }
+  return true;
 }
 
 async function getVacancyOwned(db, vacancyId, companyId) {
@@ -42,7 +91,8 @@ async function getChecklist(vacancyId, companyId) {
       [vacancyId]
     ),
     pool.query(
-      `SELECT id, name, description, category, req_type, importance, priority, proficiency, display_order, weight
+      `SELECT id, name, description, category, req_type, importance, priority, proficiency,
+              display_order, weight, skill_key, mapping_status, non_skill_reason
        FROM requirements
        WHERE role_id = $1 AND company_id = $2
        ORDER BY display_order ASC, created_at ASC`,
@@ -50,17 +100,24 @@ async function getChecklist(vacancyId, companyId) {
     ),
   ]);
 
+  const checklist = clRes.rows[0] || {
+    vacancy_id: vacancyId,
+    company_id: companyId,
+    version: 1,
+    status: 'draft',
+    source: 'manual',
+    lock_guard_version: null,
+  };
+  const blockingRequirements = getLockBlockingRequirements(reqRes.rows);
+  const needsNewVersion = checklistNeedsNewVersion(checklist, reqRes.rows);
+
   return {
     vacancyId,
     vacancyTitle: vacancy.title,
-    checklist: clRes.rows[0] || {
-      vacancy_id: vacancyId,
-      company_id: companyId,
-      version: 1,
-      status: reqRes.rowCount > 0 ? 'draft' : 'draft',
-      source: 'manual',
-    },
+    checklist,
     items: reqRes.rows,
+    needsNewVersion,
+    blockingRequirements,
   };
 }
 
@@ -75,8 +132,9 @@ async function replaceRequirements(client, vacancyId, companyId, mappedItems) {
     const r = await client.query(
       `INSERT INTO requirements
          (role_id, company_id, name, description, category, req_type, priority,
-          proficiency, eval_method, requirement_type, importance, display_order, weight)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'SKILL', $10, $11, $12)
+          proficiency, eval_method, requirement_type, importance, display_order, weight,
+          skill_key, mapping_status, non_skill_reason)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'SKILL', $10, $11, $12, $13, $14, $15)
        RETURNING *`,
       [
         vacancyId,
@@ -91,6 +149,9 @@ async function replaceRequirements(client, vacancyId, companyId, mappedItems) {
         item.importance,
         item.displayOrder,
         item.weight,
+        item.skillKey,
+        item.mappingStatus,
+        item.nonSkillReason,
       ]
     );
     inserted.push(r.rows[0]);
@@ -137,7 +198,10 @@ async function generateChecklist(vacancyId, companyId, user, options = {}) {
       source = 'ai'; // preset/rules generator in Phase 1
     }
 
-    const mapped = rawItems.map(mapRequirementRow).filter((x) => x.name);
+    const skillLib = await loadSkillLibrary(client);
+    const mapped = rawItems
+      .map((item, idx) => mapRequirementRow(item, idx, skillLib.skillKeys))
+      .filter((x) => x.name);
     const existingRes = await client.query(
       `SELECT * FROM requirements WHERE role_id = $1 AND company_id = $2 ORDER BY display_order ASC, created_at ASC`,
       [vacancyId, companyId]
@@ -175,10 +239,24 @@ async function generateChecklist(vacancyId, companyId, user, options = {}) {
       for (const item of toInsert) {
         const ins = await client.query(
           `INSERT INTO requirements
-           (role_id, company_id, name, description, category, req_type, importance, requirement_type, priority, proficiency, eval_method, display_order)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, 'SKILL', $8, 'Intermediate', 'Official Technical Assessment', $9)
+           (role_id, company_id, name, description, category, req_type, importance, requirement_type, priority,
+            proficiency, eval_method, display_order, skill_key, mapping_status, non_skill_reason)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 'SKILL', $8, 'Intermediate', 'Official Technical Assessment', $9, $10, $11, $12)
            RETURNING *`,
-          [vacancyId, companyId, item.name, item.description, item.category, item.reqType, item.importance, item.priority, orderIdx++]
+          [
+            vacancyId,
+            companyId,
+            item.name,
+            item.description,
+            item.category,
+            item.reqType,
+            item.importance,
+            item.priority,
+            orderIdx++,
+            item.skillKey,
+            item.mappingStatus,
+            item.nonSkillReason,
+          ]
         );
         inserted.push(ins.rows[0]);
       }
@@ -254,7 +332,10 @@ async function updateChecklistItems(vacancyId, companyId, user, rawItems) {
       throw err;
     }
 
-    const mapped = rawItems.map(mapRequirementRow).filter((x) => x.name);
+    const skillLib = await loadSkillLibrary(client);
+    const mapped = rawItems
+      .map((item, idx) => mapRequirementRow(item, idx, skillLib.skillKeys))
+      .filter((x) => x.name);
     if (mapped.length === 0) {
       await client.query('ROLLBACK');
       const err = new Error('At least one valid skill item is required');
@@ -323,11 +404,14 @@ async function approveChecklist(vacancyId, companyId, user, { notes = null, lock
       throw err;
     }
 
-    const reqCountRes = await client.query(
-      'SELECT COUNT(*)::int AS count FROM requirements WHERE role_id = $1 AND company_id = $2',
+    const reqRowsRes = await client.query(
+      `SELECT id, name, importance, req_type, skill_key, mapping_status, non_skill_reason
+       FROM requirements
+       WHERE role_id = $1 AND company_id = $2`,
       [vacancyId, companyId]
     );
-    if (reqCountRes.rows[0].count === 0) {
+    const reqCountRes = { rows: [{ count: reqRowsRes.rowCount }] };
+    if (reqRowsRes.rowCount === 0) {
       await client.query('ROLLBACK');
       const err = new Error('Cannot approve an empty checklist. Generate or add skill items first.');
       err.statusCode = 400;
@@ -346,22 +430,30 @@ async function approveChecklist(vacancyId, companyId, user, { notes = null, lock
       throw err;
     }
 
+    if (lockNow) {
+      assertRequirementsReadyToLock(reqRowsRes.rows);
+    }
+
     const nextStatus = lockNow ? 'locked' : 'approved';
+    const nextGuardVersion = lockNow ? LOCK_GUARD_VERSION : null;
     let checklist;
     if (latest) {
       const upd = await client.query(
         `UPDATE vacancy_skill_checklists
-         SET status = $1, approved_by = $2, approved_at = NOW(), notes = COALESCE($3, notes), updated_at = NOW()
+         SET status = $1, approved_by = $2, approved_at = NOW(),
+             locked_at = CASE WHEN $1 = 'locked' THEN NOW() ELSE locked_at END,
+             lock_guard_version = COALESCE($5, lock_guard_version),
+             notes = COALESCE($3, notes), updated_at = NOW()
          WHERE id = $4 RETURNING *`,
-        [nextStatus, user.id, notes, latest.id]
+        [nextStatus, user.id, notes, latest.id, nextGuardVersion]
       );
       checklist = upd.rows[0];
     } else {
       const ins = await client.query(
         `INSERT INTO vacancy_skill_checklists
-           (vacancy_id, company_id, version, status, source, approved_by, approved_at, notes)
-         VALUES ($1, $2, 1, $3, 'manual', $4, NOW(), $5) RETURNING *`,
-        [vacancyId, companyId, nextStatus, user.id, notes]
+           (vacancy_id, company_id, version, status, source, approved_by, approved_at, locked_at, lock_guard_version, notes)
+         VALUES ($1, $2, 1, $3, 'manual', $4, NOW(), CASE WHEN $3 = 'locked' THEN NOW() ELSE NULL END, $6, $5) RETURNING *`,
+        [vacancyId, companyId, nextStatus, user.id, notes, nextGuardVersion]
       );
       checklist = ins.rows[0];
     }
@@ -420,15 +512,25 @@ async function lockChecklist(vacancyId, companyId, user, { notes = null } = {}) 
       throw err;
     }
     if (latest.status === 'locked') {
+      // Guard applies to NEW locks only — legacy locked checklists remain accessible with needsNewVersion flag.
       await client.query('COMMIT');
       return { checklist: latest, alreadyLocked: true };
     }
 
+    const reqRowsRes = await client.query(
+      `SELECT id, name, importance, req_type, skill_key, mapping_status, non_skill_reason
+       FROM requirements
+       WHERE role_id = $1 AND company_id = $2`,
+      [vacancyId, companyId]
+    );
+    assertRequirementsReadyToLock(reqRowsRes.rows);
+
     const upd = await client.query(
       `UPDATE vacancy_skill_checklists
-       SET status = 'locked', notes = COALESCE($1, notes), updated_at = NOW()
+       SET status = 'locked', locked_at = NOW(), lock_guard_version = $3,
+           notes = COALESCE($1, notes), updated_at = NOW()
        WHERE id = $2 RETURNING *`,
-      [notes, latest.id]
+      [notes, latest.id, LOCK_GUARD_VERSION]
     );
     const checklist = upd.rows[0];
 
@@ -461,4 +563,7 @@ module.exports = {
   updateChecklistItems,
   approveChecklist,
   lockChecklist,
+  assertRequirementsReadyToLock,
+  mapRequirementRow,
+  LOCK_GUARD_VERSION,
 };

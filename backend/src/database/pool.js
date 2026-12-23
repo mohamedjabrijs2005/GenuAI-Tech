@@ -2,30 +2,50 @@ const { Pool } = require('pg');
 
 const rawDbUrl = (process.env.DATABASE_URL || '').trim();
 
-if (!rawDbUrl) {
+if (!rawDbUrl && process.env.NODE_ENV === 'production') {
   throw new Error('DATABASE_URL environment variable is required.');
 }
 
 const isRemote = rawDbUrl.includes('supabase') || rawDbUrl.includes('pooler') || rawDbUrl.includes('aws') || rawDbUrl.includes('render') || process.env.NODE_ENV === 'production';
 
-const pool = new Pool({
-  connectionString: rawDbUrl,
-  ssl: isRemote
-    ? { rejectUnauthorized: false }
-    : false,
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 15000,
-});
+let pool;
 
-pool.on('connect', () => {
-  if (process.env.NODE_ENV !== 'test') {
-    console.log('Database connected');
-  }
-});
+if (rawDbUrl) {
+  pool = new Pool({
+    connectionString: rawDbUrl,
+    ssl: isRemote
+      ? { rejectUnauthorized: false }
+      : false,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 15000,
+  });
 
-pool.on('error', (err) => {
-  console.error('Database pool error:', err.message || err);
-});
+  pool.on('connect', () => {
+    if (process.env.NODE_ENV !== 'test') {
+      console.log('Database connected');
+    }
+  });
+
+  pool.on('error', (err) => {
+    console.error('Database pool error:', err.message || err);
+  });
+} else {
+  const createDbUnavailableError = () => {
+    const err = new Error('DATABASE_URL is not configured. Please set DATABASE_URL in backend/.env to connect PostgreSQL.');
+    err.code = 'ECONNREFUSED';
+    return err;
+  };
+  pool = {
+    query: async () => {
+      throw createDbUnavailableError();
+    },
+    connect: async () => {
+      throw createDbUnavailableError();
+    },
+    end: async () => {},
+    on: () => {},
+  };
+}
 
 module.exports = pool;

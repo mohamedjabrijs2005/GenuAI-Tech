@@ -18,8 +18,8 @@ import toast from 'react-hot-toast';
 interface SkillProofItem {
   requirementId?: string;
   skill: string;
-  proofLevel: 'verified' | 'assessed' | 'claimed' | 'not_assessed' | string;
-  status: 'meets' | 'partial' | 'missing' | 'trainable' | string;
+  proofLevel: 'verified' | 'assessed' | 'claimed' | 'not_assessed' | 'not_a_skill' | 'needs_mapping' | string;
+  status: 'meets' | 'partial' | 'missing' | 'trainable' | 'not_a_skill' | 'needs_mapping' | string;
   score?: number | null;
   trainable?: boolean;
   reason: string;
@@ -50,6 +50,8 @@ interface ShortlistCandidate {
   skillsMet?: string[];
   missingSkills: string[];
   trainableGaps: string[];
+  nonSkillRequirements?: Array<{ skill: string; reason?: string | null; label?: string }>;
+  needsMappingRequirements?: string[];
   topEvidence?: string | null;
   interviewFocus: string[];
 }
@@ -66,6 +68,8 @@ const PROOF_BADGE: Record<string, { bg: string; color: string; label: string }> 
   assessed: { bg: '#dbeafe', color: '#1e40af', label: 'Assessed' },
   claimed: { bg: '#fef3c7', color: '#854d0e', label: 'Claimed' },
   not_assessed: { bg: '#f1f5f9', color: '#475569', label: 'Not Assessed' },
+  not_a_skill: { bg: '#f1f5f9', color: '#475569', label: 'Not a skill requirement' },
+  needs_mapping: { bg: '#fffbeb', color: '#92400e', label: 'Needs mapping' },
 };
 
 const INTERVIEW_STAGES = [

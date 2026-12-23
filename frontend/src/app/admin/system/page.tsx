@@ -21,9 +21,7 @@ export default function AdminSystemPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  if (!hasPermission('view_system')) {
-    return <PermissionDeniedState requiredRole="Super Admin" />;
-  }
+  const canViewSystem = hasPermission('view_system');
 
   const load = async () => {
     setLoading(true); setError('');
@@ -35,7 +33,15 @@ export default function AdminSystemPage() {
     } finally { setLoading(false); }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (canViewSystem) {
+      load();
+    }
+  }, [canViewSystem]);
+
+  if (!canViewSystem) {
+    return <PermissionDeniedState requiredRole="Super Admin" />;
+  }
 
   const ok = health?.status === 'ok';
 

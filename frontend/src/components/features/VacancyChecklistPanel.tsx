@@ -11,6 +11,9 @@ interface ChecklistItem {
   importance: string;
   category?: string;
   description?: string;
+  skill_key?: string | null;
+  mapping_status?: 'mapped' | 'non_skill' | 'needs_mapping' | string;
+  non_skill_reason?: string | null;
 }
 
 interface ChecklistRecord {
@@ -18,6 +21,13 @@ interface ChecklistRecord {
   version?: number;
   source?: string;
   approved_at?: string;
+  lock_guard_version?: number | null;
+}
+
+interface BlockingRequirement {
+  id?: string | null;
+  name: string;
+  importance?: string;
 }
 
 const CHECKLIST_STATUS_STYLE: Record<string, { bg: string; color: string; border: string; label: string }> = {
@@ -35,6 +45,8 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
   const [newSkill, setNewSkill] = useState('');
   const [newImportance, setNewImportance] = useState<'REQUIRED' | 'PREFERRED'>('REQUIRED');
   const [suggestedItems, setSuggestedItems] = useState<ChecklistItem[]>([]);
+  const [needsNewVersion, setNeedsNewVersion] = useState(false);
+  const [blockingRequirements, setBlockingRequirements] = useState<BlockingRequirement[]>([]);
   const [error, setError] = useState('');
 
   const loadChecklist = useCallback(async () => {
@@ -44,6 +56,8 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
       const res = await api.get(`/vacancies/${vacancyId}/checklist`);
       setChecklist(res.data?.checklist || { status: 'draft' });
       setItems(Array.isArray(res.data?.items) ? res.data.items : []);
+      setNeedsNewVersion(Boolean(res.data?.needsNewVersion));
+      setBlockingRequirements(Array.isArray(res.data?.blockingRequirements) ? res.data.blockingRequirements : []);
     } catch (err: any) {
       setError(err.response?.data?.error || 'Could not load skill checklist.');
     } finally {
@@ -238,6 +252,45 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
         </div>
       </div>
 
+      {needsNewVersion && (
+        <div
+          role="status"
+          style={{
+            padding: '12px 16px',
+            borderRadius: 8,
+            background: '#fffbeb',
+            border: '1px solid #f59e0b',
+            color: '#92400e',
+            fontSize: 13,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 10,
+          }}
+        >
+          <AlertCircle size={16} style={{ marginTop: 2, flexShrink: 0 }} />
+          <div>
+            <strong>Needs new version:</strong> This checklist was locked before canonical skill mapping was required.
+            Existing requirements remain preserved and read-only — create a new vacancy checklist version to map or document non-skill items.
+          </div>
+        </div>
+      )}
+
+      {!isLocked && blockingRequirements.length > 0 && (
+        <div
+          role="status"
+          style={{
+            padding: '10px 14px',
+            borderRadius: 8,
+            background: '#f8fafc',
+            border: '1px solid #cbd5e1',
+            color: '#334155',
+            fontSize: 12.5,
+          }}
+        >
+          <strong>Lock guard active:</strong> {blockingRequirements.length} must-have requirement(s) need mapping or a documented non-skill reason before locking ({blockingRequirements.map((b) => b.name).join(', ')}).
+        </div>
+      )}
+
       {error && (
         <div style={{ padding: 12, borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}>
           <AlertCircle size={15} /> {error}
@@ -335,8 +388,57 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
                     >
                       {isMust ? 'Must-have' : 'Good-to-have'}
                     </span>
+                    {item.mapping_status === 'non_skill' && item.non_skill_reason ? (
+                      <span
+                        title={item.non_skill_reason}
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: 4,
+                          background: '#f1f5f9',
+                          color: '#475569',
+                          border: '1px solid #cbd5e1',
+                        }}
+                      >
+                        Not a skill requirement
+                      </span>
+                    ) : item.skill_key ? (
+                      <span
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: 4,
+                          background: '#ecfdf5',
+                          color: '#065f46',
+                          border: '1px solid #a7f3d0',
+                        }}
+                      >
+                        Mapped: {item.skill_key}
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: 4,
+                          background: '#fffbeb',
+                          color: '#92400e',
+                          border: '1px solid #fde68a',
+                        }}
+                      >
+                        Needs mapping
+                      </span>
+                    )}
                     {item.category && <span className="badge badge-gray">{item.category}</span>}
                   </div>
+                  {item.mapping_status === 'non_skill' && item.non_skill_reason && (
+                    <p style={{ margin: '4px 0 0', fontSize: 11.5, color: '#475569', fontStyle: 'italic' }}>
+                      Reason: {item.non_skill_reason}
+                    </p>
+                  )}
                   {item.description && (
                     <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       {item.description}

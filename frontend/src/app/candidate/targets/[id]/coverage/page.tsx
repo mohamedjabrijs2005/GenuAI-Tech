@@ -94,7 +94,16 @@ export default function TargetCoveragePage() {
   const requiredReqs = requirements.filter((r) => (r.importance || 'REQUIRED').toUpperCase() === 'REQUIRED');
   const preferredReqs = requirements.filter((r) => (r.importance || '').toUpperCase() === 'PREFERRED');
 
+  const isNonSkillReq = (r: any) => r?.mapping_status === 'non_skill' && Boolean(String(r?.non_skill_reason || '').trim());
+  const isNeedsMappingReq = (r: any) => !isNonSkillReq(r) && !String(r?.skill_key || '').trim();
+
+  const mappedRequiredReqs = requiredReqs.filter((r) => !isNonSkillReq(r) && !isNeedsMappingReq(r));
+  const mappedPreferredReqs = preferredReqs.filter((r) => !isNonSkillReq(r) && !isNeedsMappingReq(r));
+
   const getReqState = (reqId: string) => {
+    const req = requirements.find((r) => r.id === reqId);
+    if (req && isNonSkillReq(req)) return 'NOT_A_SKILL';
+    if (req && isNeedsMappingReq(req)) return 'NEEDS_MAPPING';
     const ev = evidenceList.filter((e) => e.requirement_id === reqId);
     if (ev.some((e) => e.review_status === 'ACCEPTED')) return 'SUPPORTED';
     if (ev.some((e) => e.review_status === 'LIMITED')) return 'LIMITED';
@@ -102,8 +111,8 @@ export default function TargetCoveragePage() {
     return 'EVIDENCE_GAP';
   };
 
-  const requiredSupported = requiredReqs.filter((r) => getReqState(r.id) === 'SUPPORTED').length;
-  const preferredSupported = preferredReqs.filter((r) => getReqState(r.id) === 'SUPPORTED').length;
+  const requiredSupported = mappedRequiredReqs.filter((r) => getReqState(r.id) === 'SUPPORTED').length;
+  const preferredSupported = mappedPreferredReqs.filter((r) => getReqState(r.id) === 'SUPPORTED').length;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -258,7 +267,30 @@ export default function TargetCoveragePage() {
                       </span>
                     </td>
                     <td>
-                      <SkillProofBadge item={proof || { skillName: req.name, proofLevel: state === 'SUPPORTED' ? 'verified' : 'not_assessed', status: state === 'SUPPORTED' ? 'meets' : 'missing' }} />
+                      <SkillProofBadge
+                        item={
+                          proof || {
+                            skillName: req.name,
+                            proofLevel:
+                              state === 'NOT_A_SKILL'
+                                ? 'not_a_skill'
+                                : state === 'NEEDS_MAPPING'
+                                  ? 'needs_mapping'
+                                  : state === 'SUPPORTED'
+                                    ? 'verified'
+                                    : 'not_assessed',
+                            status:
+                              state === 'NOT_A_SKILL'
+                                ? 'not_a_skill'
+                                : state === 'NEEDS_MAPPING'
+                                  ? 'needs_mapping'
+                                  : state === 'SUPPORTED'
+                                    ? 'meets'
+                                    : 'missing',
+                            reason: state === 'NOT_A_SKILL' ? req.non_skill_reason : undefined,
+                          }
+                        }
+                      />
                     </td>
                     <td>
                       {reqEvidence.length > 0 ? (
@@ -320,7 +352,30 @@ export default function TargetCoveragePage() {
                   {reqEvidence.length > 0 ? `${reqEvidence.length} item(s): ${reqEvidence.map((e) => e.title).join(', ')}` : 'None submitted'}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 6 }}>
-                  <SkillProofBadge item={proof || { skillName: req.name, proofLevel: state === 'SUPPORTED' ? 'verified' : 'not_assessed', status: state === 'SUPPORTED' ? 'meets' : 'missing' }} />
+                  <SkillProofBadge
+                    item={
+                      proof || {
+                        skillName: req.name,
+                        proofLevel:
+                          state === 'NOT_A_SKILL'
+                            ? 'not_a_skill'
+                            : state === 'NEEDS_MAPPING'
+                              ? 'needs_mapping'
+                              : state === 'SUPPORTED'
+                                ? 'verified'
+                                : 'not_assessed',
+                        status:
+                          state === 'NOT_A_SKILL'
+                            ? 'not_a_skill'
+                            : state === 'NEEDS_MAPPING'
+                              ? 'needs_mapping'
+                              : state === 'SUPPORTED'
+                                ? 'meets'
+                                : 'missing',
+                        reason: state === 'NOT_A_SKILL' ? req.non_skill_reason : undefined,
+                      }
+                    }
+                  />
                   {(!proof || proof.proofLevel === 'not_assessed') && (
                     <button type="button" className="btn btn-secondary btn-mobile-full" disabled={claimingSkill === req.name} onClick={() => handleConfirmSkillClaim(req.name)} style={{ fontSize: 12 }}>
                       {claimingSkill === req.name ? 'Saving...' : 'Confirm Claim'}

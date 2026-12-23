@@ -123,12 +123,12 @@ async function seedDev() {
 
       // Add Requirements for Backend Developer
       await client.query(
-        `INSERT INTO requirements (role_id, company_id, name, description, requirement_type, importance, eval_method, evaluation_methods)
+        `INSERT INTO requirements (role_id, company_id, name, description, requirement_type, importance, eval_method, evaluation_methods, skill_key, mapping_status, non_skill_reason)
          VALUES
-         ($1, $2, 'Java', 'Core Java, Spring Boot, multithreading and memory management', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT", "PROJECT"]'),
-         ($1, $2, 'SQL', 'PostgreSQL database modeling, query optimization, indexing and transactions', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT"]'),
-         ($1, $2, 'REST APIs', 'Designing secure, idempotent RESTful APIs with OpenAPI specs', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT", "PROJECT"]'),
-         ($1, $2, 'Backend Project Experience', 'Demonstrated experience delivering production backend systems', 'EXPERIENCE', 'PREFERRED', 'PROJECT', '["PROJECT", "RESUME", "INTERVIEW"]')`,
+         ($1, $2, 'Java', 'Core Java, Spring Boot, multithreading and memory management', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT", "PROJECT"]', 'java', 'mapped', NULL),
+         ($1, $2, 'SQL', 'PostgreSQL database modeling, query optimization, indexing and transactions', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT"]', 'sql', 'mapped', NULL),
+         ($1, $2, 'REST APIs', 'Designing secure, idempotent RESTful APIs with OpenAPI specs', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT", "PROJECT"]', 'rest api', 'mapped', NULL),
+         ($1, $2, 'Backend Project Experience', 'Demonstrated experience delivering production backend systems', 'EXPERIENCE', 'PREFERRED', 'PROJECT', '["PROJECT", "RESUME", "INTERVIEW"]', NULL, 'non_skill', 'Prior production experience requirement, not an atomic skill.')`,
         [vacA.id, companyA.id]
       );
     }
@@ -188,11 +188,11 @@ async function seedDev() {
       vacB = res.rows[0];
 
       await client.query(
-        `INSERT INTO requirements (role_id, company_id, name, description, requirement_type, importance, eval_method, evaluation_methods)
+        `INSERT INTO requirements (role_id, company_id, name, description, requirement_type, importance, eval_method, evaluation_methods, skill_key, mapping_status, non_skill_reason)
          VALUES
-         ($1, $2, 'Python', 'Pandas, NumPy, and statistical computing', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT"]'),
-         ($1, $2, 'SQL', 'Complex aggregations and window functions', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT"]'),
-         ($1, $2, 'Data Modeling', 'Dimensional modeling and warehouse schema design', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["PROJECT", "ASSESSMENT"]')`,
+         ($1, $2, 'Python', 'Pandas, NumPy, and statistical computing', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT"]', 'python', 'mapped', NULL),
+         ($1, $2, 'SQL', 'Complex aggregations and window functions', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["ASSESSMENT"]', 'sql', 'mapped', NULL),
+         ($1, $2, 'Data Modeling', 'Dimensional modeling and warehouse schema design', 'SKILL', 'REQUIRED', 'ASSESSMENT', '["PROJECT", "ASSESSMENT"]', 'data modeling', 'mapped', NULL)`,
         [vacB.id, companyB.id]
       );
     }

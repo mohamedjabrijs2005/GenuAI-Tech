@@ -37,6 +37,8 @@ const REQUIRED_TABLES = [
   'analytics_events',
   'candidate_privacy_requests',
   'pilot_feedback',
+  'skills',
+  'skill_aliases',
   'schema_migrations'
 ];
 
@@ -54,7 +56,10 @@ const REQUIRED_COLUMNS = [
   { table: 'company_roles', column: 'approved_role_blueprint_id' },
   { table: 'company_members', column: 'is_active' },
   { table: 'targets', column: 'interview_stage' },
-  { table: 'targets', column: 'assessment_invited_at' }
+  { table: 'targets', column: 'assessment_invited_at' },
+  { table: 'requirements', column: 'mapping_status' },
+  { table: 'requirements', column: 'non_skill_reason' },
+  { table: 'vacancy_skill_checklists', column: 'lock_guard_version' }
 ];
 
 async function verifySchema() {

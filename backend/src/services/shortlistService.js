@@ -40,7 +40,7 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
       [vacancyId]
     ),
     pool.query(
-      `SELECT id, name, importance, requirement_type
+      `SELECT id, name, importance, requirement_type, skill_key, mapping_status, non_skill_reason
        FROM requirements WHERE role_id = $1 ORDER BY display_order ASC, created_at ASC`,
       [vacancyId]
     ),
@@ -158,6 +158,8 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
       return {
         requirementId: s.requirementId,
         skill: s.skillName,
+        mappingStatus: s.mappingStatus || 'needs_mapping',
+        nonSkillReason: s.nonSkillReason || null,
         proofLevel: s.proofLevel,
         status: s.status,
         score: s.score,
@@ -215,6 +217,10 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
       topEvidence,
       missingSkills: skills.filter((s) => s.status === 'missing').map((s) => s.skill),
       trainableGaps: skills.filter((s) => s.status === 'trainable').map((s) => s.skill),
+      nonSkillRequirements: skills
+        .filter((s) => s.status === 'not_a_skill')
+        .map((s) => ({ skill: s.skill, reason: s.nonSkillReason, label: 'not a skill requirement' })),
+      needsMappingRequirements: skills.filter((s) => s.status === 'needs_mapping').map((s) => s.skill),
       interviewFocus: skills.filter((s) => s.interviewFocus).map((s) => s.interviewFocus),
     });
   }

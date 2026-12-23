@@ -2,7 +2,12 @@ const express = require('express');
 const { body, param, validationResult } = require('express-validator');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
-const { generateRoleBlueprint, ROLE_PRESETS, COMMON_SKILLS } = require('../services/aiRoleBlueprintGenerator');
+const {
+  generateRoleBlueprint,
+  ENABLED_ROLE_PRESETS,
+  COMMON_SKILLS,
+  getPresetAvailability,
+} = require('../services/aiRoleBlueprintGenerator');
 
 const router = express.Router();
 
@@ -17,7 +22,8 @@ router.use(requireCompany);
 // ============================================================
 router.get('/supported-roles', (req, res) => {
   return res.json({
-    supportedRoles: Object.keys(ROLE_PRESETS),
+    supportedRoles: Array.from(ENABLED_ROLE_PRESETS),
+    presets: getPresetAvailability(),
     commonSkills: COMMON_SKILLS,
   });
 });
@@ -191,6 +197,12 @@ const handleAiSuggest = async (req, res) => {
       safetyNotice: blueprint.safetyNotice,
     });
   } catch (err) {
+    if (err.code === 'PRESET_DISABLED') {
+      return res.status(err.statusCode || 400).json({
+        error: err.message,
+        code: 'PRESET_DISABLED',
+      });
+    }
     console.error('AI suggest blueprint error:', err);
     return res.status(500).json({
       error: 'Failed to generate AI role blueprint suggestions',

@@ -12,7 +12,11 @@ try {
   execSync('npm install --prefix frontend --include=dev', { stdio: 'inherit', cwd: rootDir });
 
   console.log('2. Building Next.js application...');
-  execSync('npm run build --prefix frontend', { stdio: 'inherit', cwd: rootDir });
+  execSync('npm run build --prefix frontend', {
+    stdio: 'inherit',
+    cwd: rootDir,
+    env: { ...process.env, NODE_ENV: 'production' },
+  });
 
   // Copy build output to root if built from root
   const srcNext = path.join(frontendDir, '.next');

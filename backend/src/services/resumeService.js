@@ -4,17 +4,9 @@ const { logAudit } = require('./auditService');
 const { computeTargetSkillProof } = require('./skillProofService');
 const { recomputeTargetCoverage } = require('./evidenceService');
 
-const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5 MB
+const { getKnownSkills, getCachedSkills } = require('./skillLibraryService');
 
-const KNOWN_SKILLS = [
-  'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'Python', 'Django', 'FastAPI', 'Flask',
-  'Java', 'Spring Boot', 'Go', 'Rust', 'C++', 'C#', '.NET', 'SQL', 'PostgreSQL', 'MySQL', 'MongoDB', 'Redis',
-  'GraphQL', 'REST API', 'Microservices', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Terraform', 'Linux',
-  'Git', 'CI/CD', 'HTML', 'CSS', 'Tailwind CSS', 'Figma', 'UI/UX', 'Jest', 'Playwright', 'Cypress',
-  'Machine Learning', 'Deep Learning', 'PyTorch', 'TensorFlow', 'Pandas', 'NumPy', 'Data Analysis', 'Power BI',
-  'Tableau', 'Excel', 'Agile', 'Scrum', 'System Design', 'Security', 'OAuth', 'JWT', 'AutoCAD', 'SolidWorks',
-  'MATLAB', 'PLC', 'CAD', 'Communication', 'Problem Solving', 'Leadership',
-];
+const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5 MB
 
 function isPdf(fileName, mimeType) {
   return String(mimeType || '').toLowerCase().includes('pdf') || /\.pdf$/i.test(String(fileName || ''));
@@ -41,13 +33,13 @@ async function extractTextFromBuffer(buffer, mimeType, fileName) {
   throw err;
 }
 
-function parseResumeText(rawText) {
+function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.display_name)) {
   const text = String(rawText || '');
   const lower = text.toLowerCase();
 
-  // 1. Extract canonical skills from known taxonomy + explicit Skills section
+  // 1. Extract canonical skills from skills/skill_aliases library + explicit Skills section
   const foundSkillsMap = new Map();
-  for (const skill of KNOWN_SKILLS) {
+  for (const skill of knownSkills) {
     const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`(^|[^a-z0-9])${escaped.toLowerCase()}([^a-z0-9]|$)`, 'i');
     if (regex.test(lower)) {
@@ -138,7 +130,8 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
   }
 
   const rawText = await extractTextFromBuffer(buffer, mimeType, fileName);
-  const { skills, workHistory } = parseResumeText(rawText);
+  const knownSkills = await getKnownSkills(pool);
+  const { skills, workHistory } = parseResumeText(rawText, knownSkills);
 
   const client = await pool.connect();
   try {

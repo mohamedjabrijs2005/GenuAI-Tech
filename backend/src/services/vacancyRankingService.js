@@ -1,4 +1,6 @@
 const { normalizeSkill } = require('../config/skillNormalize');
+const { classifyRequirementMapping, MAPPING_STATES } = require('../config/requirementMapping');
+const { loadSkillLibrary } = require('./skillLibraryService');
 
 function rankVacancies(claimed, rows) {
   const byVacancy = new Map();
@@ -16,18 +18,30 @@ function rankVacancies(claimed, rows) {
     byVacancy.get(vacancyId).requirements.push({
       name: row.requirement_name,
       skillKey: row.skill_key || null,
+      mappingStatus: row.mapping_status || null,
+      nonSkillReason: row.non_skill_reason || null,
     });
   }
 
   const vacancies = [...byVacancy.values()].map((v) => {
     const missing = [];
-    const unmapped = [];
+    const needsMapping = [];
+    const nonSkill = [];
     let claimedCount = 0;
     let mappedCount = 0;
 
     for (const req of v.requirements) {
-      if (!req.skillKey) {
-        unmapped.push(req.name);
+      const state = classifyRequirementMapping(req);
+      if (state === MAPPING_STATES.NON_SKILL) {
+        nonSkill.push({
+          name: req.name,
+          reason: req.nonSkillReason,
+          label: 'not a skill requirement',
+        });
+        continue;
+      }
+      if (state === MAPPING_STATES.NEEDS_MAPPING) {
+        needsMapping.push(req.name);
         continue;
       }
       mappedCount += 1;
@@ -38,6 +52,8 @@ function rankVacancies(claimed, rows) {
       }
     }
 
+    const unmapped = [...needsMapping, ...nonSkill.map((n) => n.name)];
+
     return {
       vacancyId: v.vacancyId,
       title: v.title,
@@ -46,8 +62,12 @@ function rankVacancies(claimed, rows) {
       claimedCount,
       claimedText: mappedCount > 0
         ? `${claimedCount} of ${mappedCount} required skills claimed`
-        : 'Skills not yet mapped',
+        : (nonSkill.length > 0 && needsMapping.length === 0
+            ? 'No skill requirements mapped'
+            : 'Needs skill mapping'),
       missing,
+      needsMapping,
+      nonSkill,
       unmapped,
     };
   });
@@ -64,6 +84,8 @@ function rankVacancies(claimed, rows) {
 
 async function getRankedVacancies(candidateId) {
   const pool = require('../database/pool');
+  const lib = await loadSkillLibrary(pool);
+
   // 1. Candidate's confirmed, not-withdrawn skills
   const claims = await pool.query(
     `SELECT skill_name FROM public.skill_claims
@@ -72,12 +94,12 @@ async function getRankedVacancies(candidateId) {
         AND withdrawn_at IS NULL`,
     [candidateId]
   );
-  const claimed = new Set(claims.rows.map((r) => normalizeSkill(r.skill_name)).filter(Boolean));
+  const claimed = new Set(claims.rows.map((r) => normalizeSkill(r.skill_name, lib.aliasMap)).filter(Boolean));
 
   // 2. Open vacancies with their confirmed requirements, in one query
   const rows = await pool.query(
     `SELECT cr.id AS vacancy_id, cr.title, c.name AS company_name,
-            r.name AS requirement_name, r.skill_key
+            r.name AS requirement_name, r.skill_key, r.mapping_status, r.non_skill_reason
        FROM public.company_roles cr
        JOIN public.companies c ON c.id = cr.company_id
        JOIN public.requirements r ON r.role_id = cr.id AND r.req_status = 'Confirmed'

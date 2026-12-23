@@ -10,6 +10,25 @@ export function getProofBadgeConfig(item: SkillProofItem) {
   const level = (item.proofLevel || item.proof_level || 'not_assessed').toLowerCase();
   const status = (item.status || 'missing').toLowerCase();
 
+  if (level === 'not_a_skill' || status === 'not_a_skill') {
+    return {
+      label: 'Not a skill requirement',
+      bg: '#f1f5f9',
+      color: '#475569',
+      border: '#cbd5e1',
+      icon: CheckCircle2,
+    };
+  }
+  if (level === 'needs_mapping' || status === 'needs_mapping') {
+    return {
+      label: 'Needs mapping',
+      bg: '#fffbeb',
+      color: '#92400e',
+      border: '#fde68a',
+      icon: Clock,
+    };
+  }
+
   if (level === 'verified') {
     return {
       label: 'Verified',

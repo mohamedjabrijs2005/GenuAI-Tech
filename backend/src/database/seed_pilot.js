@@ -133,16 +133,33 @@ async function run() {
     );
     const checklistId = checklist.rows[0].id;
 
-    // Requirements from env
+    // Requirements from env (resolved strictly against the canonical skill library)
+    const { lookupSkillKey, loadSkillLibrary } = require('../services/skillLibraryService');
+    const skillLib = await loadSkillLibrary(client, { force: true });
     const reqIds = [];
+    let hasUnmappedMustHave = false;
     for (let i = 0; i < requirements.length; i++) {
       const importance = i < Math.ceil(requirements.length * 0.7) ? 'MUST_HAVE' : 'GOOD_TO_HAVE';
+      const resolvedKey = lookupSkillKey(requirements[i], skillLib.aliasMap, skillLib.skillKeys);
+      const mappingStatus = resolvedKey ? 'mapped' : 'needs_mapping';
+      if (importance === 'MUST_HAVE' && !resolvedKey) hasUnmappedMustHave = true;
       const req = await client.query(
-        `INSERT INTO requirements (role_id, checklist_id, name, importance, requirement_type, display_order)
-         VALUES ($1,$2,$3,$4,'technical',$5) RETURNING id`,
-        [vacancyId, checklistId, requirements[i], importance, i + 1]
+        `INSERT INTO requirements (role_id, company_id, checklist_id, name, importance, requirement_type, display_order, skill_key, mapping_status)
+         VALUES ($1,$2,$3,$4,$5,'technical',$6,$7,$8) RETURNING id`,
+        [vacancyId, companyId, checklistId, requirements[i], importance, i + 1, resolvedKey, mappingStatus]
       );
       reqIds.push(req.rows[0].id);
+    }
+    if (hasUnmappedMustHave) {
+      await client.query(
+        `UPDATE vacancy_skill_checklists SET status = 'draft', approved_at = NULL, locked_at = NULL, lock_guard_version = NULL WHERE id = $1`,
+        [checklistId]
+      );
+    } else {
+      await client.query(
+        `UPDATE vacancy_skill_checklists SET lock_guard_version = 2 WHERE id = $1`,
+        [checklistId]
+      );
     }
     console.log(`✅  Vacancy  : ${vacancyTitle} (${vacancyId})`);
     console.log(`    Checklist: ${checklistId} — locked, ${requirements.length} requirements`);

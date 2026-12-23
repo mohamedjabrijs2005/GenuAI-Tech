@@ -4,17 +4,23 @@
  * learning topics, flashcards, practice tasks, assessment questions, and evidence types.
  */
 
+const ENABLED_ROLE_PRESETS = new Set([
+  'Backend Developer',
+  'Frontend Developer',
+  'Data Analyst',
+]);
+
 const ROLE_PRESETS = {
   'Backend Developer': {
     coreSkills: [
-      { name: 'Node.js & Express Ecosystem', category: 'Technical', importance: 'Must-have', description: 'Server-side JavaScript runtime, event loop, asynchronous IO, middleware pipelines, and clustering.' },
-      { name: 'REST API & Microservices Design', category: 'Architecture', importance: 'Must-have', description: 'Stateless HTTP API design, OpenAPI/Swagger specifications, versioning, status code semantics, and error handling.' },
-      { name: 'Relational Databases & SQL Optimization', category: 'Database', importance: 'Must-have', description: 'PostgreSQL/MySQL relational schema design, indexing strategies, ACID compliance, query explain plan tuning.' },
-      { name: 'Authentication, Authorization & Security', category: 'Security', importance: 'Must-have', description: 'OAuth 2.0, JWT stateless sessions, bcrypt salt-hashing, CORS policies, rate limiting, and OWASP Top 10 mitigation.' },
-      { name: 'Git Version Control & Branch Workflows', category: 'DevOps', importance: 'Must-have', description: 'Interactive rebasing, atomic commits, pull request peer reviews, semantic version tagging, and conflict resolution.' },
-      { name: 'Problem Solving & Algorithmic Efficiency', category: 'Technical', importance: 'Must-have', description: 'Data structures (hash maps, trees, queues), time and space complexity evaluation (Big-O analysis).' },
-      { name: 'Docker & Containerized Microservices', category: 'DevOps', importance: 'Good-to-have', description: 'Multi-stage Dockerfile construction, image minimization, container isolation, and docker-compose.' },
-      { name: 'Message Queues & Event Streaming', category: 'Architecture', importance: 'Good-to-have', description: 'Kafka/RabbitMQ asynchronous decoupling, idempotency guarantees, consumer lag monitoring, dead-letter queues.' }
+      { name: 'Node.js & Express Ecosystem', skillKey: 'nodejs', mappingStatus: 'mapped', category: 'Technical', importance: 'Must-have', description: 'Server-side JavaScript runtime, event loop, asynchronous IO, middleware pipelines, and clustering.' },
+      { name: 'REST API & Microservices Design', skillKey: 'rest api', mappingStatus: 'mapped', category: 'Architecture', importance: 'Must-have', description: 'Stateless HTTP API design, OpenAPI/Swagger specifications, versioning, status code semantics, and error handling.' },
+      { name: 'Relational Databases & SQL Optimization', skillKey: 'sql', mappingStatus: 'mapped', category: 'Database', importance: 'Must-have', description: 'PostgreSQL/MySQL relational schema design, indexing strategies, ACID compliance, query explain plan tuning.' },
+      { name: 'Authentication, Authorization & Security', skillKey: 'oauth', mappingStatus: 'mapped', category: 'Security', importance: 'Must-have', description: 'OAuth 2.0, JWT stateless sessions, bcrypt salt-hashing, CORS policies, rate limiting, and OWASP Top 10 mitigation.' },
+      { name: 'Git Version Control & Branch Workflows', skillKey: 'git', mappingStatus: 'mapped', category: 'DevOps', importance: 'Must-have', description: 'Interactive rebasing, atomic commits, pull request peer reviews, semantic version tagging, and conflict resolution.' },
+      { name: 'Problem Solving & Algorithmic Efficiency', skillKey: 'algorithms', mappingStatus: 'mapped', category: 'Technical', importance: 'Must-have', description: 'Data structures (hash maps, trees, queues), time and space complexity evaluation (Big-O analysis).' },
+      { name: 'Docker & Containerized Microservices', skillKey: 'docker', mappingStatus: 'mapped', category: 'DevOps', importance: 'Good-to-have', description: 'Multi-stage Dockerfile construction, image minimization, container isolation, and docker-compose.' },
+      { name: 'Message Queues & Event Streaming', skillKey: 'kafka', mappingStatus: 'mapped', category: 'Architecture', importance: 'Good-to-have', description: 'Kafka/RabbitMQ asynchronous decoupling, idempotency guarantees, consumer lag monitoring, dead-letter queues.' }
     ],
     learningPaths: [
       { skill: 'Node.js & Express Ecosystem', title: 'Deep-Dive: V8 Event Loop & High-Throughput HTTP Streams', url: 'https://nodejs.org/docs/latest/api/stream.html', duration: '45 mins', type: 'ARTICLE' },
@@ -44,14 +50,14 @@ const ROLE_PRESETS = {
 
   'Frontend Developer': {
     coreSkills: [
-      { name: 'HTML5 Semantic Markup & Accessibility (a11y)', category: 'Technical', importance: 'Must-have', description: 'Semantic document structure, ARIA landmarks, WCAG 2.1 AA keyboard navigation, and screen reader friendliness.' },
-      { name: 'Modern CSS, Flexbox & Responsive Layouts', category: 'Design', importance: 'Must-have', description: 'CSS Grid, Flexbox alignment, CSS variables, mobile-first media queries, and modern CSS modules/Tailwind.' },
-      { name: 'JavaScript ESNext & Asynchronous State', category: 'Technical', importance: 'Must-have', description: 'Closures, prototype chain, Promises/async-await, event delegation, and immutable data handling.' },
-      { name: 'React Architecture & Custom Hooks', category: 'Technical', importance: 'Must-have', description: 'Component lifecycle, hooks (useState, useEffect, useMemo, useCallback), Context API, and state encapsulation.' },
-      { name: 'Responsive Web Design & Cross-Browser Testing', category: 'Design', importance: 'Must-have', description: 'Fluid typography, viewport units, browser compatibility testing, and mobile touch interactions.' },
-      { name: 'Git Version Control & Branch Collaboration', category: 'DevOps', importance: 'Must-have', description: 'Feature branching, pull requests, semantic commit messages, and collaborative merge workflows.' },
-      { name: 'UI/UX Basics & Micro-Interactions', category: 'Design', importance: 'Must-have', description: 'Visual hierarchy, typography rhythm, loading skeletons, transition animations, and user feedback states.' },
-      { name: 'Frontend Web Performance & Web Vitals', category: 'Performance', importance: 'Good-to-have', description: 'Core Web Vitals (LCP, FID/INP, CLS), lazy loading images/components, and bundle splitting.' }
+      { name: 'HTML5 Semantic Markup & Accessibility (a11y)', skillKey: 'html', mappingStatus: 'mapped', category: 'Technical', importance: 'Must-have', description: 'Semantic document structure, ARIA landmarks, WCAG 2.1 AA keyboard navigation, and screen reader friendliness.' },
+      { name: 'Modern CSS, Flexbox & Responsive Layouts', skillKey: 'css', mappingStatus: 'mapped', category: 'Design', importance: 'Must-have', description: 'CSS Grid, Flexbox alignment, CSS variables, mobile-first media queries, and modern CSS modules/Tailwind.' },
+      { name: 'JavaScript ESNext & Asynchronous State', skillKey: 'javascript', mappingStatus: 'mapped', category: 'Technical', importance: 'Must-have', description: 'Closures, prototype chain, Promises/async-await, event delegation, and immutable data handling.' },
+      { name: 'React Architecture & Custom Hooks', skillKey: 'react', mappingStatus: 'mapped', category: 'Technical', importance: 'Must-have', description: 'Component lifecycle, hooks (useState, useEffect, useMemo, useCallback), Context API, and state encapsulation.' },
+      { name: 'Responsive Web Design & Cross-Browser Testing', skillKey: 'responsive design', mappingStatus: 'mapped', category: 'Design', importance: 'Must-have', description: 'Fluid typography, viewport units, browser compatibility testing, and mobile touch interactions.' },
+      { name: 'Git Version Control & Branch Collaboration', skillKey: 'git', mappingStatus: 'mapped', category: 'DevOps', importance: 'Must-have', description: 'Feature branching, pull requests, semantic commit messages, and collaborative merge workflows.' },
+      { name: 'UI/UX Basics & Micro-Interactions', skillKey: 'ui/ux', mappingStatus: 'mapped', category: 'Design', importance: 'Must-have', description: 'Visual hierarchy, typography rhythm, loading skeletons, transition animations, and user feedback states.' },
+      { name: 'Frontend Web Performance & Web Vitals', skillKey: 'web performance', mappingStatus: 'mapped', category: 'Performance', importance: 'Good-to-have', description: 'Core Web Vitals (LCP, FID/INP, CLS), lazy loading images/components, and bundle splitting.' }
     ],
     learningPaths: [
       { skill: 'React Architecture & Custom Hooks', title: 'React 19 Hooks and Concurrency Deep-Dive', url: 'https://react.dev/learn', duration: '60 mins', type: 'DOCUMENTATION' },
@@ -152,14 +158,14 @@ const ROLE_PRESETS = {
 
   'Data Analyst': {
     coreSkills: [
-      { name: 'Advanced Excel & Spreadsheet Modeling', category: 'Analytics', importance: 'Must-have', description: 'Power Query, nested formulas (XLOOKUP, INDEX/MATCH), pivot tables, dynamic arrays, and what-if scenarios.' },
-      { name: 'SQL Querying, Aggregations & Window Functions', category: 'Database', importance: 'Must-have', description: 'Complex JOINs, CTEs, window functions (ROW_NUMBER, RANK, LAG/LEAD), subqueries, and partitioning.' },
-      { name: 'Data Cleaning, Validation & ETL Pipelines', category: 'Data', importance: 'Must-have', description: 'Handling missing values, deduplication, schema validation, outlier detection, and string normalization.' },
-      { name: 'Data Visualization & BI Dashboards (Power BI / Tableau)', category: 'Visualization', importance: 'Must-have', description: 'DAX measures, calculated fields, dashboard storytelling, interactive cross-filtering, and drill-downs.' },
-      { name: 'Statistical Analysis Basics & Hypothesis Testing', category: 'Analytics', importance: 'Must-have', description: 'Descriptive stats, distributions, correlation vs causation, p-values, confidence intervals, and A/B test analysis.' },
-      { name: 'Business Acumen & Stakeholder Reporting', category: 'Communication', importance: 'Must-have', description: 'Translating complex analytical queries into actionable executive summaries, KPIs, and ROI narratives.' },
-      { name: 'Python for Data Analysis (Pandas, NumPy)', category: 'Programming', importance: 'Good-to-have', description: 'DataFrames, exploratory data analysis (EDA), data imputation, and matplotlib/seaborn charts.' },
-      { name: 'Data Governance, Privacy & Integrity', category: 'Compliance', importance: 'Good-to-have', description: 'PII anonymization, role-based data access controls, and audit trails for regulatory compliance.' }
+      { name: 'Advanced Excel & Spreadsheet Modeling', skillKey: 'excel', mappingStatus: 'mapped', category: 'Analytics', importance: 'Must-have', description: 'Power Query, nested formulas (XLOOKUP, INDEX/MATCH), pivot tables, dynamic arrays, and what-if scenarios.' },
+      { name: 'SQL Querying, Aggregations & Window Functions', skillKey: 'sql', mappingStatus: 'mapped', category: 'Database', importance: 'Must-have', description: 'Complex JOINs, CTEs, window functions (ROW_NUMBER, RANK, LAG/LEAD), subqueries, and partitioning.' },
+      { name: 'Data Cleaning, Validation & ETL Pipelines', skillKey: 'etl', mappingStatus: 'mapped', category: 'Data', importance: 'Must-have', description: 'Handling missing values, deduplication, schema validation, outlier detection, and string normalization.' },
+      { name: 'Data Visualization & BI Dashboards (Power BI / Tableau)', skillKey: 'power bi', mappingStatus: 'mapped', category: 'Visualization', importance: 'Must-have', description: 'DAX measures, calculated fields, dashboard storytelling, interactive cross-filtering, and drill-downs.' },
+      { name: 'Statistical Analysis Basics & Hypothesis Testing', skillKey: 'statistics', mappingStatus: 'mapped', category: 'Analytics', importance: 'Must-have', description: 'Descriptive stats, distributions, correlation vs causation, p-values, confidence intervals, and A/B test analysis.' },
+      { name: 'Business Acumen & Stakeholder Reporting', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'Broad business communication expectation evaluated during interviews rather than a discrete skill.', category: 'Communication', importance: 'Must-have', description: 'Translating complex analytical queries into actionable executive summaries, KPIs, and ROI narratives.' },
+      { name: 'Python for Data Analysis (Pandas, NumPy)', skillKey: 'python', mappingStatus: 'mapped', category: 'Programming', importance: 'Good-to-have', description: 'DataFrames, exploratory data analysis (EDA), data imputation, and matplotlib/seaborn charts.' },
+      { name: 'Data Governance, Privacy & Integrity', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'Organizational policy and compliance responsibility rather than a standalone technical skill.', category: 'Compliance', importance: 'Good-to-have', description: 'PII anonymization, role-based data access controls, and audit trails for regulatory compliance.' }
     ],
     learningPaths: [
       { skill: 'SQL Querying, Aggregations & Window Functions', title: 'Mastering SQL Window Functions and CTEs for Analytics', url: 'https://mode.com/sql-tutorial', duration: '60 mins', type: 'TUTORIAL' },
@@ -296,12 +302,12 @@ const ROLE_PRESETS = {
 };
 
 const COMMON_SKILLS = [
-  { name: 'Clear Technical & Business Communication', category: 'Common', importance: 'Good-to-have', description: 'Articulating complex ideas with clarity in spoken, written, and presentation formats.' },
-  { name: 'Analytical Problem Solving & Critical Thinking', category: 'Common', importance: 'Good-to-have', description: 'Deconstructing ambiguous problems into testable hypotheses and data-backed solutions.' },
-  { name: 'Time Management & Priority Prioritization', category: 'Common', importance: 'Good-to-have', description: 'Managing deadlines, blocking deep work, and handling competing business demands.' },
-  { name: 'Cross-Functional Teamwork & Collaboration', category: 'Common', importance: 'Good-to-have', description: 'Partnering productively with engineering, design, operations, and management.' },
-  { name: 'Professional Business Writing & Documentation', category: 'Common', importance: 'Good-to-have', description: 'Drafting structured memos, email correspondence, and clear technical notes.' },
-  { name: 'Digital Tools & Workplace Software Literacy', category: 'Common', importance: 'Good-to-have', description: 'Proficiency with modern productivity suites, spreadsheets, and collaborative platforms.' }
+  { name: 'Clear Technical & Business Communication', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'General behavioral competency evaluated during interviews.', category: 'Common', importance: 'Good-to-have', description: 'Articulating complex ideas with clarity in spoken, written, and presentation formats.' },
+  { name: 'Analytical Problem Solving & Critical Thinking', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'General behavioral competency evaluated during interviews.', category: 'Common', importance: 'Good-to-have', description: 'Deconstructing ambiguous problems into testable hypotheses and data-backed solutions.' },
+  { name: 'Time Management & Priority Prioritization', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'Work habit and soft skill rather than a technical skill key.', category: 'Common', importance: 'Good-to-have', description: 'Managing deadlines, blocking deep work, and handling competing business demands.' },
+  { name: 'Cross-Functional Teamwork & Collaboration', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'General behavioral competency evaluated during interviews.', category: 'Common', importance: 'Good-to-have', description: 'Partnering productively with engineering, design, operations, and management.' },
+  { name: 'Professional Business Writing & Documentation', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'General communication competency rather than a discrete skill key.', category: 'Common', importance: 'Good-to-have', description: 'Drafting structured memos, email correspondence, and clear technical notes.' },
+  { name: 'Digital Tools & Workplace Software Literacy', skillKey: null, mappingStatus: 'non_skill', nonSkillReason: 'Broad baseline literacy rather than a specific canonical skill.', category: 'Common', importance: 'Good-to-have', description: 'Proficiency with modern productivity suites, spreadsheets, and collaborative platforms.' }
 ];
 
 /**
@@ -343,6 +349,20 @@ function matchRole(roleTitle = '') {
   return null;
 }
 
+function isPresetEnabled(presetName) {
+  return Boolean(presetName && ENABLED_ROLE_PRESETS.has(presetName));
+}
+
+function getPresetAvailability() {
+  return Object.keys(ROLE_PRESETS).map((name) => ({
+    name,
+    enabled: ENABLED_ROLE_PRESETS.has(name),
+    disabledReason: ENABLED_ROLE_PRESETS.has(name)
+      ? null
+      : 'Disabled until requirement skill mapping review is completed.',
+  }));
+}
+
 /**
  * Generate AI suggestions for a given role and optional description.
  * Strictly outputs DRAFT suggestions.
@@ -350,6 +370,16 @@ function matchRole(roleTitle = '') {
 function generateRoleBlueprint(roleTitle, roleDescription = '', options = {}) {
   const matchedKey = matchRole(roleTitle);
   const includeCommon = options.includeCommon !== false;
+  const requireEnabledPreset = options.requireEnabledPreset !== false;
+
+  if (matchedKey && requireEnabledPreset && !isPresetEnabled(matchedKey)) {
+    const err = new Error(
+      `The "${matchedKey}" role preset is temporarily disabled until its requirement skill mapping is reviewed.`
+    );
+    err.statusCode = 400;
+    err.code = 'PRESET_DISABLED';
+    throw err;
+  }
 
   let baseBlueprint;
   if (matchedKey && ROLE_PRESETS[matchedKey]) {
@@ -418,7 +448,10 @@ function generateRoleBlueprint(roleTitle, roleDescription = '', options = {}) {
 
 module.exports = {
   ROLE_PRESETS,
+  ENABLED_ROLE_PRESETS,
   COMMON_SKILLS,
+  isPresetEnabled,
+  getPresetAvailability,
   matchRole,
   generateRoleBlueprint
 };

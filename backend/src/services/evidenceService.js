@@ -1,4 +1,5 @@
 const pool = require('../database/pool');
+const { classifyRequirementMapping, MAPPING_STATES } = require('../config/requirementMapping');
 
 /**
  * Recomputes requirement coverage for a specific candidate Target.
@@ -27,7 +28,7 @@ async function recomputeTargetCoverage(clientOrPool, targetId) {
 
   // 2. Fetch all requirements mapped to target's vacancy
   const reqsRes = await db.query(
-    `SELECT id, name, importance, requirement_type, weight
+    `SELECT id, name, importance, requirement_type, weight, skill_key, mapping_status, non_skill_reason
      FROM requirements
      WHERE role_id = $1
      ORDER BY created_at ASC`,
@@ -62,10 +63,43 @@ async function recomputeTargetCoverage(clientOrPool, targetId) {
   let limitedCount = 0;
   let pendingCount = 0;
   let gapCount = 0;
+  let nonSkillCount = 0;
+  let needsMappingCount = 0;
 
   const requirementBreakdown = requirements.map((req) => {
+    const mappingState = classifyRequirementMapping(req);
     const reqEvidence = evidenceList.filter((e) => e.requirement_id === req.id);
     const reqAssessments = assessmentScores.filter((a) => a.requirement_id === req.id);
+
+    if (mappingState === MAPPING_STATES.NON_SKILL) {
+      nonSkillCount++;
+      return {
+        requirementId: req.id,
+        requirementName: req.name,
+        importance: req.importance || req.requirement_type || 'REQUIRED',
+        mappingStatus: MAPPING_STATES.NON_SKILL,
+        nonSkillReason: req.non_skill_reason || null,
+        status: 'NOT_A_SKILL',
+        label: 'not a skill requirement',
+        evidenceItems: reqEvidence,
+        assessmentDetails: null,
+      };
+    }
+
+    if (mappingState === MAPPING_STATES.NEEDS_MAPPING) {
+      needsMappingCount++;
+      return {
+        requirementId: req.id,
+        requirementName: req.name,
+        importance: req.importance || req.requirement_type || 'REQUIRED',
+        mappingStatus: MAPPING_STATES.NEEDS_MAPPING,
+        nonSkillReason: null,
+        status: 'NEEDS_MAPPING',
+        label: 'needs mapping',
+        evidenceItems: reqEvidence,
+        assessmentDetails: null,
+      };
+    }
 
     const hasFullyGradedPassingAssessment = reqAssessments.some(
       (a) => a.grading_status === 'FULLY_GRADED' && (Number(a.score) / (Number(a.max_score) || 100)) >= 0.70
@@ -97,6 +131,8 @@ async function recomputeTargetCoverage(clientOrPool, targetId) {
       requirementId: req.id,
       requirementName: req.name,
       importance: req.importance || req.requirement_type || 'REQUIRED',
+      mappingStatus: MAPPING_STATES.MAPPED,
+      skillKey: req.skill_key || null,
       status,
       evidenceItems: reqEvidence,
       assessmentDetails: reqAssessments.length > 0 ? {
@@ -110,8 +146,9 @@ async function recomputeTargetCoverage(clientOrPool, targetId) {
     };
   });
 
-  const coveragePct = totalRequirements > 0
-    ? Math.round(((supportedCount * 1.0 + limitedCount * 0.5) / totalRequirements) * 10000) / 100
+  const mappedRequirementCount = Math.max(0, totalRequirements - nonSkillCount - needsMappingCount);
+  const coveragePct = mappedRequirementCount > 0
+    ? Math.round(((supportedCount * 1.0 + limitedCount * 0.5) / mappedRequirementCount) * 10000) / 100
     : 0;
 
   // 4. Upsert snapshot into target_coverage
@@ -147,6 +184,9 @@ async function recomputeTargetCoverage(clientOrPool, targetId) {
   return {
     targetId,
     totalRequirements,
+    mappedRequirementCount,
+    nonSkillCount,
+    needsMappingCount,
     supportedCount,
     limitedCount,
     pendingCount,

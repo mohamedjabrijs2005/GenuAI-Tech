@@ -6,6 +6,18 @@ const backendOrigin = getBackendOrigin();
 const commitSha = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_COMMIT_SHA || "").trim();
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    'ais-dev-5rjvts7ecxyvo677ncoofc-106848560247.asia-southeast1.run.app',
+    'ais-pre-5rjvts7ecxyvo677ncoofc-106848560247.asia-southeast1.run.app',
+    '*.run.app',
+    '*.asia-southeast1.run.app',
+    'localhost:3000',
+    'localhost',
+    '127.0.0.1',
+  ],
+  turbopack: {
+    root: __dirname,
+  },
   env: {
     NEXT_PUBLIC_COMMIT_SHA: commitSha,
   },

@@ -31,7 +31,7 @@ async function generateChecklist(req, res) {
     }, 201);
   } catch (err) {
     console.error('Generate checklist error:', err);
-    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to generate checklist', code: 'CHECKLIST_ERROR' });
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to generate checklist', code: err.code || 'CHECKLIST_ERROR' });
   }
 }
 
@@ -69,7 +69,12 @@ async function approveChecklist(req, res) {
     });
   } catch (err) {
     console.error('Approve checklist error:', err);
-    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to approve checklist', code: 'CHECKLIST_ERROR' });
+    return sendError(res, {
+      statusCode: err.statusCode || 500,
+      error: err.message || 'Failed to approve checklist',
+      code: err.code || 'CHECKLIST_ERROR',
+      details: err.blockers ? { blockers: err.blockers } : undefined,
+    });
   }
 }
 
@@ -88,7 +93,12 @@ async function lockChecklist(req, res) {
     });
   } catch (err) {
     console.error('Lock checklist error:', err);
-    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to lock checklist', code: 'CHECKLIST_ERROR' });
+    return sendError(res, {
+      statusCode: err.statusCode || 500,
+      error: err.message || 'Failed to lock checklist',
+      code: err.code || 'CHECKLIST_ERROR',
+      details: err.blockers ? { blockers: err.blockers } : undefined,
+    });
   }
 }
 
@@ -124,6 +134,9 @@ async function createRequirement(req, res) {
       requirementType,
       importance,
       weight,
+      skillKey,
+      mappingStatus,
+      nonSkillReason,
     } = req.body;
 
     const vacCheck = await pool.query(
@@ -142,6 +155,24 @@ async function createRequirement(req, res) {
       return res.status(409).json({ error: 'Checklist is locked and cannot be modified' });
     }
 
+    const { loadSkillLibrary } = require('../services/skillLibraryService');
+    const skillLib = await loadSkillLibrary(pool);
+    const cleanSkillKey = typeof skillKey === 'string' && skillKey.trim()
+      ? skillKey.trim().toLowerCase().replace(/\s+/g, ' ')
+      : null;
+    if (cleanSkillKey && !skillLib.skillKeys.has(cleanSkillKey)) {
+      return res.status(422).json({ error: `Unknown skill_key "${cleanSkillKey}". Select a canonical skill from the skill library.` });
+    }
+    const cleanNonSkillReason = typeof nonSkillReason === 'string' && nonSkillReason.trim()
+      ? nonSkillReason.trim()
+      : null;
+    let resolvedMappingStatus = 'needs_mapping';
+    if (String(mappingStatus || '').toLowerCase() === 'non_skill' && cleanNonSkillReason) {
+      resolvedMappingStatus = 'non_skill';
+    } else if (cleanSkillKey) {
+      resolvedMappingStatus = 'mapped';
+    }
+
     const normalizedReqType = reqType || req.body.type || (importance ? (importance.toUpperCase() === 'REQUIRED' ? 'Required' : 'Preferred') : 'Required');
     const normalizedImportance = importance || (normalizedReqType ? normalizedReqType.toUpperCase() : 'REQUIRED');
     const normalizedType = requirementType || (category ? category.toUpperCase() : 'SKILL');
@@ -151,8 +182,9 @@ async function createRequirement(req, res) {
     const result = await pool.query(
       `INSERT INTO requirements
        (role_id, company_id, name, description, category, req_type, priority,
-        proficiency, eval_method, requirement_type, importance, evaluation_methods, weight)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+        proficiency, eval_method, requirement_type, importance, evaluation_methods, weight,
+        skill_key, mapping_status, non_skill_reason)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
       [
         roleId,
         companyId,
@@ -167,6 +199,9 @@ async function createRequirement(req, res) {
         normalizedImportance,
         JSON.stringify(normalizedEvalMethods),
         weight || 1.0,
+        resolvedMappingStatus === 'mapped' ? cleanSkillKey : null,
+        resolvedMappingStatus,
+        resolvedMappingStatus === 'non_skill' ? cleanNonSkillReason : null,
       ]
     );
 
@@ -181,7 +216,10 @@ async function updateRequirement(req, res) {
   try {
     const companyId = req.companyMembership.company_id;
     const { id: roleId, reqId } = req.params;
-    const { name, description, category, reqType, type, priority, proficiency, evalMethod, method, importance } = req.body;
+    const {
+      name, description, category, reqType, type, priority, proficiency, evalMethod, method, importance,
+      skillKey, mappingStatus, nonSkillReason,
+    } = req.body;
 
     const vacCheck = await pool.query(
       'SELECT id FROM company_roles WHERE id = $1 AND company_id = $2',
@@ -199,6 +237,42 @@ async function updateRequirement(req, res) {
       return res.status(409).json({ error: 'Checklist is locked and cannot be modified' });
     }
 
+    const hasMappingUpdate = skillKey !== undefined || mappingStatus !== undefined || nonSkillReason !== undefined;
+    let nextSkillKey = null;
+    let nextMappingStatus = null;
+    let nextNonSkillReason = null;
+
+    if (hasMappingUpdate) {
+      const { loadSkillLibrary } = require('../services/skillLibraryService');
+      const skillLib = await loadSkillLibrary(pool);
+      const cleanKey = typeof skillKey === 'string' && skillKey.trim()
+        ? skillKey.trim().toLowerCase().replace(/\s+/g, ' ')
+        : null;
+      if (cleanKey && !skillLib.skillKeys.has(cleanKey)) {
+        return res.status(422).json({ error: `Unknown skill_key "${cleanKey}". Select a canonical skill from the skill library.` });
+      }
+      const cleanReason = typeof nonSkillReason === 'string' && nonSkillReason.trim()
+        ? nonSkillReason.trim()
+        : null;
+      const requestedStatus = String(mappingStatus || '').toLowerCase();
+      if (requestedStatus === 'non_skill') {
+        if (!cleanReason) {
+          return res.status(422).json({ error: 'A non-skill reason is required when marking a requirement as non_skill.' });
+        }
+        nextMappingStatus = 'non_skill';
+        nextSkillKey = null;
+        nextNonSkillReason = cleanReason;
+      } else if (cleanKey) {
+        nextMappingStatus = 'mapped';
+        nextSkillKey = cleanKey;
+        nextNonSkillReason = null;
+      } else {
+        nextMappingStatus = 'needs_mapping';
+        nextSkillKey = null;
+        nextNonSkillReason = null;
+      }
+    }
+
     const nextReqType = reqType || type || null;
     const nextImportance = importance || (nextReqType ? nextReqType.toUpperCase() : null);
     const nextEval = evalMethod || method || null;
@@ -213,6 +287,9 @@ async function updateRequirement(req, res) {
          priority = COALESCE($6, priority),
          proficiency = COALESCE($7, proficiency),
          eval_method = COALESCE($8, eval_method),
+         skill_key = CASE WHEN $12::boolean THEN $13 ELSE skill_key END,
+         mapping_status = CASE WHEN $12::boolean THEN $14 ELSE mapping_status END,
+         non_skill_reason = CASE WHEN $12::boolean THEN $15 ELSE non_skill_reason END,
          updated_at = NOW()
        WHERE id = $9 AND role_id = $10 AND company_id = $11 RETURNING *`,
       [
@@ -227,6 +304,10 @@ async function updateRequirement(req, res) {
         reqId,
         roleId,
         companyId,
+        hasMappingUpdate,
+        nextSkillKey,
+        nextMappingStatus,
+        nextNonSkillReason,
       ]
     );
     if (result.rowCount === 0) {

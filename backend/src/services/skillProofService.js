@@ -17,6 +17,8 @@ const pool = require('../database/pool');
  */
 
 const { DEFAULT_PASS_MARK } = require('../config/passMark');
+const { classifyRequirementMapping, MAPPING_STATES } = require('../config/requirementMapping');
+const { normalizeSkill } = require('../config/skillNormalize');
 const ASSESSMENT_PASS_RATIO = DEFAULT_PASS_MARK / 100;
 const PROVISIONAL_RATIO = 0.40;
 
@@ -45,6 +47,42 @@ function computeProofForRequirement(requirement, {
   hasStrongAdjacentEvidence = false,
   claimStrength = null, // TODO(ai): parsed resume confidence once LLM parsing exists
 }) {
+  const mappingState = classifyRequirementMapping(requirement);
+  if (mappingState === MAPPING_STATES.NON_SKILL) {
+    return {
+      requirementId: requirement.id,
+      skillName: requirement.name,
+      importance: requirement.importance || requirement.requirement_type || 'REQUIRED',
+      mappingStatus: MAPPING_STATES.NON_SKILL,
+      nonSkillReason: requirement.non_skill_reason || requirement.nonSkillReason || null,
+      proofLevel: 'not_a_skill',
+      status: 'not_a_skill',
+      score: null,
+      maxScore: null,
+      evidenceId: null,
+      assessmentResultId: null,
+      trainable: false,
+      reason: `Not a skill requirement: ${requirement.non_skill_reason || requirement.nonSkillReason || 'documented non-skill item'}.`,
+    };
+  }
+  if (mappingState === MAPPING_STATES.NEEDS_MAPPING) {
+    return {
+      requirementId: requirement.id,
+      skillName: requirement.name,
+      importance: requirement.importance || requirement.requirement_type || 'REQUIRED',
+      mappingStatus: MAPPING_STATES.NEEDS_MAPPING,
+      nonSkillReason: null,
+      proofLevel: 'needs_mapping',
+      status: 'needs_mapping',
+      score: null,
+      maxScore: null,
+      evidenceId: null,
+      assessmentResultId: null,
+      trainable: false,
+      reason: 'Needs skill mapping review — not counted as a candidate gap.',
+    };
+  }
+
   const reqEvidence = evidence.filter((e) => e.requirement_id === requirement.id);
   const reqAssessments = assessments.filter((a) => a.requirement_id === requirement.id);
 
@@ -81,8 +119,9 @@ function computeProofForRequirement(requirement, {
     assessmentResultId = reqAssessments[0].attempt_id;
     reason = `Official assessment scored ${Math.round(bestRatio * 100)}% — below the 70% pass threshold; partial proof only.`;
   } else {
+    const targetKey = normalizeSkill(requirement.skill_key || requirement.skillKey || requirement.name);
     const claim = confirmedClaims.find(
-      (c) => normalize(c.skill_name) === normalize(requirement.name)
+      (c) => normalizeSkill(c.skill_name) === targetKey || normalize(c.skill_name) === normalize(requirement.name)
     );
     if (claim) {
       proofLevel = 'claimed';
@@ -113,6 +152,8 @@ function computeProofForRequirement(requirement, {
     requirementId: requirement.id,
     skillName: requirement.name,
     importance: requirement.importance || requirement.requirement_type || 'REQUIRED',
+    mappingStatus: MAPPING_STATES.MAPPED,
+    skillKey: requirement.skill_key || requirement.skillKey || null,
     proofLevel,
     status,
     score,
@@ -139,7 +180,7 @@ async function computeTargetSkillProof(dbOrPool, targetId) {
   const target = targetRes.rows[0];
 
   const reqsRes = await db.query(
-    `SELECT id, name, importance, requirement_type FROM requirements
+    `SELECT id, name, importance, requirement_type, skill_key, mapping_status, non_skill_reason FROM requirements
      WHERE role_id = $1 ORDER BY created_at ASC`,
     [target.vacancy_id]
   );
@@ -229,8 +270,10 @@ async function computeTargetSkillProof(dbOrPool, targetId) {
  * Overall fit category for a candidate against ONE vacancy (never a universal score).
  */
 function computeOverallFit(skills) {
-  const must = skills.filter((s) => String(s.importance).toUpperCase().includes('REQUIRED') || String(s.importance).toUpperCase().includes('MUST'));
-  const check = must.length > 0 ? must : skills;
+  const mapped = skills.filter((s) => s.status !== 'not_a_skill' && s.status !== 'needs_mapping');
+  if (mapped.length === 0) return 'partial';
+  const must = mapped.filter((s) => String(s.importance).toUpperCase().includes('REQUIRED') || String(s.importance).toUpperCase().includes('MUST'));
+  const check = must.length > 0 ? must : mapped;
   const meets = check.filter((s) => s.status === 'meets').length;
   const partial = check.filter((s) => s.status === 'partial').length;
   const missing = check.filter((s) => s.status === 'missing').length;

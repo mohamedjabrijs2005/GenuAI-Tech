@@ -12,6 +12,8 @@ type RankedVacancy = {
   claimedCount: number;
   claimedText: string;
   missing: string[];
+  needsMapping?: string[];
+  nonSkill?: Array<{ name: string; reason?: string | null; label?: string }>;
   unmapped?: string[];
 };
 
@@ -96,7 +98,7 @@ export default function VacancyRankingList() {
           Vacancies Ranked by Your Claimed Skills
         </h2>
         <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-          Sorted by fewest missing mapped skills. Unmapped requirements are shown separately.
+          Sorted by fewest missing mapped skills. Needs-mapping items and non-skill requirements are never shown as gaps.
         </p>
       </div>
 
@@ -104,7 +106,10 @@ export default function VacancyRankingList() {
         {vacancies.map((v) => {
           const shownMissing = v.missing.slice(0, 4);
           const extraMissing = v.missing.length - shownMissing.length;
-          const unmappedCount = Array.isArray(v.unmapped) ? v.unmapped.length : 0;
+          const needsMappingCount = Array.isArray(v.needsMapping)
+            ? v.needsMapping.length
+            : (Array.isArray(v.unmapped) ? v.unmapped.length : 0);
+          const nonSkillCount = Array.isArray(v.nonSkill) ? v.nonSkill.length : 0;
 
           return (
             <div
@@ -134,9 +139,14 @@ export default function VacancyRankingList() {
 
                 <div style={{ fontSize: 12.5, fontWeight: 700, color: v.claimedCount > 0 ? '#065f46' : 'var(--text-secondary)' }}>
                   {v.claimedText}
-                  {unmappedCount > 0 && (
+                  {nonSkillCount > 0 && (
                     <span style={{ fontWeight: 500, color: 'var(--text-muted)', marginLeft: 8 }}>
-                      ({unmappedCount} not yet mapped)
+                      ({nonSkillCount} not a skill requirement)
+                    </span>
+                  )}
+                  {needsMappingCount > 0 && (
+                    <span style={{ fontWeight: 500, color: '#92400e', marginLeft: 8 }}>
+                      ({needsMappingCount} needs mapping — not a gap)
                     </span>
                   )}
                 </div>

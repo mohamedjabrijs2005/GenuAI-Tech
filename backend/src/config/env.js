@@ -9,8 +9,12 @@ function validateBackendEnv() {
   const databaseUrl = (process.env.DATABASE_URL || '').trim();
   if (!databaseUrl) {
     const dbMsg = '[ENV] Missing critical environment variable: DATABASE_URL';
-    console.error(dbMsg);
-    throw new Error(dbMsg);
+    if (isProd) {
+      console.error(dbMsg);
+      throw new Error(dbMsg);
+    } else if (env !== 'test') {
+      console.warn(`${dbMsg} (non-production mode; database-backed endpoints will return unavailable until configured)`);
+    }
   }
 
   const requiredInProd = ['DATABASE_URL', 'JWT_SECRET', 'FRONTEND_URL', 'APP_URL'];
