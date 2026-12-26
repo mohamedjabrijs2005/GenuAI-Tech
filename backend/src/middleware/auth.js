@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const pool = require('../database/pool');
+const { getSessionTokenFromRequest } = require('../utils/authCookies');
 
 /**
  * Canonical platform and company roles:
@@ -11,23 +12,24 @@ const pool = require('../database/pool');
  */
 
 /**
- * Middleware: Verify JWT and attach user + company to request.
+ * Middleware: Verify JWT (from Authorization header or HttpOnly session cookie)
+ * and attach user + company to request.
  * Never trusts company_id or role from request body/query.
  */
 async function authenticate(req, res, next) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const { token, source } = getSessionTokenFromRequest(req);
+    if (!token) {
       return res.status(401).json({ error: 'Unauthorized: No token provided' });
     }
 
-    const token = authHeader.slice(7);
     let payload;
     try {
       payload = jwt.verify(token, process.env.JWT_SECRET);
     } catch {
       return res.status(401).json({ error: 'Unauthorized: Invalid or expired token' });
     }
+    req.authSource = source;
 
     let user = null;
     let companyMembership = null;

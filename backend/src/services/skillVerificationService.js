@@ -1031,12 +1031,17 @@ async function resolveVerificationAppeal(appealId, reviewerUser, {
   const companyId = companyMembership?.company_id || null;
 
   const client = await pool.connect();
-  let evidenceIdToReverse = null;
   let updatedAppeal = null;
+  let evidenceResult = null;
   try {
     await client.query('BEGIN');
     const apRes = await client.query(
-      `SELECT id, evidence_id, company_id, candidate_id, status FROM skill_verification_appeals WHERE id = $1`,
+      `SELECT a.id, a.evidence_id, a.company_id, a.candidate_id, a.status,
+              e.target_id, e.requirement_id, e.skill_key, e.skill_claim_id,
+              e.evidence_type, e.proof_dimension, e.visibility, e.review_status, e.title
+       FROM skill_verification_appeals a
+       JOIN evidence e ON e.id = a.evidence_id
+       WHERE a.id = $1`,
       [appealId]
     );
     if (apRes.rowCount === 0) {
@@ -1048,9 +1053,89 @@ async function resolveVerificationAppeal(appealId, reviewerUser, {
       await client.query('ROLLBACK');
       throw makeError('Appeal not found or access denied.', 404, 'NOT_FOUND');
     }
+    if (!platformAdmin && String(ap.visibility || 'SHARED').toUpperCase() === EVIDENCE_VISIBILITY.PRIVATE) {
+      await client.query('ROLLBACK');
+      throw makeError('Forbidden: Private candidate evidence appeals cannot be resolved by a company.', 403, 'PRIVATE_EVIDENCE');
+    }
     if (!['OPEN', 'UNDER_REVIEW'].includes(ap.status)) {
       await client.query('ROLLBACK');
       throw makeError(`Appeal is already resolved (${ap.status}).`, 409, 'APPEAL_ALREADY_RESOLVED');
+    }
+
+    if (normalized === 'REVERSED') {
+      if (NON_VERIFIABLE_EVIDENCE_TYPES.has(String(ap.evidence_type || '').toUpperCase())) {
+        await client.query('ROLLBACK');
+        throw makeError('Self-declared claims or resume mentions cannot be accepted as verified evidence.', 400, 'SELF_CLAIM_NOT_VERIFIABLE');
+      }
+      assertValidEvidenceTransition(ap.review_status, 'ACCEPTED', { viaAppeal: true });
+
+      const resolvedMethod = verificationMethod
+        ? String(verificationMethod).toUpperCase()
+        : inferVerificationMethod(ap.evidence_type);
+      if (!VERIFICATION_METHODS.includes(resolvedMethod)) {
+        await client.query('ROLLBACK');
+        throw makeError(`verificationMethod must be one of: ${VERIFICATION_METHODS.join(', ')}`, 400, 'INVALID_METHOD');
+      }
+
+      const evUpd = await client.query(
+        `UPDATE evidence
+         SET review_status = $1,
+             verification_method = COALESCE($2, verification_method),
+             reviewed_by = $3,
+             reviewed_at = NOW(),
+             reviewer_note = $4,
+             updated_at = NOW()
+         WHERE id = $5
+         RETURNING id, target_id, candidate_id, company_id, requirement_id, skill_key,
+                   skill_claim_id, evidence_type, proof_dimension, review_status,
+                   verification_method, reviewed_by, reviewed_at, reviewer_note`,
+        ['ACCEPTED', resolvedMethod, reviewerUser.id, `Appeal reversed: ${note}`, ap.evidence_id]
+      );
+
+      if (ap.skill_claim_id) {
+        const updatesProjectOwnership = String(ap.proof_dimension || '').toUpperCase() !== PROOF_DIMENSIONS.ASSESSMENT_PERFORMANCE;
+        await client.query(
+          `UPDATE skill_claims
+           SET verification_status = 'VERIFIED',
+               verified_evidence_id = $1,
+               verification_method = $2,
+               verified_by = $3,
+               verified_at = NOW(),
+               rejection_reason = NULL,
+               project_ownership_status = CASE WHEN $4 THEN 'VERIFIED' ELSE project_ownership_status END,
+               updated_at = NOW()
+           WHERE id = $5`,
+          [ap.evidence_id, resolvedMethod, reviewerUser.id, updatesProjectOwnership, ap.skill_claim_id]
+        );
+      }
+
+      await logAudit(client, {
+        companyId: ap.company_id,
+        user: reviewerUser,
+        actorRole: companyMembership?.member_role || reviewerUser.role,
+        action: 'SKILL_EVIDENCE_VERIFIED',
+        entityType: 'Evidence',
+        entityId: ap.evidence_id,
+        oldStatus: ap.review_status,
+        newStatus: 'ACCEPTED',
+        reason: `Appeal reversed: ${note}`,
+        details: {
+          candidateId: ap.candidate_id,
+          targetId: ap.target_id,
+          requirementId: ap.requirement_id,
+          skillKey: ap.skill_key,
+          verificationMethod: resolvedMethod,
+          viaAppeal: true,
+        },
+      });
+
+      let coverage = null;
+      let proof = null;
+      if (ap.target_id) {
+        proof = await computeTargetSkillProof(client, ap.target_id).catch(() => null);
+        coverage = await recomputeTargetCoverage(client, ap.target_id).catch(() => null);
+      }
+      evidenceResult = { evidence: evUpd.rows[0], coverage, proof };
     }
 
     const upd = await client.query(
@@ -1076,25 +1161,11 @@ async function resolveVerificationAppeal(appealId, reviewerUser, {
     });
 
     await client.query('COMMIT');
-    if (normalized === 'REVERSED') {
-      evidenceIdToReverse = ap.evidence_id;
-    }
   } catch (err) {
     try { await client.query('ROLLBACK'); } catch (_) {}
     throw err;
   } finally {
     client.release();
-  }
-
-  let evidenceResult = null;
-  if (evidenceIdToReverse) {
-    evidenceResult = await reviewEvidenceDecision(evidenceIdToReverse, reviewerUser, {
-      companyMembership,
-      decision: 'ACCEPTED',
-      verificationMethod,
-      reviewerNote: `Appeal reversed: ${note}`,
-      viaAppeal: true,
-    });
   }
 
   try {
@@ -1107,6 +1178,15 @@ async function resolveVerificationAppeal(appealId, reviewerUser, {
       candidateId: updatedAppeal?.candidate_id,
       status: updatedAppeal?.status,
     });
+    if (evidenceResult?.evidence) {
+      realtime.emitToRooms(targetRooms, 'evidence:updated', {
+        evidenceId: updatedAppeal?.evidence_id,
+        candidateId: updatedAppeal?.candidate_id,
+        skillKey: evidenceResult.evidence.skill_key,
+        status: 'ACCEPTED',
+        viaAppeal: true,
+      });
+    }
     if (updatedAppeal?.candidate_id) {
       await createCandidateNotification(pool, {
         candidateId: updatedAppeal.candidate_id,

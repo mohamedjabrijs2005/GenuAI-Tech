@@ -15,6 +15,14 @@ const {
   passwordResetTemplate,
 } = require('../services/email');
 const { OAuth2Client } = require('google-auth-library');
+const {
+  issueAuthCookies,
+  ensureCsrfCookie,
+  clearAuthCookies,
+  shouldOmitBodyToken,
+  sanitizeRedirectPath,
+  getSessionTokenFromRequest,
+} = require('../utils/authCookies');
 
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -47,6 +55,48 @@ function signToken(user) {
   const tokenVersion = typeof user === 'object' && user ? (user.token_version || 1) : 1;
   return jwt.sign({ userId, tokenVersion }, getJwtSecret(), { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 }
+
+function sendAuthPayload(res, req, statusCode, { token, ...rest }) {
+  const { csrfToken } = issueAuthCookies(res, req, token);
+  const body = { ...rest, csrfToken };
+  if (!shouldOmitBodyToken(req)) {
+    body.token = token;
+  }
+  return res.status(statusCode).json(body);
+}
+
+// ============================================================
+// GET /api/auth/csrf
+// Issue or return the double-submit CSRF token cookie
+// ============================================================
+router.get('/csrf', (req, res) => {
+  const csrfToken = ensureCsrfCookie(res, req);
+  return res.json({ csrfToken });
+});
+
+// ============================================================
+// POST /api/auth/logout
+// Revoke active server-side tokens (token_version++) and clear auth cookies
+// ============================================================
+router.post('/logout', async (req, res) => {
+  try {
+    const { token } = getSessionTokenFromRequest(req);
+    if (token) {
+      const decoded = jwt.verify(token, getJwtSecret());
+      if (decoded?.userId && Number.isInteger(decoded.tokenVersion)) {
+        await pool.query(
+          'UPDATE users SET token_version = token_version + 1 WHERE id = $1 AND token_version = $2',
+          [decoded.userId, decoded.tokenVersion]
+        );
+      }
+    }
+  } catch (_) {
+    // Always clear cookies cleanly even if the token is missing, expired, or invalid.
+  } finally {
+    clearAuthCookies(res, req);
+  }
+  return res.json({ success: true, message: 'Signed out successfully' });
+});
 
 
 // ============================================================
@@ -222,10 +272,10 @@ router.post(
         templateName: 'email_verification',
       }).catch(err => console.warn('Verification email send note:', err.message));
 
-      // Issue JWT
+      // Issue JWT in HttpOnly cookie (and JSON body only for non-cookie API clients)
       const token = signToken(user);
 
-      return res.status(201).json({
+      return sendAuthPayload(res, req, 201, {
         token,
         user: {
           id: user.id,
@@ -353,7 +403,7 @@ router.post(
         } catch (_) {}
       }
 
-      return res.json({
+      return sendAuthPayload(res, req, 200, {
         token,
         user: {
           id: user.id,
@@ -417,7 +467,9 @@ router.get('/me', authenticate, async (req, res) => {
       } catch (_) {}
     }
 
+    const csrfToken = ensureCsrfCookie(res, req);
     return res.json({
+      csrfToken,
       user: {
         id: req.user.id,
         email: req.user.email,
@@ -660,7 +712,7 @@ router.post(
       const updatedVersion = updateResult.rows[0].token_version;
       const newToken = signToken({ id: req.user.id, token_version: updatedVersion });
 
-      return res.json({
+      return sendAuthPayload(res, req, 200, {
         success: true,
         message: 'Password changed successfully. All other sessions have been logged out.',
         token: newToken,
@@ -751,7 +803,10 @@ router.get('/google', loginLimiter, async (req, res) => {
     const rawRole = (req.query.role || '').toString().toUpperCase();
     const validRoles = ['CANDIDATE', 'COMPANY', 'COMPANY_OWNER', 'COLLEGE'];
     const selectedRole = validRoles.includes(rawRole) ? rawRole : null;
-    const returnTo = req.query.returnTo || (req.query.role ? `/login?role=${req.query.role}` : '/login');
+    const returnTo = sanitizeRedirectPath(
+      req.query.returnTo ? String(req.query.returnTo) : (req.query.role ? `/login?role=${encodeURIComponent(String(req.query.role))}` : '/login'),
+      '/login'
+    );
 
     const state = crypto.randomBytes(32).toString('hex');
     await storeOAuthState(state, { role: selectedRole, returnTo });
@@ -1031,27 +1086,11 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
       requestedRole,
     });
 
-    // 7. Create GenuAI JWT session token
+    // 7. Create GenuAI JWT session and deliver it solely via HttpOnly cookie
     const token = signToken(user);
+    issueAuthCookies(res, req, token);
 
-    // 8. Redirect user to frontend with auth payload
-    const redirectParams = new URLSearchParams({
-      token,
-      userId: user.id,
-      email: user.email,
-      firstName: user.first_name || '',
-      lastName: user.last_name || '',
-      role: user.role,
-      isNewUser: isNewUser ? 'true' : 'false',
-    });
-
-    if (companyData) {
-      redirectParams.set('company', JSON.stringify(companyData));
-    }
-    if (collegeData) {
-      redirectParams.set('college', JSON.stringify(collegeData));
-    }
-
+    // 8. Redirect user to frontend without tokens or PII in URL query parameters
     let targetPath = '/candidate';
     const roleUpper = (user.role || '').toUpperCase();
     if (roleUpper === 'COMPANY_OWNER' || roleUpper === 'COMPANY') {
@@ -1062,8 +1101,8 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
       targetPath = '/login?googleSelectRole=true';
     }
 
-    redirectParams.set('target', targetPath);
-    return res.redirect(`${frontendUrl}/login?${redirectParams.toString()}`);
+    const safeTarget = sanitizeRedirectPath(targetPath, '/candidate');
+    return res.redirect(`${frontendUrl}/login?oauth=success&target=${encodeURIComponent(safeTarget)}`);
   } catch (err) {
     console.error('Google OAuth callback error:', err);
     let errMsg = 'Google authentication failed. Please try again.';
@@ -1260,7 +1299,7 @@ router.post('/google', loginLimiter, async (req, res) => {
 
     const token = signToken(user);
 
-    return res.json({
+    return sendAuthPayload(res, req, 200, {
       token,
       user: {
         id: user.id,
@@ -1414,7 +1453,7 @@ if (process.env.NODE_ENV !== 'production') {
       });
 
       const token = signToken(user);
-      return res.json({
+      return sendAuthPayload(res, req, 200, {
         token,
         user: {
           id: user.id,

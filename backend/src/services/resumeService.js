@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const path = require('path');
 const pool = require('../database/pool');
 const { logAudit } = require('./auditService');
 const { computeTargetSkillProof } = require('./skillProofService');
@@ -15,6 +16,37 @@ function isPdf(fileName, mimeType) {
 function isDocx(fileName, mimeType) {
   const m = String(mimeType || '').toLowerCase();
   return m.includes('wordprocessingml') || m.includes('docx') || /\.docx$/i.test(String(fileName || ''));
+}
+
+function sanitizeFileName(rawName) {
+  const base = path.basename(String(rawName || 'resume').replace(/\\/g, '/'));
+  // Strip control characters, quotes, semicolons, and path-like characters
+  const cleaned = base
+    .replace(/[\r\n\x00-\x1f\x7f"';:<>|`$]/g, '')
+    .trim()
+    .slice(0, 180);
+  return cleaned || 'resume';
+}
+
+function hasValidMagicBytes(buffer, fileName, mimeType) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 4) return false;
+  if (isPdf(fileName, mimeType)) {
+    return buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+  }
+  if (isDocx(fileName, mimeType)) {
+    // DOCX files are ZIP archives starting with PK\x03\x04 (or empty/spanned PK headers)
+    return buffer[0] === 0x50 && buffer[1] === 0x4b
+      && ((buffer[2] === 0x03 && buffer[3] === 0x04)
+        || (buffer[2] === 0x05 && buffer[3] === 0x06)
+        || (buffer[2] === 0x07 && buffer[3] === 0x08));
+  }
+  return false;
+}
+
+function canonicalMimeType(fileName, mimeType) {
+  if (isPdf(fileName, mimeType)) return 'application/pdf';
+  if (isDocx(fileName, mimeType)) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  return 'application/octet-stream';
 }
 
 async function extractTextFromBuffer(buffer, mimeType, fileName) {
@@ -120,6 +152,8 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
     throw err;
   }
 
+  const safeFileName = sanitizeFileName(fileName);
+  const safeMimeType = canonicalMimeType(safeFileName, mimeType);
   const cleanBase64 = String(fileBase64).replace(/^data:[^;]+;base64,/, '');
   const buffer = Buffer.from(cleanBase64, 'base64');
   const fileSha256 = crypto.createHash('sha256').update(buffer).digest('hex');
@@ -128,8 +162,13 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
     err.statusCode = 400;
     throw err;
   }
+  if (!hasValidMagicBytes(buffer, safeFileName, safeMimeType)) {
+    const err = new Error('Uploaded file content does not match a valid PDF or DOCX document.');
+    err.statusCode = 400;
+    throw err;
+  }
 
-  const rawText = await extractTextFromBuffer(buffer, mimeType, fileName);
+  const rawText = await extractTextFromBuffer(buffer, safeMimeType, safeFileName);
   const knownSkills = await getKnownSkills(pool);
   const { skills, workHistory } = parseResumeText(rawText, knownSkills);
 
@@ -159,7 +198,7 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       `INSERT INTO resumes (candidate_id, file_name, mime_type, file_size_bytes, raw_text, file_data, is_primary, file_sha256)
        VALUES ($1, $2, $3, $4, $5, $6, TRUE, $7)
        RETURNING id, candidate_id, file_name, mime_type, file_size_bytes, is_primary, uploaded_at`,
-      [candidateId, fileName, mimeType || null, buffer.length, rawText, buffer, fileSha256]
+      [candidateId, safeFileName, safeMimeType, buffer.length, rawText, buffer, fileSha256]
     );
     const resume = resumeIns.rows[0];
 
@@ -201,7 +240,7 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       action: 'CANDIDATE_RESUME_UPLOADED',
       entityType: 'Resume',
       entityId: resume.id,
-      details: { candidateId, fileName, parsedSkillCount: skills.length, workHistoryCount: workHistory.length },
+      details: { candidateId, fileName: safeFileName, parsedSkillCount: skills.length, workHistoryCount: workHistory.length },
     });
 
     await client.query('COMMIT');
@@ -366,6 +405,9 @@ async function confirmSkills(candidateId, resumeId, confirmed) {
 
 module.exports = {
   parseResumeText,
+  sanitizeFileName,
+  hasValidMagicBytes,
+  canonicalMimeType,
   uploadAndParseResume,
   getLatestParsedResume,
   downloadResumeFile,

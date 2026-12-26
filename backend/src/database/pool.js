@@ -11,6 +11,13 @@ const isRemote = rawDbUrl.includes('supabase') || rawDbUrl.includes('pooler') ||
 let pool;
 
 if (rawDbUrl) {
+  try {
+    // Validate URL syntax without logging credentials
+    new URL(rawDbUrl);
+  } catch (_) {
+    console.warn('[DB] DATABASE_URL could not be parsed as a valid URL. If your password contains special characters like "@", URL-encode them (e.g. "@" -> "%40").');
+  }
+
   pool = new Pool({
     connectionString: rawDbUrl,
     ssl: isRemote

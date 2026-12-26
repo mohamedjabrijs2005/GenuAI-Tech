@@ -69,6 +69,11 @@ async function runAll() {
     }
   }
 
+  if (!(process.env.DATABASE_URL || '').trim() && process.env.NODE_ENV !== 'production') {
+    console.warn('ℹ️  DATABASE_URL is not configured — skipping migrations in non-production mode.');
+    return { skippedUnconfigured: true };
+  }
+
   let client;
   let lockAcquired = false;
 

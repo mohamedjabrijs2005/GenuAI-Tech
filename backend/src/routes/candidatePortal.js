@@ -1295,8 +1295,9 @@ router.post('/targets/:id/assessment/attempts/:attemptId/evaluate', authenticate
     }
     const attempt = attemptRes.rows[0];
 
-    // Check recruiter authorization
-    if (req.companyMembership?.company_id !== attempt.company_id && !['SUPER_ADMIN', 'GENUAI_ADMIN'].includes((req.user.role || '').toUpperCase())) {
+    // Check recruiter authorization (must belong to the exact non-null owning company or be platform admin)
+    const isAdmin = ['SUPER_ADMIN', 'GENUAI_ADMIN'].includes((req.user.role || '').toUpperCase());
+    if (!isAdmin && (!attempt.company_id || req.companyMembership?.company_id !== attempt.company_id)) {
       await client.query('ROLLBACK');
       return res.status(403).json({ error: 'Unauthorized to evaluate assessments for this company' });
     }
@@ -1304,14 +1305,23 @@ router.post('/targets/:id/assessment/attempts/:attemptId/evaluate', authenticate
     let totalScenarioEarned = 0;
 
     for (const ev of evaluations) {
-      const scoreNum = Math.max(0, Number(ev.scenarioScore) || 0);
+      const parsedScore = Number(ev.scenarioScore);
+      if (!Number.isFinite(parsedScore) || parsedScore < 0 || parsedScore > 100) {
+        await client.query('ROLLBACK');
+        return res.status(400).json({ error: 'Each scenarioScore must be a finite number between 0 and 100.' });
+      }
+      const scoreNum = Math.round(parsedScore * 100) / 100;
       totalScenarioEarned += scoreNum;
 
       await client.query(
         `UPDATE assessment_requirement_scores
-         SET score = score + $1, evaluation_status = 'EVALUATED', assessment_notes = assessment_notes || ' | ' || $2
+         SET score = COALESCE(objective_score, 0) + $1,
+             scenario_score = $1,
+             evaluation_status = 'EVALUATED',
+             assessment_notes = COALESCE(assessment_notes, '') || ' | ' || $2,
+             last_graded_at = NOW()
          WHERE attempt_id = $3 AND requirement_id = $4`,
-        [scoreNum, ev.feedback || 'Recruiter rubric applied', attemptId, ev.requirementId]
+        [scoreNum, String(ev.feedback || 'Recruiter rubric applied').slice(0, 1000), attemptId, ev.requirementId]
       );
     }
 
@@ -1323,6 +1333,19 @@ router.post('/targets/:id/assessment/attempts/:attemptId/evaluate', authenticate
        WHERE id = $4`,
       [totalScenarioEarned, finalScore, req.user.id, attemptId]
     );
+
+    const { logAudit } = require('../services/auditService');
+    await logAudit(client, {
+      companyId: attempt.company_id,
+      user: req.user,
+      actorRole: req.companyMembership?.member_role || req.user.role,
+      action: 'ASSESSMENT_SCENARIO_EVALUATED',
+      entityType: 'AssessmentAttempt',
+      entityId: attemptId,
+      newStatus: 'FULLY_GRADED',
+      details: { targetId: id, totalScenarioEarned, finalScore, evaluationCount: evaluations.length },
+      ipAddress: req.ip || null,
+    });
 
     // Recompute target coverage with fully evaluated results
     await recomputeTargetCoverage(client, id);

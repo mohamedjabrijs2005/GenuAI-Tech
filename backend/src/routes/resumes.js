@@ -3,7 +3,13 @@ const { body, param } = require('express-validator');
 const { authenticate, requireCandidate } = require('../middleware/auth');
 const { handleValidationErrors } = require('../validators/common');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
+const { uploadLimiter } = require('../middleware/rateLimiter');
 const resumeService = require('../services/resumeService');
+
+const ALLOWED_DOWNLOAD_MIMES = new Set([
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
 
 const router = express.Router();
 router.use(authenticate, requireCandidate);
@@ -20,6 +26,7 @@ router.get('/latest', async (req, res) => {
 
 router.post(
   '/upload',
+  uploadLimiter,
   [
     body('fileName').isString().trim().notEmpty(),
     body('mimeType').optional().isString().trim(),
@@ -53,8 +60,12 @@ router.get(
       if (!file || !file.file_data) {
         return sendError(res, { statusCode: 404, error: 'Resume file not found', code: 'NOT_FOUND' });
       }
-      res.setHeader('Content-Type', file.mime_type || 'application/octet-stream');
-      res.setHeader('Content-Disposition', `attachment; filename="${String(file.file_name || 'resume').replace(/"/g, '')}"`);
+      const rawMime = String(file.mime_type || '').toLowerCase().trim();
+      const safeMime = ALLOWED_DOWNLOAD_MIMES.has(rawMime) ? rawMime : 'application/octet-stream';
+      const safeDownloadName = resumeService.sanitizeFileName(file.file_name || 'resume');
+      res.setHeader('Content-Type', safeMime);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeDownloadName}"`);
       return res.send(file.file_data);
     } catch (err) {
       console.error('Download resume error:', err);

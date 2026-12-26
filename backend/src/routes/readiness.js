@@ -67,7 +67,7 @@ const handleReadinessFunnel = async (req, res) => {
     const practiceRes = await pool.query(
       `SELECT COUNT(DISTINCT t.candidate_id)::int AS count
        FROM targets t
-       JOIN practice_attempts pa ON (pa.target_id = t.id OR (pa.target_id IS NULL AND pa.candidate_id = t.candidate_id))
+       JOIN practice_attempts pa ON pa.target_id = t.id
        WHERE t.vacancy_id = $1 AND t.company_id = $2
          AND (UPPER(pa.status) IN ('SUBMITTED', 'COMPLETED') OR pa.submitted_at IS NOT NULL)`,
       [vacancyId, companyId]
@@ -102,9 +102,11 @@ const handleReadinessFunnel = async (req, res) => {
          FROM targets t
          JOIN evidence e ON (e.target_id = t.id OR (e.candidate_id = t.candidate_id AND e.vacancy_id = t.vacancy_id))
          WHERE t.vacancy_id = $1 AND t.company_id = $2
+           AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
+           AND COALESCE(e.review_status, 'SUBMITTED') != 'WITHDRAWN'
            AND (
              e.submitted_at IS NOT NULL
-             OR UPPER(COALESCE(e.review_status, '')) IN ('SUBMITTED', 'SUPPORTING', 'LIMITED', 'APPROVED', 'VERIFIED')
+             OR UPPER(COALESCE(e.review_status, '')) IN ('SUBMITTED', 'SUPPORTING', 'LIMITED', 'APPROVED', 'VERIFIED', 'ACCEPTED')
              OR UPPER(COALESCE(e.status, '')) IN ('SUPPORTING', 'LIMITED', 'SUBMITTED')
            )
          UNION
@@ -113,9 +115,11 @@ const handleReadinessFunnel = async (req, res) => {
          FROM applications a
          JOIN evidence e ON e.application_id = a.id
          WHERE a.role_id = $1 AND a.company_id = $2
+           AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
+           AND COALESCE(e.review_status, 'SUBMITTED') != 'WITHDRAWN'
            AND (
              e.submitted_at IS NOT NULL
-             OR UPPER(COALESCE(e.review_status, '')) IN ('SUBMITTED', 'SUPPORTING', 'LIMITED', 'APPROVED', 'VERIFIED')
+             OR UPPER(COALESCE(e.review_status, '')) IN ('SUBMITTED', 'SUPPORTING', 'LIMITED', 'APPROVED', 'VERIFIED', 'ACCEPTED')
              OR UPPER(COALESCE(e.status, '')) IN ('SUPPORTING', 'LIMITED', 'SUBMITTED')
            )
        ) sub`,
@@ -245,6 +249,8 @@ router.get('/:vacancyId/ready-candidates', async (req, res) => {
                 COUNT(*) FILTER (WHERE UPPER(COALESCE(review_status,'')) IN ('APPROVED','ACCEPTED')) AS approved_count
          FROM evidence
          WHERE target_id = t.id AND candidate_id = t.candidate_id
+           AND COALESCE(visibility, 'SHARED') != 'PRIVATE'
+           AND COALESCE(review_status, 'SUBMITTED') != 'WITHDRAWN'
        ) ev_counts ON TRUE
        LEFT JOIN LATERAL (
          SELECT hd2.decision, hd2.decided_at, hd2.rationale
@@ -369,12 +375,14 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
       [vacancyId]
     );
 
-    // Fetch evidence submitted for this target
+    // Fetch shared non-withdrawn evidence submitted for this target
     const evRes = await pool.query(
-      `SELECT id, requirement_id, title, evidence_type, file_url, external_url,
+      `SELECT id, requirement_id, title, evidence_type, visibility, file_url, external_url,
               description, review_status, reviewer_note, submitted_at, reviewed_at
        FROM evidence
        WHERE target_id = $1 AND candidate_id = $2
+         AND COALESCE(visibility, 'SHARED') != 'PRIVATE'
+         AND COALESCE(review_status, 'SUBMITTED') != 'WITHDRAWN'
        ORDER BY submitted_at DESC`,
       [targetId, targetData.candidate_id]
     );
@@ -389,15 +397,15 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
       [targetId, targetData.candidate_id, vacancyId]
     );
 
-    // Fetch practice attempts summary
+    // Fetch practice attempts summary (strictly scoped to this target)
     const practiceRes = await pool.query(
       `SELECT COUNT(*) AS total_attempts,
               COUNT(DISTINCT requirement_name) AS completed_sets,
               MAX(score) AS best_score,
               MAX(submitted_at) AS last_submitted_at
        FROM practice_attempts
-       WHERE (target_id = $1 OR (candidate_id = $2 AND requirement_name IS NOT NULL))`,
-      [targetId, targetData.candidate_id]
+       WHERE target_id = $1`,
+      [targetId]
     );
 
     // Map requirements with evidence support status
@@ -502,8 +510,8 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
            recruiter_notes = COALESCE($2, recruiter_notes),
            recruiter_decided_at = NOW(),
            updated_at = NOW()
-       WHERE id = $3`,
-      [decision, notes || null, targetId]
+       WHERE id = $3 AND company_id = $4`,
+      [decision, notes || null, targetId, companyId]
     );
 
     // Update application table if present
@@ -615,6 +623,16 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
 // Recruiter reviews candidate evidence (APPROVE or REJECT)
 // ============================================================
 router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', async (req, res) => {
+  const {
+    NON_VERIFIABLE_EVIDENCE_TYPES,
+    EVIDENCE_VISIBILITY,
+    assertValidEvidenceTransition,
+  } = require('../config/skillVerification');
+  const { logAudit } = require('../services/auditService');
+  const { recomputeTargetCoverage } = require('../services/evidenceService');
+  const { computeTargetSkillProof } = require('../services/skillProofService');
+
+  const client = await pool.connect();
   try {
     const companyId = req.companyMembership.company_id;
     const userId = req.user?.id;
@@ -629,38 +647,99 @@ router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', asyn
     // Never write 'APPROVED' — normalize legacy alias to canonical 'ACCEPTED'
     const canonicalStatus = rawStatus === 'APPROVED' ? 'ACCEPTED' : rawStatus;
 
-    const tRes = await pool.query(
+    await client.query('BEGIN');
+
+    const tRes = await client.query(
       `SELECT t.id, t.candidate_id FROM targets t WHERE t.id = $1 AND t.vacancy_id = $2 AND t.company_id = $3`,
       [targetId, vacancyId, companyId]
     );
-    if (tRes.rowCount === 0) return res.status(404).json({ error: 'Target not found or access denied.' });
+    if (tRes.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Target not found or access denied.' });
+    }
 
-    const evUpdate = await pool.query(
+    const evRes = await client.query(
+      `SELECT id, requirement_id, skill_claim_id, evidence_type, proof_dimension, visibility, review_status
+       FROM evidence
+       WHERE id = $1 AND target_id = $2 AND company_id = $3`,
+      [evidenceId, targetId, companyId]
+    );
+    if (evRes.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Evidence not found.' });
+    }
+    const ev = evRes.rows[0];
+
+    if (String(ev.visibility || 'SHARED').toUpperCase() === EVIDENCE_VISIBILITY.PRIVATE) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ error: 'Forbidden: Private candidate evidence cannot be accessed or reviewed by a company.' });
+    }
+    if (String(ev.review_status || '').toUpperCase() === 'WITHDRAWN') {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'Withdrawn evidence cannot be reviewed.' });
+    }
+    if (canonicalStatus === 'ACCEPTED' && NON_VERIFIABLE_EVIDENCE_TYPES.has(String(ev.evidence_type || '').toUpperCase())) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Self-declared claims or resume mentions cannot be accepted as verified evidence.' });
+    }
+
+    assertValidEvidenceTransition(ev.review_status, canonicalStatus, { viaAppeal: false });
+
+    const evUpdate = await client.query(
       `UPDATE evidence
        SET review_status = $1, reviewer_note = COALESCE($2, reviewer_note), reviewed_by = $3, reviewed_at = NOW(), updated_at = NOW()
-       WHERE id = $4 AND target_id = $5
+       WHERE id = $4 AND target_id = $5 AND company_id = $6
+         AND COALESCE(visibility, 'SHARED') != 'PRIVATE'
        RETURNING *`,
-      [canonicalStatus, note || null, userId, evidenceId, targetId]
+      [canonicalStatus, note || null, userId, evidenceId, targetId, companyId]
     );
-    if (evUpdate.rowCount === 0) return res.status(404).json({ error: 'Evidence not found.' });
 
-    const { logAudit } = require('../services/auditService');
-    await logAudit(pool, {
+    if (ev.skill_claim_id) {
+      if (canonicalStatus === 'ACCEPTED') {
+        const updatesProjectOwnership = String(ev.proof_dimension || '').toUpperCase() !== 'ASSESSMENT_PERFORMANCE';
+        await client.query(
+          `UPDATE skill_claims
+           SET verification_status = 'VERIFIED',
+               verified_evidence_id = $1,
+               verified_by = $2,
+               verified_at = NOW(),
+               rejection_reason = NULL,
+               project_ownership_status = CASE WHEN $3 THEN 'VERIFIED' ELSE project_ownership_status END,
+               updated_at = NOW()
+           WHERE id = $4`,
+          [evidenceId, userId, updatesProjectOwnership, ev.skill_claim_id]
+        );
+      } else if (canonicalStatus === 'REJECTED') {
+        await client.query(
+          `UPDATE skill_claims
+           SET verification_status = CASE WHEN verification_status = 'VERIFIED' THEN verification_status ELSE 'REJECTED' END,
+               rejection_reason = COALESCE($1, rejection_reason),
+               project_ownership_status = CASE WHEN project_ownership_status = 'VERIFIED' THEN project_ownership_status ELSE 'REJECTED' END,
+               updated_at = NOW()
+           WHERE id = $2`,
+          [note || null, ev.skill_claim_id]
+        );
+      }
+    }
+
+    await logAudit(client, {
       companyId,
       user: req.user,
       actorRole: req.companyMembership?.member_role || req.user?.role,
       action: `EVIDENCE_${canonicalStatus}`,
       entityType: 'Evidence',
       entityId: evidenceId,
+      oldStatus: ev.review_status,
       newStatus: canonicalStatus,
       reason: note || `Recruiter reviewed evidence: ${canonicalStatus}`,
-      details: { targetId, vacancyId, requirementId: evUpdate.rows[0]?.requirement_id || null },
+      details: { targetId, vacancyId, requirementId: ev.requirement_id || null },
       ipAddress: req.ip || null,
-    }).catch(() => {});
+    });
 
-    // Recompute target coverage
-    const { recomputeTargetCoverage } = require('../services/evidenceService');
-    const updatedCoverage = await recomputeTargetCoverage(pool, targetId).catch(() => null);
+    await computeTargetSkillProof(client, targetId).catch(() => {});
+    const updatedCoverage = await recomputeTargetCoverage(client, targetId).catch(() => null);
+
+    await client.query('COMMIT');
 
     return res.json({
       success: true,
@@ -668,8 +747,14 @@ router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', asyn
       coverage: updatedCoverage,
     });
   } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ error: err.message, code: err.code });
+    }
     console.error('Review evidence error:', err);
     return res.status(500).json({ error: 'Failed to review evidence' });
+  } finally {
+    client.release();
   }
 });
 

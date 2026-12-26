@@ -102,6 +102,24 @@ router.post('/', async (req, res) => {
     const validSeverities = ['Low', 'Medium', 'High', 'Critical'];
     const safeSeverity = validSeverities.includes(severity) ? severity : 'Low';
 
+    const appCheck = await pool.query(
+      'SELECT id FROM applications WHERE id = $1 AND company_id = $2',
+      [applicationId, companyId]
+    );
+    if (appCheck.rowCount === 0) {
+      return res.status(404).json({ error: 'Application not found' });
+    }
+
+    if (assessmentResultId) {
+      const arCheck = await pool.query(
+        'SELECT id FROM assessment_results WHERE id = $1 AND application_id = $2',
+        [assessmentResultId, applicationId]
+      );
+      if (arCheck.rowCount === 0) {
+        return res.status(404).json({ error: 'Assessment result not found for this application' });
+      }
+    }
+
     const insertResult = await pool.query(
       `INSERT INTO integrity_signals (
          application_id, assessment_result_id, company_id, signal_type, severity, details, status

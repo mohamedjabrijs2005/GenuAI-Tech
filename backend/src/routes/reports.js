@@ -44,7 +44,9 @@ router.get('/overview', async (req, res) => {
           ) AS coverage_pct
         FROM evidence e
         JOIN applications a ON a.id = e.application_id
-        WHERE a.company_id = $1`, [companyId]),
+        WHERE a.company_id = $1
+          AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
+          AND COALESCE(e.review_status, 'SUBMITTED') != 'WITHDRAWN'`, [companyId]),
       pool.query(`
         SELECT 
           COUNT(*) AS total_signals,
@@ -97,8 +99,10 @@ router.get('/vacancy/:vacancyId', async (req, res) => {
                ROUND(AVG(ev.score), 1) AS avg_score
         FROM requirements req
         LEFT JOIN evidence ev ON ev.requirement_id = req.id
-        WHERE req.role_id = $1
-        GROUP BY req.id ORDER BY req.priority DESC, req.category`, [vacancyId]),
+          AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
+          AND COALESCE(ev.review_status, 'SUBMITTED') != 'WITHDRAWN'
+        WHERE req.role_id = $1 AND req.company_id = $2
+        GROUP BY req.id ORDER BY req.priority DESC, req.category`, [vacancyId, companyId]),
       pool.query(`
         SELECT 
           CASE 
@@ -148,8 +152,10 @@ router.get('/audit', async (req, res) => {
     if (entityType) { query += ` AND al.entity_type = $${params.length + 1}`; params.push(entityType); }
     if (action) { query += ` AND al.action = $${params.length + 1}`; params.push(action); }
 
+    const safeLimit = Math.min(200, Math.max(1, Number.parseInt(limit, 10) || 100));
+    const safeOffset = Math.max(0, Number.parseInt(offset, 10) || 0);
     query += ` ORDER BY al.created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
-    params.push(parseInt(limit), parseInt(offset));
+    params.push(safeLimit, safeOffset);
 
     const [result, countRes] = await Promise.all([
       pool.query(query, params),

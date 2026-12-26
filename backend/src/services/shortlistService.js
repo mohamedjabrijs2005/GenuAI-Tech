@@ -94,7 +94,9 @@ async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
       pool.query(
         `SELECT id, target_id, requirement_id, review_status, evidence_type, title
          FROM evidence
-         WHERE target_id = ANY($1::uuid[]) AND review_status != 'WITHDRAWN'`,
+         WHERE target_id = ANY($1::uuid[])
+           AND review_status != 'WITHDRAWN'
+           AND COALESCE(visibility, 'SHARED') != 'PRIVATE'`,
         [targetIds]
       ),
       pool.query(

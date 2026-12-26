@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../database/pool');
 const { authenticate } = require('../middleware/auth');
+const { sseLimiter } = require('../middleware/rateLimiter');
 const realtime = require('../services/realtimeService');
 
 const router = express.Router();
@@ -10,7 +11,7 @@ const router = express.Router();
  * Authenticated Server-Sent Events stream.
  * Uses Authorization: Bearer <token> header (never query-string tokens).
  */
-router.get('/stream', authenticate, async (req, res) => {
+router.get('/stream', sseLimiter, authenticate, async (req, res) => {
   const userId = req.user.id;
   const role = String(req.user.role || '').toUpperCase();
   const companyId = req.companyMembership && req.companyMembership.is_active !== false

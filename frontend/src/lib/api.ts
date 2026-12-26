@@ -10,29 +10,72 @@ if (typeof window !== 'undefined') {
 
 const API_BASE = getApiBaseUrl();
 
+const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+const CSRF_COOKIE_NAME = 'genuai_csrf';
+
+let memoryCsrfToken: string | null = null;
+
+export function setCsrfToken(token: string | null | undefined) {
+  memoryCsrfToken = typeof token === 'string' && token.trim() ? token.trim() : null;
+}
+
+function readCookieValue(name: string): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (key !== name) continue;
+    const raw = part.slice(idx + 1).trim();
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+  return null;
+}
+
+export function getCsrfToken(): string | null {
+  return memoryCsrfToken || readCookieValue(CSRF_COOKIE_NAME);
+}
+
 const api = axios.create({
   baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Auth-Transport': 'cookie',
+    'X-Requested-With': 'XMLHttpRequest',
+  },
   // Render Free Tier services can take 30-50 seconds to spin up from cold sleep.
   // Set timeout to 60000ms (60 seconds) so login and auth calls do not prematurely abort.
   timeout: 60000,
 });
 
-// Attach JWT on every request
+// Attach CSRF token on state-changing requests (session JWT rides in HttpOnly cookie)
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('genuai_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const method = String(config.method || 'get').toLowerCase();
+    if (MUTATING_METHODS.has(method)) {
+      const csrf = getCsrfToken();
+      if (csrf) {
+        config.headers['X-CSRF-Token'] = csrf;
+      }
     }
   }
   return config;
 });
 
-// Handle 401 globally — redirect to login
-// Handle 429 / 503 / cold-start timeouts with retry
+// Capture refreshed CSRF tokens, retry transient overloads, and handle 401 cleanly
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    if (typeof res.data?.csrfToken === 'string' && res.data.csrfToken) {
+      setCsrfToken(res.data.csrfToken);
+    }
+    return res;
+  },
   async (error) => {
     const config = error.config;
 
@@ -56,16 +99,25 @@ api.interceptors.response.use(
       error.message = 'The server is taking longer than usual to respond (it may be waking up from cold sleep). Please retry in a moment.';
     }
 
+    const requestUrl = String(config?.url || '');
+    const isSilentAuthCheck =
+      requestUrl.includes('/auth/login') ||
+      requestUrl.includes('/auth/register') ||
+      requestUrl.includes('/auth/logout') ||
+      requestUrl.includes('/auth/me') ||
+      requestUrl.includes('/auth/csrf');
+
     if (
       error.response?.status === 401 &&
       typeof window !== 'undefined' &&
-      !String(config?.url || '').includes('/auth/login') &&
-      !String(config?.url || '').includes('/auth/register') &&
+      !isSilentAuthCheck &&
       !window.location.pathname.startsWith('/login') &&
       !window.location.pathname.startsWith('/register') &&
       window.location.pathname !== '/'
     ) {
-      localStorage.removeItem('genuai_token');
+      setCsrfToken(null);
+      localStorage.removeItem('genuai_user');
+      localStorage.removeItem('genuai_company');
       window.location.replace('/login');
     }
     return Promise.reject(error);
@@ -73,4 +125,3 @@ api.interceptors.response.use(
 );
 
 export default api;
-

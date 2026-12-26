@@ -33,6 +33,7 @@ const realtime = require('./services/realtimeService');
 
 const { requestLogger } = require('./middleware/requestLogger');
 const { sendSuccess, sendError } = require('./utils/apiResponse');
+const { createCsrfMiddleware } = require('./utils/authCookies');
 
 const app = express();
 
@@ -71,7 +72,7 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-CSRF-Token', 'X-Auth-Transport', 'Accept', 'Origin'],
   exposedHeaders: ['Content-Range', 'X-Content-Range'],
   maxAge: 86400, // 24 hours preflight cache
 };
@@ -81,6 +82,7 @@ app.use(cors(corsOptions));
 app.options(/(.*)/, cors(corsOptions));
 
 app.use(express.json({ limit: '10mb' }));
+app.use(createCsrfMiddleware(isOriginAllowed));
 app.use(requestLogger);
 
 // ============================================================
@@ -225,27 +227,32 @@ if (require.main === module || !module.parent) {
     console.log(`🚀 GenuAI API v2.0 running on http://127.0.0.1:${PORT} and http://localhost:${PORT}`);
     console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
 
+    if (!(process.env.DATABASE_URL || '').trim() && process.env.NODE_ENV !== 'production') {
+      console.warn('ℹ️  DATABASE_URL is not configured — skipping startup migrations & schema validation.');
+      console.warn('ℹ️  Set DATABASE_URL in your environment secrets (or backend/.env) and restart to connect PostgreSQL.');
+      return;
+    }
+
     try {
       const migResult = await runAll();
-      if (migResult?.skippedBuildTime) {
-        console.warn('⚠️  Database host is not accessible in this environment yet (e.g. Render internal host during spin-up/build).');
-        console.warn('ℹ️  Server will continue running in read/safe mode. Schema verification deferred until database is reachable.');
+      if (migResult?.skippedBuildTime || migResult?.skippedUnconfigured) {
+        console.warn('ℹ️  Server will continue running in safe mode. Schema verification deferred until database is reachable.');
       } else {
         await verifySchema();
         console.log('✅ Deployment schema validated successfully.');
       }
     } catch (err) {
-      console.error('❌ Schema validation error on startup:', err.message);
-      // If the error is network/DNS resolution (e.g. Render internal hostname ENOTFOUND during initial boot or service linkage)
+      // If the error is network/DNS resolution (e.g. Render internal hostname ENOTFOUND during initial boot or unreached DB)
       const isDnsOrNetwork = err.code === 'ENOTFOUND' || err.code === 'EAI_AGAIN' || err.code === 'ECONNREFUSED';
       if (isDnsOrNetwork) {
         console.warn('⚠️  Database is not reachable yet at startup (' + err.message + ').');
-        console.warn('ℹ️  Server keeping port open for Render health check. Database requests will retry gracefully.');
+        console.warn('ℹ️  Server keeping port open for health checks. Database requests will retry gracefully.');
       } else if (process.env.NODE_ENV === 'production') {
+        console.error('❌ Schema validation error on startup:', err.message);
         console.error('FATAL: Production server refusing to operate with unverified schema. Run npm run migrate:all first.');
         process.exit(1);
       } else {
-        console.warn('⚠️ Non-production environment: continuing despite schema warning.');
+        console.warn('⚠️ Non-production environment: schema warning on startup:', err.message);
       }
     }
   });

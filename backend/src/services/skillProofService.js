@@ -294,7 +294,9 @@ async function computeTargetSkillProof(dbOrPool, targetId, options = {}) {
             NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), '') AS reviewer_name
      FROM evidence e
      LEFT JOIN users u ON u.id = e.reviewed_by
-     WHERE e.target_id = $1 AND e.review_status != 'WITHDRAWN'`,
+     WHERE e.target_id = $1
+       AND e.review_status != 'WITHDRAWN'
+       AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'`,
     [targetId]
   );
   const assessmentsRes = await db.query(

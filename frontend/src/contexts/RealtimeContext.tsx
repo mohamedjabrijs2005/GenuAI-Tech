@@ -98,12 +98,6 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const token = localStorage.getItem('genuai_token');
-    if (!token) {
-      setStatus('offline');
-      return;
-    }
-
     let cancelled = false;
     let activeController: AbortController | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -111,11 +105,6 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
     const connect = async () => {
       if (cancelled) return;
-      const latestToken = localStorage.getItem('genuai_token');
-      if (!latestToken) {
-        setStatus('offline');
-        return;
-      }
 
       setStatus(attempt === 0 ? 'connecting' : 'reconnecting');
       const controller = new AbortController();
@@ -124,9 +113,9 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       try {
         const response = await fetch(`${getApiBaseUrl()}/events/stream`, {
           method: 'GET',
+          credentials: 'include',
           headers: {
             Accept: 'text/event-stream',
-            Authorization: `Bearer ${latestToken}`,
             'Cache-Control': 'no-cache',
           },
           signal: controller.signal,

@@ -41,6 +41,8 @@ async function listCandidates(req, res) {
          JOIN departments d ON d.id = cr.department_id
          LEFT JOIN assessment_results ar ON ar.application_id = a.id AND ar.status = 'Completed'
          LEFT JOIN evidence ev ON ev.application_id = a.id
+           AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
+           AND COALESCE(ev.review_status, 'SUBMITTED') != 'WITHDRAWN'
          LEFT JOIN requirements req ON req.role_id = a.role_id
          LEFT JOIN integrity_signals is2 ON is2.application_id = a.id
          ${appWhere}
@@ -63,7 +65,9 @@ async function listCandidates(req, res) {
          JOIN candidates c ON c.id = t.candidate_id
          JOIN company_roles cr ON cr.id = t.vacancy_id
          LEFT JOIN departments d ON d.id = cr.department_id
-         LEFT JOIN evidence ev ON ev.target_id = t.id AND ev.review_status != 'WITHDRAWN'
+         LEFT JOIN evidence ev ON ev.target_id = t.id
+           AND ev.review_status != 'WITHDRAWN'
+           AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
          LEFT JOIN requirements req ON req.role_id = t.vacancy_id
          ${tgtWhere}
          GROUP BY t.id, c.id, cr.id, d.id

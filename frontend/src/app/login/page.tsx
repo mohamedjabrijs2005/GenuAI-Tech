@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Script from 'next/script';
@@ -10,7 +10,7 @@ import {
   ShieldCheck, X, CheckCircle2, ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import api from '@/lib/api';
+import api, { setCsrfToken } from '@/lib/api';
 import { getApiBaseUrl } from '@/lib/env';
 import toast from 'react-hot-toast';
 
@@ -54,7 +54,8 @@ const PERSONA_CONFIG: Record<UserPersona, PersonaConfig> = {
 
 export default function AuthPage() {
   const router = useRouter();
-  const { login, register: authRegister } = useAuth();
+  const { login, register: authRegister, refreshAuth } = useAuth();
+  const oauthHandledRef = useRef(false);
 
   const [persona, setPersona] = useState<UserPersona>('candidate');
   const [isLogin, setIsLogin] = useState(true);
@@ -84,7 +85,7 @@ export default function AuthPage() {
       const roleParam = params.get('role');
       const modeParam = params.get('mode');
       const errorParam = params.get('error');
-      const tokenParam = params.get('token');
+      const oauthStatus = params.get('oauth');
       const targetParam = params.get('target');
 
       if (modeParam === 'register') setIsLogin(false);
@@ -97,30 +98,27 @@ export default function AuthPage() {
         toast.error(errorParam);
       }
 
-      // Handle OAuth redirect arrival with token
-      if (tokenParam) {
+      // Handle OAuth redirect arrival (session cookie was set server-side; no token in URL)
+      if (oauthStatus === 'success' && !oauthHandledRef.current) {
+        oauthHandledRef.current = true;
+        const safeTarget =
+          targetParam && targetParam.startsWith('/') && !targetParam.startsWith('//') && !targetParam.includes('\\')
+            ? targetParam
+            : '/candidate';
         try {
-          localStorage.setItem('genuai_token', tokenParam);
-          const userId = params.get('userId') || '';
-          const email = params.get('email') || '';
-          const firstName = params.get('firstName') || '';
-          const lastName = params.get('lastName') || '';
-          const role = params.get('role') || 'CANDIDATE';
-          const userObj = { id: userId, email, firstName, lastName, role };
-          localStorage.setItem('genuai_user', JSON.stringify(userObj));
-
-          const compStr = params.get('company');
-          if (compStr) {
-            localStorage.setItem('genuai_company', compStr);
-          }
-
-          toast.success('Successfully authenticated with Google!');
-          const destination = targetParam || (role === 'COMPANY_OWNER' ? '/company' : '/candidate');
-          router.replace(destination);
+          localStorage.removeItem('genuai_token');
         } catch (_) {}
+        refreshAuth()
+          .then(() => {
+            toast.success('Successfully authenticated with Google!');
+            router.replace(safeTarget);
+          })
+          .catch(() => {
+            toast.error('Could not complete Google sign-in. Please try again.');
+          });
       }
     }
-  }, [router]);
+  }, [router, refreshAuth]);
 
   const config = PERSONA_CONFIG[persona];
 
@@ -263,10 +261,14 @@ export default function AuthPage() {
                 requestedRole: persona === 'company' ? 'COMPANY_OWNER' : 'CANDIDATE',
                 companyName: form.companyName || undefined,
               });
-              if (res.data?.token) {
-                localStorage.setItem('genuai_token', res.data.token);
+              if (res.data?.user) {
+                try {
+                  localStorage.removeItem('genuai_token');
+                } catch (_) {}
+                setCsrfToken(res.data.csrfToken || null);
                 localStorage.setItem('genuai_user', JSON.stringify(res.data.user));
                 if (res.data.company) localStorage.setItem('genuai_company', JSON.stringify(res.data.company));
+                await refreshAuth();
                 toast.success('Signed in with Google!');
                 router.push(res.data.user?.role === 'COMPANY_OWNER' ? '/company' : '/candidate');
               }

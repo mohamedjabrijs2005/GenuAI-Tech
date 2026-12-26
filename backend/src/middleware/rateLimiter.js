@@ -40,9 +40,39 @@ const resetPasswordLimiter = makeLimiter({
   legacyHeaders: false,
 });
 
+// Resume / artifact uploads: 20 per hour per IP (relaxed in dev/test)
+const uploadLimiter = makeLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 20 : 1000,
+  message: { error: 'Too many file uploads. Please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Sensitive evidence/appeal mutations: 60 per 15 minutes per IP (relaxed in dev/test)
+const mutationLimiter = makeLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 60 : 1000,
+  message: { error: 'Too many requests. Please slow down and try again shortly.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// SSE connection churn protection: 30 connections per minute per IP (relaxed in dev/test)
+const sseLimiter = makeLimiter({
+  windowMs: 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 30 : 1000,
+  message: { error: 'Too many real-time connection attempts. Please retry in a moment.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
   loginLimiter,
   registerLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
+  uploadLimiter,
+  mutationLimiter,
+  sseLimiter,
 };

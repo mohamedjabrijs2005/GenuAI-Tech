@@ -46,6 +46,19 @@ router.patch('/:id/feedback', async (req, res) => {
     const { id } = req.params;
     const { feedback, commScore, problemScore, overallScore, status, notes } = req.body;
 
+    const validStatuses = ['Scheduled', 'Completed', 'Cancelled', 'No Show'];
+    if (status !== undefined && status !== null && !validStatuses.includes(status)) {
+      return res.status(400).json({ error: `Invalid status. Must be one of: ${validStatuses.join(', ')}` });
+    }
+    for (const [label, val] of [['commScore', commScore], ['problemScore', problemScore], ['overallScore', overallScore]]) {
+      if (val !== undefined && val !== null) {
+        const num = Number(val);
+        if (!Number.isFinite(num) || num < 0 || num > 100) {
+          return res.status(400).json({ error: `${label} must be a number between 0 and 100.` });
+        }
+      }
+    }
+
     const result = await pool.query(
       `UPDATE interviews
        SET feedback = COALESCE($1, feedback),
@@ -63,8 +76,8 @@ router.patch('/:id/feedback', async (req, res) => {
     // Update application status if completed
     if (status === 'Completed') {
       await pool.query(
-        `UPDATE applications SET status = 'Decision', updated_at = NOW() WHERE id = $1`,
-        [result.rows[0].application_id]
+        `UPDATE applications SET status = 'Decision', updated_at = NOW() WHERE id = $1 AND company_id = $2`,
+        [result.rows[0].application_id, companyId]
       );
     }
 

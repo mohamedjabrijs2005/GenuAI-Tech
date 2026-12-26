@@ -244,8 +244,24 @@ function attachMockDb(store) {
       const rows = store.appeals.filter((a) => a.evidence_id === params[0] && ['OPEN', 'UNDER_REVIEW'].includes(a.status));
       return { rowCount: rows.length, rows };
     }
-    if (q.includes('FROM skill_verification_appeals') && q.includes('WHERE id = $1')) {
-      const rows = store.appeals.filter((a) => a.id === params[0]);
+    if (q.includes('FROM skill_verification_appeals') && (q.includes('WHERE id = $1') || q.includes('WHERE a.id = $1'))) {
+      const rows = store.appeals
+        .filter((a) => a.id === params[0])
+        .map((a) => {
+          const ev = store.evidence.find((e) => e.id === a.evidence_id) || {};
+          return {
+            ...a,
+            target_id: ev.target_id || null,
+            requirement_id: ev.requirement_id || null,
+            skill_key: ev.skill_key || null,
+            skill_claim_id: ev.skill_claim_id || a.skill_claim_id || null,
+            evidence_type: ev.evidence_type || null,
+            proof_dimension: ev.proof_dimension || null,
+            visibility: ev.visibility || 'SHARED',
+            review_status: ev.review_status || null,
+            title: ev.title || null,
+          };
+        });
       return { rowCount: rows.length, rows };
     }
     if (q.includes('FROM skill_verification_appeals a') && q.includes('WHERE a.candidate_id = $1')) {

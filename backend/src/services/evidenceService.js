@@ -38,11 +38,13 @@ async function recomputeTargetCoverage(clientOrPool, targetId) {
   const requirements = reqsRes.rows;
   const totalRequirements = requirements.length;
 
-  // 3. Fetch all active evidence for this target
+  // 3. Fetch all active shared evidence for this target
   const evidenceRes = await db.query(
     `SELECT id, requirement_id, review_status, evidence_type, title, file_hash, external_url
      FROM evidence
-     WHERE target_id = $1 AND review_status != 'WITHDRAWN'`,
+     WHERE target_id = $1
+       AND review_status != 'WITHDRAWN'
+       AND COALESCE(visibility, 'SHARED') != 'PRIVATE'`,
     [targetId]
   );
 

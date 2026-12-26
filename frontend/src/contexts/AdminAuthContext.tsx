@@ -121,15 +121,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
     async function verifyAdminSession() {
       try {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('genuai_token') : null;
-        if (!token) {
-          if (active) {
-            setIsAuthorized(false);
-            setRedirectTo('/login');
-          }
-          return;
-        }
-
         const { data } = await api.get('/auth/me');
         const user = data?.user;
         const rawRole = String(user?.role || '').toUpperCase();

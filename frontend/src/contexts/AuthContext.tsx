@@ -1,8 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import api from '@/lib/api';
+import api, { setCsrfToken } from '@/lib/api';
 
 interface User {
   id: string;
@@ -26,7 +26,7 @@ interface AuthContextType {
   candidateOnboardingSubmitted: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   refreshAuth: () => Promise<void>;
 }
 
@@ -46,23 +46,31 @@ interface RegisterData {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+function purgeLegacyTokenStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    // Purge legacy token entries left over from earlier builds that stored JWTs in localStorage.
+    localStorage.removeItem('genuai_token');
+  } catch (_) {}
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [candidateOnboardingSubmitted, setCandidateOnboardingSubmitted] = useState(false);
+  const userRef = useRef<User | null>(null);
   const router = useRouter();
 
-  const refreshAuth = async () => {
-    try {
-      const token = localStorage.getItem('genuai_token');
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
+  const refreshAuth = useCallback(async () => {
+    try {
       const { data } = await api.get('/auth/me');
       if (data?.user) {
+        if (data.csrfToken) setCsrfToken(data.csrfToken);
         setUser(data.user);
         setCompany(data.company || null);
         setCandidateOnboardingSubmitted(data.candidateOnboardingSubmitted === true);
@@ -77,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem(`genuai_onboarding_done_${data.user.id}`, 'true');
         }
       } else {
-        localStorage.removeItem('genuai_token');
+        setCsrfToken(null);
         setUser(null);
         setCompany(null);
         setCandidateOnboardingSubmitted(false);
@@ -85,29 +93,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       // A network outage should not silently discard an otherwise valid session.
       if (error.response?.status === 401 || error.response?.status === 403) {
-        localStorage.removeItem('genuai_token');
+        setCsrfToken(null);
         localStorage.removeItem('genuai_user');
         localStorage.removeItem('genuai_company');
         setUser(null);
         setCompany(null);
         setCandidateOnboardingSubmitted(false);
       } else {
-        const storedUser = localStorage.getItem('genuai_user');
-        const storedCompany = localStorage.getItem('genuai_company');
-        if (storedUser) setUser(JSON.parse(storedUser));
-        if (storedCompany) setCompany(JSON.parse(storedCompany));
+        try {
+          const storedUser = localStorage.getItem('genuai_user');
+          const storedCompany = localStorage.getItem('genuai_company');
+          if (storedUser) setUser(JSON.parse(storedUser));
+          if (storedCompany) setCompany(JSON.parse(storedCompany));
+        } catch (_) {}
       }
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    purgeLegacyTokenStorage();
     refreshAuth();
 
     // 1. Real-time synchronization on window focus and tab visibility change
     const onFocusOrVisible = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && userRef.current) {
         refreshAuth();
       }
     };
@@ -133,7 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // 4. Periodic background poll every 60 seconds to detect live admin verification changes
     const interval = setInterval(() => {
-      if (typeof window !== 'undefined' && localStorage.getItem('genuai_token')) {
+      if (typeof window !== 'undefined' && userRef.current) {
         refreshAuth();
       }
     }, 60000);
@@ -145,18 +156,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (syncChannel) syncChannel.close();
       clearInterval(interval);
     };
-  }, []);
+  }, [refreshAuth]);
 
   const login = async (email: string, password: string) => {
     const trimmedEmail = email.trim().toLowerCase();
 
     const { data } = await api.post('/auth/login', { email: trimmedEmail, password });
 
-    if (!data?.token) {
-      throw new Error('Authentication failed: No token received');
+    if (!data?.user) {
+      throw new Error('Authentication failed: No session received');
     }
 
-    localStorage.setItem('genuai_token', data.token);
+    purgeLegacyTokenStorage();
+    setCsrfToken(data.csrfToken || null);
     localStorage.setItem('genuai_user', JSON.stringify(data.user));
     if (data.company) {
       localStorage.setItem('genuai_company', JSON.stringify(data.company));
@@ -203,11 +215,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = async (formData: RegisterData) => {
     const { data } = await api.post('/auth/register', formData);
 
-    if (!data?.token) {
-      throw new Error('Registration failed: No token received');
+    if (!data?.user) {
+      throw new Error('Registration failed: No session received');
     }
 
-    localStorage.setItem('genuai_token', data.token);
+    purgeLegacyTokenStorage();
+    setCsrfToken(data.csrfToken || null);
     localStorage.setItem('genuai_user', JSON.stringify(data.user));
     if (data.company) {
       localStorage.setItem('genuai_company', JSON.stringify(data.company));
@@ -231,8 +244,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const logout = () => {
-    localStorage.removeItem('genuai_token');
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch (_) {
+      // Proceed with local cleanup even if backend is unreachable.
+    }
+    purgeLegacyTokenStorage();
+    setCsrfToken(null);
     localStorage.removeItem('genuai_user');
     localStorage.removeItem('genuai_company');
     localStorage.removeItem('genuai_candidate_profile');

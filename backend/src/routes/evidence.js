@@ -19,7 +19,10 @@ async function audit(client, { companyId, userId, user, entity, entityId, action
 // Helper: recompute evidence_coverage for an application
 async function recomputeCoverage(client, appId, companyId, vacancyVersionId) {
   const ev = await client.query(
-    `SELECT ev.status FROM evidence ev WHERE ev.application_id = $1`, [appId]
+    `SELECT ev.status FROM evidence ev
+     WHERE ev.application_id = $1
+       AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
+       AND COALESCE(ev.review_status, 'SUBMITTED') != 'WITHDRAWN'`, [appId]
   );
   const rows = ev.rows;
   const total = rows.length;
@@ -70,7 +73,8 @@ router.get('/versions/:roleId', async (req, res) => {
     return res.json({ versions: r.rows });
   } catch (e) {
     if (e.code === 'ECONNREFUSED') return res.json({ versions: [] });
-    return res.status(500).json({ error: e.message });
+    console.error('List vacancy versions error:', e);
+    return res.status(500).json({ error: 'Failed to load vacancy versions' });
   }
 });
 
@@ -83,6 +87,14 @@ router.post('/versions', async (req, res) => {
     if (!roleId) return res.status(422).json({ error: 'roleId required' });
 
     await client.query('BEGIN');
+    const roleCheck = await client.query(
+      'SELECT id FROM company_roles WHERE id = $1 AND company_id = $2',
+      [roleId, cid]
+    );
+    if (roleCheck.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Vacancy not found' });
+    }
     const maxV = await client.query(
       'SELECT COALESCE(MAX(version_number),0) AS max FROM vacancy_versions WHERE role_id=$1 AND company_id=$2',
       [roleId, cid]
@@ -102,7 +114,8 @@ router.post('/versions', async (req, res) => {
     return res.status(201).json({ version });
   } catch (e) {
     await client.query('ROLLBACK');
-    return res.status(500).json({ error: e.message });
+    console.error('Create vacancy version error:', e);
+    return res.status(500).json({ error: 'Failed to create vacancy version' });
   } finally { client.release(); }
 });
 
@@ -119,10 +132,12 @@ router.patch('/versions/:versionId/status', async (req, res) => {
     const prev = await client.query('SELECT * FROM vacancy_versions WHERE id=$1 AND company_id=$2', [req.params.versionId, cid]);
     if (!prev.rows[0]) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Version not found' }); }
 
-    const publishedAt = status === 'Active' ? 'NOW()' : 'published_at';
     const r = await client.query(
-      `UPDATE vacancy_versions SET status=$1, published_at=${publishedAt}, updated_at=NOW()
-       WHERE id=$2 AND company_id=$3 RETURNING *`,
+      `UPDATE vacancy_versions
+       SET status = $1,
+           published_at = CASE WHEN $1 = 'Active' THEN NOW() ELSE published_at END,
+           updated_at = NOW()
+       WHERE id = $2 AND company_id = $3 RETURNING *`,
       [status, req.params.versionId, cid]
     );
     await audit(client, { companyId: cid, userId: req.user.id, user: req.user,
@@ -132,7 +147,8 @@ router.patch('/versions/:versionId/status', async (req, res) => {
     return res.json({ version: r.rows[0] });
   } catch (e) {
     await client.query('ROLLBACK');
-    return res.status(500).json({ error: e.message });
+    console.error('Update vacancy version status error:', e);
+    return res.status(500).json({ error: 'Failed to update vacancy version status' });
   } finally { client.release(); }
 });
 
@@ -157,12 +173,14 @@ router.get('/coverage/:appId', async (req, res) => {
       [role_id, cid]
     );
 
-    // Get evidence for this application
+    // Get evidence for this application (strictly exclude PRIVATE and WITHDRAWN records)
     const evRes = await pool.query(
       `SELECT ev.*, eg.name AS eval_group_name
        FROM evidence ev
        LEFT JOIN evaluation_groups eg ON eg.id = ev.evaluation_group_id
-       WHERE ev.application_id = $1`,
+       WHERE ev.application_id = $1
+         AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
+         AND COALESCE(ev.review_status, 'SUBMITTED') != 'WITHDRAWN'`,
       [appId]
     );
 
@@ -186,8 +204,8 @@ router.get('/coverage/:appId', async (req, res) => {
       vacancy_version_id,
     });
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ error: e.message });
+    console.error('Get evidence coverage error:', e);
+    return res.status(500).json({ error: 'Failed to load evidence coverage' });
   }
 });
 
@@ -202,7 +220,8 @@ router.post('/coverage/:appId/recompute', async (req, res) => {
     const cov = await client.query('SELECT * FROM evidence_coverage WHERE application_id=$1', [req.params.appId]);
     return res.json({ coverage: cov.rows[0] });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    console.error('Recompute evidence coverage error:', e);
+    return res.status(500).json({ error: 'Failed to recompute evidence coverage' });
   } finally { client.release(); }
 });
 
@@ -216,9 +235,24 @@ router.patch('/:evidenceId', async (req, res) => {
     if (status && !validStatus.includes(status)) return res.status(400).json({ error: 'Invalid status' });
 
     await client.query('BEGIN');
-    const prev = await client.query('SELECT ev.*, a.company_id FROM evidence ev JOIN applications a ON a.id=ev.application_id WHERE ev.id=$1', [req.params.evidenceId]);
-    if (!prev.rows[0] || prev.rows[0].company_id !== cid) {
-      await client.query('ROLLBACK'); return res.status(404).json({ error: 'Evidence not found' });
+    const prev = await client.query(
+      `SELECT ev.*, a.company_id AS app_company_id
+       FROM evidence ev
+       JOIN applications a ON a.id = ev.application_id
+       WHERE ev.id = $1`,
+      [req.params.evidenceId]
+    );
+    if (!prev.rows[0] || prev.rows[0].app_company_id !== cid) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Evidence not found' });
+    }
+    if (String(prev.rows[0].visibility || 'SHARED').toUpperCase() === 'PRIVATE') {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ error: 'Forbidden: Private candidate evidence cannot be modified by a company.' });
+    }
+    if (String(prev.rows[0].review_status || '').toUpperCase() === 'WITHDRAWN') {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'Withdrawn evidence cannot be modified.' });
     }
 
     const r = await client.query(
@@ -227,17 +261,38 @@ router.patch('/:evidenceId', async (req, res) => {
          source_type = COALESCE($2, source_type),
          notes = COALESCE($3, notes),
          updated_at = NOW()
-       WHERE id = $4 RETURNING *`,
+       WHERE id = $4
+         AND COALESCE(visibility, 'SHARED') != 'PRIVATE'
+       RETURNING *`,
       [status, source_type, notes, req.params.evidenceId]
     );
     const ev = r.rows[0];
+    await audit(client, {
+      companyId: cid,
+      userId: req.user.id,
+      user: req.user,
+      entity: 'evidence',
+      entityId: ev.id,
+      action: 'evidence_updated',
+      prev: {
+        status: prev.rows[0].status,
+        source_type: prev.rows[0].source_type,
+        notes: prev.rows[0].notes,
+      },
+      next: {
+        status: ev.status,
+        source_type: ev.source_type,
+        notes: ev.notes,
+      },
+    });
     // Recompute coverage
     await recomputeCoverage(client, ev.application_id, cid, prev.rows[0].vacancy_version_id);
     await client.query('COMMIT');
     return res.json({ evidence: ev });
   } catch (e) {
     await client.query('ROLLBACK');
-    return res.status(500).json({ error: e.message });
+    console.error('Update evidence error:', e);
+    return res.status(500).json({ error: 'Failed to update evidence' });
   } finally { client.release(); }
 });
 
@@ -257,7 +312,8 @@ router.get('/review/:appId', async (req, res) => {
     );
     return res.json({ reviews: r.rows });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    console.error('Get recruiter review error:', e);
+    return res.status(500).json({ error: 'Failed to load recruiter reviews' });
   }
 });
 
@@ -268,6 +324,14 @@ router.post('/review/:appId', async (req, res) => {
     const cid = req.companyMembership.company_id;
     const { summary, evidence_note, gap_note, integrity_note, interview_note, overall_note } = req.body;
     await client.query('BEGIN');
+    const appCheck = await client.query(
+      'SELECT id FROM applications WHERE id = $1 AND company_id = $2',
+      [req.params.appId, cid]
+    );
+    if (appCheck.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Application not found' });
+    }
     const r = await client.query(
       `INSERT INTO recruiter_reviews
          (application_id, company_id, reviewer_id, summary, evidence_note, gap_note, integrity_note, interview_note, overall_note)
@@ -286,7 +350,8 @@ router.post('/review/:appId', async (req, res) => {
     return res.status(201).json({ review: r.rows[0] });
   } catch (e) {
     await client.query('ROLLBACK');
-    return res.status(500).json({ error: e.message });
+    console.error('Save recruiter review error:', e);
+    return res.status(500).json({ error: 'Failed to save recruiter review' });
   } finally { client.release(); }
 });
 
@@ -312,7 +377,7 @@ router.post('/decision/:appId', async (req, res) => {
       [req.params.appId, cid, req.user.id, decision, rationale, evidence_summary]
     );
     // Update application status
-    await client.query('UPDATE applications SET status=$1, updated_at=NOW() WHERE id=$2', [decision, req.params.appId]);
+    await client.query('UPDATE applications SET status=$1, updated_at=NOW() WHERE id=$2 AND company_id=$3', [decision, req.params.appId, cid]);
     await audit(client, { companyId: cid, userId: req.user.id, user: req.user,
       entity: 'human_decision', entityId: req.params.appId, action: 'decision_recorded',
       prev: { status: app.rows[0].status }, next: { decision } });
@@ -321,7 +386,8 @@ router.post('/decision/:appId', async (req, res) => {
   } catch (e) {
     await client.query('ROLLBACK');
     if (e.code === '23505') return res.status(409).json({ error: 'Decision already recorded for this application' });
-    return res.status(500).json({ error: e.message });
+    console.error('Record decision error:', e);
+    return res.status(500).json({ error: 'Failed to record human decision' });
   } finally { client.release(); }
 });
 
@@ -337,7 +403,8 @@ router.get('/decision/:appId', async (req, res) => {
     );
     return res.json({ decision: r.rows[0] || null });
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    console.error('Get decision error:', e);
+    return res.status(500).json({ error: 'Failed to load human decision' });
   }
 });
 
@@ -420,8 +487,8 @@ router.post('/generate/:appId', async (req, res) => {
     return res.json({ message: `Generated ${generated} evidence records`, generated });
   } catch (e) {
     await client.query('ROLLBACK');
-    console.error(e);
-    return res.status(500).json({ error: e.message });
+    console.error('Generate evidence error:', e);
+    return res.status(500).json({ error: 'Failed to generate evidence records' });
   } finally { client.release(); }
 });
 
@@ -451,6 +518,8 @@ router.get('/targets', async (req, res) => {
        LEFT JOIN vacancy_versions vv ON vv.id = t.vacancy_version_id
        LEFT JOIN target_coverage tc ON tc.target_id = t.id
        LEFT JOIN evidence e ON e.target_id = t.id
+         AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
+         AND COALESCE(e.review_status, 'SUBMITTED') != 'WITHDRAWN'
        WHERE t.company_id = $1
        GROUP BY t.id, c.id, cr.id, d.name, vv.version_number, tc.total_requirements, tc.supported_count, tc.limited_count, tc.pending_count, tc.gap_count, tc.coverage_pct
        ORDER BY t.targeted_at DESC`,
