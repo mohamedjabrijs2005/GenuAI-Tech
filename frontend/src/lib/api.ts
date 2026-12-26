@@ -60,7 +60,10 @@ api.interceptors.response.use(
       error.response?.status === 401 &&
       typeof window !== 'undefined' &&
       !String(config?.url || '').includes('/auth/login') &&
-      !String(config?.url || '').includes('/auth/register')
+      !String(config?.url || '').includes('/auth/register') &&
+      !window.location.pathname.startsWith('/login') &&
+      !window.location.pathname.startsWith('/register') &&
+      window.location.pathname !== '/'
     ) {
       localStorage.removeItem('genuai_token');
       window.location.replace('/login');

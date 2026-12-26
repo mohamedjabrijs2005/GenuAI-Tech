@@ -7,8 +7,9 @@
     "start": "npm start --prefix frontend",
     "start:backend": "npm start --prefix backend",
     "start:frontend": "npm start --prefix frontend",
-    "dev": "npx -y concurrently \"PORT=4000 npm run dev --prefix backend\" \"PORT=3000 npm run dev --prefix frontend\"",
+    "dev": "node dev.js",
     "dev:frontend": "PORT=3000 npm run dev --prefix frontend",
-    "dev:backend": "PORT=4000 npm run dev --prefix backend"
+    "dev:backend": "PORT=4000 npm run dev --prefix backend",
+    "postinstall": "node -e \"const fs=require('fs'),cp=require('child_process');for(const d of ['backend','frontend']){if(!fs.existsSync(d+'/node_modules')||!fs.readdirSync(d+'/node_modules').length){cp.execSync('npm install --prefix '+d+' --include=dev',{stdio:'inherit'});}}\""
   }
 }

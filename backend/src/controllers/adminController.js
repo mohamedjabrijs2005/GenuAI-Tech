@@ -1,4 +1,6 @@
 const pool = require('../database/pool');
+const realtime = require('../services/realtimeService');
+const { createCompanyNotification } = require('../services/notificationService');
 
 async function updateCompanyStatus(req, res) {
   const { id } = req.params;
@@ -82,6 +84,23 @@ async function updateCompanyStatus(req, res) {
     );
 
     await client.query('COMMIT');
+
+    // Emit live update + persist company notification (non-blocking)
+    try {
+      realtime.emitToRooms([`company:${id}`, 'admin'], 'company:status_updated', {
+        companyId: id,
+        status: normalizedStatus,
+        reviewNote: finalNote,
+      });
+      await createCompanyNotification(pool, {
+        companyId: id,
+        type: 'vacancy_verified',
+        title: `Company status updated: ${normalizedStatus.replace(/_/g, ' ')}`,
+        message: finalNote,
+        entityType: 'company',
+        entityId: id,
+      });
+    } catch (_) {}
 
     return res.json({
       success: true,
@@ -206,6 +225,24 @@ async function updateVacancyStatus(req, res) {
 
     await client.query('COMMIT');
 
+    // Emit live update + persist company notification (non-blocking)
+    try {
+      realtime.emitToRooms([`company:${vacancy.company_id}`, 'admin'], 'vacancy:status_updated', {
+        vacancyId: id,
+        companyId: vacancy.company_id,
+        status: normalizedStatus,
+        title: updatedVacancy.title,
+      });
+      await createCompanyNotification(pool, {
+        companyId: vacancy.company_id,
+        type: 'vacancy_verified',
+        title: `Vacancy "${updatedVacancy.title}": ${normalizedStatus.replace(/_/g, ' ')}`,
+        message: finalNote,
+        entityType: 'vacancy',
+        entityId: id,
+      });
+    } catch (_) {}
+
     if (normalizedStatus === 'APPROVED') {
       try {
         const companyUserRes = await pool.query(
@@ -225,7 +262,7 @@ async function updateVacancyStatus(req, res) {
             companyUserName: `${compUser.first_name || ''} ${compUser.last_name || ''}`.trim() || 'Hiring Lead',
             vacancyTitle: updatedVacancy.title,
             companyName: vacancy.company_name || 'Your Organization',
-            actionUrl: `${frontendUrl}/dashboard/vacancies/${id}`,
+            actionUrl: `${frontendUrl}/company/vacancies/${id}`,
           }).catch((err) => console.warn('Vacancy approved email note:', err.message));
         }
       } catch (_) {}

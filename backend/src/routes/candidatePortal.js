@@ -1563,8 +1563,25 @@ router.post('/targets', authenticate, requireCandidate, async (req, res) => {
           companyUserName: `${compUser.first_name || ''} ${compUser.last_name || ''}`.trim() || 'Hiring Team',
           candidateName: `${req.user.first_name || ''} ${req.user.last_name || ''}`.trim() || 'Candidate',
           vacancyTitle: vacancy.title,
-          actionUrl: `${frontendUrl}/dashboard/vacancies/${vacancyId}/readiness`,
+          actionUrl: `${frontendUrl}/company/vacancies/${vacancyId}/readiness`,
         }).catch(err => console.warn('New candidate interest email note:', err.message));
+      }
+      if (vacancy.company_id) {
+        const { createCompanyNotification } = require('../services/notificationService');
+        const realtime = require('../services/realtimeService');
+        realtime.emitToCompany(vacancy.company_id, 'candidate:target_created', {
+          vacancyId,
+          targetId: target?.id,
+          candidateId: req.candidateId,
+        });
+        await createCompanyNotification(pool, {
+          companyId: vacancy.company_id,
+          type: 'candidate_applied',
+          title: 'New candidate interest',
+          message: `${`${req.user.first_name || ''} ${req.user.last_name || ''}`.trim() || 'A candidate'} targeted "${vacancy.title}".`,
+          entityType: 'vacancy',
+          entityId: vacancyId,
+        }).catch(() => {});
       }
     } catch (_) {}
 
@@ -1686,9 +1703,10 @@ router.get('/targets/:targetId/evidence', authenticate, requireCandidate, async 
     }
 
     const evidenceRes = await pool.query(
-      `SELECT e.id, e.requirement_id, e.evidence_type, e.title, e.description,
+      `SELECT e.id, e.requirement_id, e.evidence_type, e.proof_dimension, e.visibility,
+              e.verification_method, e.title, e.description,
               e.external_url, e.file_url, e.file_hash, e.review_status,
-              e.reviewer_note, e.submitted_at, e.created_at, e.updated_at,
+              e.reviewer_note, e.integrity_signals, e.submitted_at, e.reviewed_at, e.created_at, e.updated_at,
               r.name AS requirement_name, r.importance, r.requirement_type
        FROM evidence e
        JOIN requirements r ON r.id = e.requirement_id
@@ -1707,9 +1725,18 @@ router.get('/targets/:targetId/evidence', authenticate, requireCandidate, async 
 // POST /api/candidate-portal/targets/:targetId/evidence
 // Submit or save draft evidence for a specific requirement on this target
 router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async (req, res) => {
+  const {
+    EVIDENCE_TYPES,
+    inferProofDimension,
+    isSafeHttpUrl,
+    evaluateEvidenceSignals,
+    buildEvidenceDuplicateKey,
+  } = require('../config/skillVerification');
+
   const { targetId } = req.params;
   const requirementId = req.body.requirementId || req.body.requirement_id;
-  const evidenceType = req.body.evidenceType || req.body.evidence_type || 'PROJECT';
+  const evidenceType = String(req.body.evidenceType || req.body.evidence_type || 'PROJECT').toUpperCase();
+  const visibility = String(req.body.visibility || 'SHARED').toUpperCase();
   const title = req.body.title;
   const description = req.body.description;
   const externalUrl = req.body.externalUrl || req.body.url;
@@ -1725,6 +1752,15 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
   }
   if (!title || !title.trim()) {
     return res.status(400).json({ error: 'Evidence title is required' });
+  }
+  if (!EVIDENCE_TYPES.includes(evidenceType)) {
+    return res.status(400).json({ error: `Unsupported evidenceType. Allowed: ${EVIDENCE_TYPES.join(', ')}` });
+  }
+  if (!['PRIVATE', 'SHARED'].includes(visibility)) {
+    return res.status(400).json({ error: 'visibility must be PRIVATE or SHARED' });
+  }
+  if (!isSafeHttpUrl(externalUrl) || !isSafeHttpUrl(fileUrl)) {
+    return res.status(400).json({ error: 'Evidence URLs must use http or https.' });
   }
 
   const client = await pool.connect();
@@ -1745,7 +1781,7 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
     const target = targetRes.rows[0];
 
     const reqRes = await client.query(
-      'SELECT id, name FROM requirements WHERE id = $1 AND role_id = $2',
+      'SELECT id, name, skill_key FROM requirements WHERE id = $1 AND role_id = $2',
       [requirementId, target.vacancy_id]
     );
     if (reqRes.rowCount === 0) {
@@ -1755,16 +1791,53 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
       });
     }
 
+    // Prevent duplicate active submissions for the same target requirement
+    const fp = buildEvidenceDuplicateKey({
+      requirementId,
+      skillKey: reqRes.rows[0].skill_key,
+      title,
+      externalUrl,
+      fileHash,
+    });
+    const dupRes = await client.query(
+      `SELECT id, title, review_status FROM evidence
+       WHERE target_id = $1 AND requirement_id = $2
+         AND review_status NOT IN ('WITHDRAWN', 'REJECTED')
+         AND (
+           LOWER(TRIM(title)) = $3
+           OR ($4 != '' AND LOWER(TRIM(COALESCE(external_url, ''))) = $4)
+           OR ($5 != '' AND LOWER(TRIM(COALESCE(file_hash, ''))) = $5)
+         )
+       LIMIT 1`,
+      [targetId, requirementId, fp.normTitle, fp.normUrl, fp.normHash]
+    );
+    if (dupRes.rowCount > 0) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({
+        error: `Duplicate evidence detected: "${dupRes.rows[0].title}" is already submitted (${dupRes.rows[0].review_status}).`,
+        code: 'DUPLICATE_EVIDENCE',
+      });
+    }
+
     const reviewStatus = action === 'DRAFT' ? 'DRAFT' : 'SUBMITTED';
     const submittedAt = action === 'DRAFT' ? null : new Date().toISOString();
+    const proofDimension = inferProofDimension(evidenceType);
+    const signals = evaluateEvidenceSignals({
+      evidenceType,
+      title,
+      description,
+      externalUrl,
+      fileUrl,
+    });
 
     const insertRes = await client.query(
       `INSERT INTO evidence
          (target_id, candidate_id, company_id, vacancy_id, vacancy_version_id,
-          requirement_id, evidence_type, title, description, external_url,
-          file_url, file_hash, review_status, submitted_at, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW(), NOW())
-       RETURNING id, target_id, requirement_id, evidence_type, title, review_status, submitted_at, created_at`,
+          requirement_id, skill_key, evidence_type, proof_dimension, visibility,
+          title, description, external_url, file_url, file_hash,
+          integrity_signals, review_status, submitted_at, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, $17, $18, NOW(), NOW())
+       RETURNING id, target_id, requirement_id, evidence_type, proof_dimension, visibility, title, integrity_signals, review_status, submitted_at, created_at`,
       [
         targetId,
         target.candidate_id,
@@ -1772,12 +1845,16 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
         target.vacancy_id,
         target.vacancy_version_id,
         requirementId,
+        reqRes.rows[0].skill_key || null,
         evidenceType,
+        proofDimension,
+        visibility,
         title.trim(),
         description ? description.trim() : null,
         externalUrl ? externalUrl.trim() : null,
         fileUrl ? fileUrl.trim() : null,
         fileHash ? fileHash.trim() : null,
+        JSON.stringify(signals),
         reviewStatus,
         submittedAt,
       ]
@@ -1801,13 +1878,16 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
         evidenceItem.id,
         reviewStatus,
         `Candidate ${action === 'DRAFT' ? 'saved draft' : 'submitted'} evidence for requirement ${reqRes.rows[0].name}`,
-        JSON.stringify({ targetId, requirementId, evidenceType, title }),
+        JSON.stringify({ targetId, requirementId, evidenceType, proofDimension, visibility, title }),
       ]
     );
 
     await client.query('COMMIT');
 
-    const coverage = await recomputeTargetCoverage(pool, targetId);
+    const [coverage] = await Promise.all([
+      recomputeTargetCoverage(pool, targetId),
+      computeTargetSkillProof(pool, targetId).catch(() => null),
+    ]);
 
     return res.status(201).json({
       message: action === 'DRAFT' ? 'Evidence draft saved' : 'Evidence submitted successfully for review',

@@ -791,8 +791,14 @@ router.post('/:id/publish', requireApprovedCompany, requireRole('COMPANY_OWNER')
         companyUserName: `${req.user.first_name || ''} ${req.user.last_name || ''}`.trim() || 'Hiring Lead',
         vacancyTitle: vacancy.title,
         companyName: req.companyMembership?.company_name || 'Your Organization',
-        actionUrl: `${frontendUrl}/dashboard/vacancies/${id}`,
+        actionUrl: `${frontendUrl}/company/vacancies/${id}`,
       }).catch(err => console.warn('Vacancy published email note:', err.message));
+      const realtime = require('../services/realtimeService');
+      realtime.emitToRooms([`company:${req.companyMembership?.company_id}`, 'admin'], 'vacancy:status_updated', {
+        vacancyId: id,
+        status: 'PUBLISHED',
+        title: vacancy.title,
+      });
     } catch (_) {}
 
     return res.json({

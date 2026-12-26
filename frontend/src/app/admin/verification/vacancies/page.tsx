@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Briefcase,
   CheckCircle2,
@@ -17,6 +17,7 @@ import { DetailDrawer } from '@/components/admin/DetailDrawer';
 import { ConfirmationDialog } from '@/components/admin/ConfirmationDialog';
 import { PermissionDeniedState } from '@/components/admin/States';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
+import { useRealtime, useRealtimeEvent } from '@/contexts/RealtimeContext';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
 
@@ -58,7 +59,9 @@ export default function VacancyModerationPage() {
   const [dialogVacancy, setDialogVacancy] = useState<VacancyRecord | null>(null);
   const [actionSubmitting, setActionSubmitting] = useState(false);
 
-  const fetchVacancies = async () => {
+  const { status: realtimeStatus } = useRealtime();
+
+  const fetchVacancies = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -75,12 +78,12 @@ export default function VacancyModerationPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter, search]);
 
   useEffect(() => {
     fetchVacancies();
 
-    // Real-time synchronization when company creates or submits vacancies
+    // Cross-tab accelerator alongside server-pushed SSE
     let bc: BroadcastChannel | null = null;
     try {
       if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
@@ -95,14 +98,21 @@ export default function VacancyModerationPage() {
 
     const onFocus = () => fetchVacancies();
     window.addEventListener('focus', onFocus);
-    const interval = setInterval(fetchVacancies, 8000);
+
+    // Gentle fallback poll only when SSE stream is disconnected
+    const interval = realtimeStatus !== 'connected'
+      ? setInterval(fetchVacancies, 30000)
+      : null;
 
     return () => {
       if (bc) bc.close();
       window.removeEventListener('focus', onFocus);
-      clearInterval(interval);
+      if (interval) clearInterval(interval);
     };
-  }, [statusFilter]);
+  }, [fetchVacancies, realtimeStatus]);
+
+  useRealtimeEvent('vacancy:status_updated', () => fetchVacancies());
+  useRealtimeEvent('company:status_updated', () => fetchVacancies());
 
   const handleOpenDetails = async (vac: VacancyRecord) => {
     setSelectedVacancy(vac);

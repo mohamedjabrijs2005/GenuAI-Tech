@@ -83,13 +83,83 @@ function computeProofForRequirement(requirement, {
     };
   }
 
-  const reqEvidence = evidence.filter((e) => e.requirement_id === requirement.id);
+  const viewer = arguments[1]?.viewer || 'candidate';
+  const reqEvidenceAll = evidence.filter((e) => e.requirement_id === requirement.id);
+  const reqEvidence = viewer === 'company'
+    ? reqEvidenceAll.filter((e) => String(e.visibility || 'SHARED').toUpperCase() !== 'PRIVATE')
+    : reqEvidenceAll;
   const reqAssessments = assessments.filter((a) => a.requirement_id === requirement.id);
 
-  const verifiedEvidence = reqEvidence.find((e) => e.review_status === 'ACCEPTED' && e.evidence_type !== 'SELF_CLAIM');
-  const bestRatio = reqAssessments.length > 0
-    ? Math.max(...reqAssessments.map((a) => Number(a.score) / (Number(a.max_score) || 100)))
+  // Sort assessments by best score ratio descending so score, attempt_id, and date match the exact winning attempt
+  const sortedAssessments = [...reqAssessments].sort((a, b) => {
+    const ratioA = Number(a.score) / (Number(a.max_score) || 100);
+    const ratioB = Number(b.score) / (Number(b.max_score) || 100);
+    return ratioB - ratioA;
+  });
+  const bestAssessment = sortedAssessments[0] || null;
+  const bestRatio = bestAssessment
+    ? Number(bestAssessment.score) / (Number(bestAssessment.max_score) || 100)
     : null;
+
+  // Strictly block SELF_CLAIM / RESUME_MENTION from ever counting as VERIFIED evidence
+  const verifiedEvidence = reqEvidence.find(
+    (e) => e.review_status === 'ACCEPTED'
+      && e.evidence_type !== 'SELF_CLAIM'
+      && e.evidence_type !== 'RESUME_MENTION'
+  );
+  const rejectedEvidence = reqEvidence
+    .filter((e) => e.review_status === 'REJECTED')
+    .sort((a, b) => new Date(b.reviewed_at || b.updated_at || b.created_at || 0).getTime() - new Date(a.reviewed_at || a.updated_at || a.created_at || 0).getTime())[0] || null;
+  const pendingEvidence = reqEvidence.find(
+    (e) => ['SUBMITTED', 'UNDER_REVIEW', 'PENDING_REVIEW', 'MORE_INFORMATION_REQUESTED'].includes(e.review_status)
+  ) || null;
+
+  // Separate proof dimension 1: Assessment Performance (never auto-verifies project ownership)
+  const assessmentPerformance = bestAssessment
+    ? {
+        status: bestRatio >= ASSESSMENT_PASS_RATIO ? 'ASSESSED' : bestRatio >= PROVISIONAL_RATIO ? 'ASSESSED' : 'NOT_ASSESSED',
+        passed: bestRatio >= ASSESSMENT_PASS_RATIO,
+        score: Math.round(bestRatio * 10000) / 100,
+        rawScore: Number(bestAssessment.score),
+        maxScore: Number(bestAssessment.max_score) || 100,
+        attemptId: bestAssessment.attempt_id || null,
+        date: bestAssessment.submitted_at || bestAssessment.evaluated_at || bestAssessment.created_at || null,
+        gradingStatus: bestAssessment.grading_status || null,
+      }
+    : {
+        status: 'NOT_ASSESSED',
+        passed: false,
+        score: null,
+        rawScore: null,
+        maxScore: null,
+        attemptId: null,
+        date: null,
+        gradingStatus: null,
+      };
+
+  // Separate proof dimension 2: Project Ownership (never auto-verified by an assessment pass)
+  const projectEvidence = reqEvidence.filter(
+    (e) => String(e.proof_dimension || '').toUpperCase() !== 'ASSESSMENT_PERFORMANCE'
+      && !['PRACTICAL_ASSESSMENT', 'CODING_CHALLENGE', 'SELF_CLAIM', 'RESUME_MENTION'].includes(String(e.evidence_type || '').toUpperCase())
+  );
+  const verifiedProjectEvidence = projectEvidence.find((e) => e.review_status === 'ACCEPTED') || null;
+  const rejectedProjectEvidence = projectEvidence.find((e) => e.review_status === 'REJECTED') || null;
+  const pendingProjectEvidence = projectEvidence.find((e) => ['SUBMITTED', 'UNDER_REVIEW', 'MORE_INFORMATION_REQUESTED'].includes(e.review_status)) || null;
+  const projectOwnership = {
+    status: verifiedProjectEvidence
+      ? 'VERIFIED'
+      : rejectedProjectEvidence && !pendingProjectEvidence
+        ? 'REJECTED'
+        : pendingProjectEvidence
+          ? 'PENDING_REVIEW'
+          : 'NOT_VERIFIED',
+    evidenceId: verifiedProjectEvidence?.id || rejectedProjectEvidence?.id || pendingProjectEvidence?.id || null,
+    evidenceType: verifiedProjectEvidence?.evidence_type || rejectedProjectEvidence?.evidence_type || null,
+    verificationMethod: verifiedProjectEvidence?.verification_method || null,
+    verifiedAt: verifiedProjectEvidence?.reviewed_at || null,
+    reviewer: verifiedProjectEvidence?.reviewer_name || verifiedProjectEvidence?.reviewed_by || null,
+    evidenceCount: projectEvidence.length,
+  };
 
   let proofLevel = 'not_assessed';
   let status = 'missing';
@@ -98,26 +168,48 @@ function computeProofForRequirement(requirement, {
   let maxScore = null;
   let evidenceId = null;
   let assessmentResultId = null;
+  let verificationMethod = null;
+  let verifiedAt = null;
+  let verifiedBy = null;
+  let rejectionReason = null;
 
   if (verifiedEvidence) {
     proofLevel = 'verified';
     status = 'meets';
     reason = `Verified evidence accepted: "${verifiedEvidence.title || verifiedEvidence.evidence_type}" (reviewer-accepted).`;
     evidenceId = verifiedEvidence.id;
+    verificationMethod = verifiedEvidence.verification_method || null;
+    verifiedAt = verifiedEvidence.reviewed_at || null;
+    verifiedBy = verifiedEvidence.reviewed_by || null;
+    if (bestAssessment) {
+      score = Math.round(bestRatio * 10000) / 100;
+      maxScore = 100;
+      assessmentResultId = bestAssessment.attempt_id;
+    }
   } else if (bestRatio !== null && bestRatio >= ASSESSMENT_PASS_RATIO) {
     proofLevel = 'assessed';
     status = 'meets';
     score = bestRatio * 100;
     maxScore = 100;
-    assessmentResultId = reqAssessments[0].attempt_id;
-    reason = `Official assessment passed with ${Math.round(bestRatio * 100)}% (threshold ${ASSESSMENT_PASS_RATIO * 100}%).`;
+    assessmentResultId = bestAssessment.attempt_id;
+    verificationMethod = 'PRACTICAL_ASSESSMENT';
+    reason = `Official assessment passed with ${Math.round(bestRatio * 100)}% (threshold ${ASSESSMENT_PASS_RATIO * 100}%). Project ownership remains separate and requires project evidence.`;
   } else if (bestRatio !== null && bestRatio >= PROVISIONAL_RATIO) {
     proofLevel = 'assessed';
     status = 'partial';
     score = bestRatio * 100;
     maxScore = 100;
-    assessmentResultId = reqAssessments[0].attempt_id;
-    reason = `Official assessment scored ${Math.round(bestRatio * 100)}% — below the 70% pass threshold; partial proof only.`;
+    assessmentResultId = bestAssessment.attempt_id;
+    verificationMethod = 'PRACTICAL_ASSESSMENT';
+    reason = `Official assessment scored ${Math.round(bestRatio * 100)}% — below the ${ASSESSMENT_PASS_RATIO * 100}% pass threshold; partial proof only.`;
+  } else if (rejectedEvidence && !pendingEvidence) {
+    proofLevel = 'rejected';
+    status = 'rejected';
+    evidenceId = rejectedEvidence.id;
+    rejectionReason = rejectedEvidence.reviewer_note || 'Evidence was not accepted by the reviewer.';
+    verifiedAt = rejectedEvidence.reviewed_at || null;
+    verifiedBy = rejectedEvidence.reviewed_by || null;
+    reason = `Submitted evidence was rejected: ${rejectionReason} You may resubmit updated evidence or request an appeal.`;
   } else {
     const targetKey = normalizeSkill(requirement.skill_key || requirement.skillKey || requirement.name);
     const claim = confirmedClaims.find(
@@ -160,6 +252,14 @@ function computeProofForRequirement(requirement, {
     maxScore,
     evidenceId,
     assessmentResultId,
+    assessmentAttemptId: bestAssessment?.attempt_id || null,
+    assessmentPerformance,
+    projectOwnership,
+    verificationMethod,
+    verifiedAt,
+    verifiedBy,
+    rejectionReason,
+    evidenceTypes: [...new Set(reqEvidence.map((e) => e.evidence_type).filter(Boolean))],
     trainable: status === 'trainable',
     reason,
   };
@@ -169,8 +269,9 @@ function computeProofForRequirement(requirement, {
  * Compute and persist proof levels for every checklist item on a target.
  * Called after evidence review, assessment grading, or claim confirmation.
  */
-async function computeTargetSkillProof(dbOrPool, targetId) {
+async function computeTargetSkillProof(dbOrPool, targetId, options = {}) {
   const db = dbOrPool || pool;
+  const viewer = options.viewer || 'candidate';
 
   const targetRes = await db.query(
     `SELECT id, candidate_id, company_id, vacancy_id FROM targets WHERE id = $1`,
@@ -187,12 +288,18 @@ async function computeTargetSkillProof(dbOrPool, targetId) {
   const requirements = reqsRes.rows;
 
   const evidenceRes = await db.query(
-    `SELECT id, requirement_id, review_status, evidence_type, title
-     FROM evidence WHERE target_id = $1 AND review_status != 'WITHDRAWN'`,
+    `SELECT e.id, e.requirement_id, e.review_status, e.evidence_type, e.title,
+            e.proof_dimension, e.visibility, e.verification_method,
+            e.reviewer_note, e.reviewed_by, e.reviewed_at, e.updated_at, e.created_at,
+            NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), '') AS reviewer_name
+     FROM evidence e
+     LEFT JOIN users u ON u.id = e.reviewed_by
+     WHERE e.target_id = $1 AND e.review_status != 'WITHDRAWN'`,
     [targetId]
   );
   const assessmentsRes = await db.query(
-    `SELECT ars.requirement_id, ars.score, ars.max_score, aa.id AS attempt_id, aa.grading_status
+    `SELECT ars.requirement_id, ars.score, ars.max_score, aa.id AS attempt_id,
+            aa.grading_status, aa.submitted_at, aa.evaluated_at, aa.created_at
      FROM assessment_requirement_scores ars
      JOIN assessment_attempts aa ON aa.id = ars.attempt_id
      WHERE aa.target_id = $1 AND aa.status IN ('SUBMITTED', 'GRADED')`,
@@ -211,7 +318,7 @@ async function computeTargetSkillProof(dbOrPool, targetId) {
   // Adjacency check: does the candidate have strong (assessed/verified) proof on any skill?
   const strongSkills = new Set(
     requirements.filter((r) => {
-      const p = computeProofForRequirement(r, { evidence, assessments, confirmedClaims });
+      const p = computeProofForRequirement(r, { evidence, assessments, confirmedClaims, viewer });
       return p.proofLevel === 'verified' || (p.proofLevel === 'assessed' && p.status === 'meets');
     }).map((r) => normalize(r.name))
   );
@@ -225,42 +332,65 @@ async function computeTargetSkillProof(dbOrPool, targetId) {
       evidence,
       assessments,
       confirmedClaims,
+      viewer,
       hasStrongAdjacentEvidence: hasStrongAdjacentEvidence(req.name),
     })
   );
 
-  // Persist upserts + match explanations
-  for (const r of results) {
-    await db.query(
-      `INSERT INTO target_skill_proof
-         (target_id, vacancy_id, requirement_id, skill_name, proof_level, status,
-          score, max_score, evidence_id, assessment_result_id, trainable, reason, computed_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
-       ON CONFLICT (target_id, requirement_id) DO UPDATE SET
-         skill_name = EXCLUDED.skill_name,
-         proof_level = EXCLUDED.proof_level,
-         status = EXCLUDED.status,
-         score = EXCLUDED.score,
-         max_score = EXCLUDED.max_score,
-         evidence_id = EXCLUDED.evidence_id,
-         assessment_result_id = EXCLUDED.assessment_result_id,
-         trainable = EXCLUDED.trainable,
-         reason = EXCLUDED.reason,
-         computed_at = NOW()`,
-      [targetId, target.vacancy_id, r.requirementId, r.skillName, r.proofLevel, r.status,
-        r.score, r.maxScore, r.evidenceId, r.assessmentResultId, r.trainable, r.reason]
-    );
+  // Only persist authoritative target_skill_proof when computing with full candidate-side data
+  if (viewer !== 'company') {
+    for (const r of results) {
+      await db.query(
+        `INSERT INTO target_skill_proof
+           (target_id, vacancy_id, requirement_id, skill_name, proof_level, status,
+            score, max_score, evidence_id, assessment_result_id, assessment_attempt_id,
+            assessment_status, project_ownership_status, verification_method,
+            verified_at, verified_by, rejection_reason, evidence_types, trainable, reason, computed_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::jsonb, $19, $20, NOW())
+         ON CONFLICT (target_id, requirement_id) DO UPDATE SET
+           skill_name = EXCLUDED.skill_name,
+           proof_level = EXCLUDED.proof_level,
+           status = EXCLUDED.status,
+           score = EXCLUDED.score,
+           max_score = EXCLUDED.max_score,
+           evidence_id = EXCLUDED.evidence_id,
+           assessment_result_id = EXCLUDED.assessment_result_id,
+           assessment_attempt_id = EXCLUDED.assessment_attempt_id,
+           assessment_status = EXCLUDED.assessment_status,
+           project_ownership_status = EXCLUDED.project_ownership_status,
+           verification_method = EXCLUDED.verification_method,
+           verified_at = EXCLUDED.verified_at,
+           verified_by = EXCLUDED.verified_by,
+           rejection_reason = EXCLUDED.rejection_reason,
+           evidence_types = EXCLUDED.evidence_types,
+           trainable = EXCLUDED.trainable,
+           reason = EXCLUDED.reason,
+           computed_at = NOW()`,
+        [
+          targetId, target.vacancy_id, r.requirementId, r.skillName, r.proofLevel, r.status,
+          r.score, r.maxScore, r.evidenceId, r.assessmentResultId, r.assessmentAttemptId || null,
+          r.assessmentPerformance?.status || 'NOT_ASSESSED',
+          r.projectOwnership?.status || 'NOT_VERIFIED',
+          r.verificationMethod || null,
+          r.verifiedAt || null,
+          r.verifiedBy || null,
+          r.rejectionReason || null,
+          JSON.stringify(r.evidenceTypes || []),
+          r.trainable, r.reason,
+        ]
+      );
 
-    await db.query(
-      `INSERT INTO match_explanations
-         (target_id, vacancy_id, requirement_id, proof_level, reason, evidence_reference, interview_focus, generated_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'rules')`,
-      [targetId, target.vacancy_id, r.requirementId, r.proofLevel, r.reason,
-        r.evidenceId ? `evidence:${r.evidenceId}` : (r.assessmentResultId ? `assessment:${r.assessmentResultId}` : null),
-        r.status === 'partial' || r.status === 'trainable'
-          ? `Validate "${r.skillName}" through a practical task in the interview`
-          : null]
-    );
+      await db.query(
+        `INSERT INTO match_explanations
+           (target_id, vacancy_id, requirement_id, proof_level, reason, evidence_reference, interview_focus, generated_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'rules')`,
+        [targetId, target.vacancy_id, r.requirementId, r.proofLevel, r.reason,
+          r.evidenceId ? `evidence:${r.evidenceId}` : (r.assessmentResultId ? `assessment:${r.assessmentResultId}` : null),
+          r.status === 'partial' || r.status === 'trainable' || r.status === 'rejected'
+            ? `Validate "${r.skillName}" through a practical task in the interview`
+            : null]
+      );
+    }
   }
 
   return { targetId, vacancyId: target.vacancy_id, skills: results };

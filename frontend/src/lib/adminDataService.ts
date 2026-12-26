@@ -707,7 +707,9 @@ class AdminDataStore {
     asm.reviewNotes = note;
 
     this.persist('assessments', this.assessments);
-    api.put(`/admin/assessments/${assessmentId}/status`, { status: newStatus, adminName, adminRole, note }).catch(() => {});
+    api.put(`/admin/assessments/${assessmentId}/status`, { status: newStatus, adminName, adminRole, note }).catch((err) => {
+      console.warn('Admin assessment status endpoint unavailable:', err?.response?.data?.error || err?.message);
+    });
 
     this.logAudit({
       actor: adminName,
@@ -743,7 +745,9 @@ class AdminDataStore {
     user.governanceNotes = note || user.governanceNotes;
 
     this.persist('users', this.users);
-    api.put(`/admin/users/${userId}/status`, { status: newStatus, adminName, adminRole, note }).catch(() => {});
+    api.patch(`/admin/users/${userId}/status`, { status: newStatus, adminName, adminRole, note }).catch((err) => {
+      console.warn('Admin user status sync failed:', err?.response?.data?.error || err?.message);
+    });
 
     this.logAudit({
       actor: adminName,

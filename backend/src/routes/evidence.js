@@ -491,13 +491,16 @@ router.get('/targets/:targetId', async (req, res) => {
 
     const [evidenceRes, coverage] = await Promise.all([
       pool.query(
-        `SELECT e.id, e.requirement_id, e.evidence_type, e.title, e.description,
+        `SELECT e.id, e.requirement_id, e.evidence_type, e.proof_dimension, e.visibility,
+                e.verification_method, e.title, e.description,
                 e.external_url, e.file_url, e.file_hash, e.review_status,
-                e.reviewer_note, e.submitted_at, e.reviewed_at,
+                e.reviewer_note, e.integrity_signals, e.submitted_at, e.reviewed_at,
                 r.name AS requirement_name, r.importance, r.requirement_type
          FROM evidence e
          JOIN requirements r ON r.id = e.requirement_id
          WHERE e.target_id = $1
+           AND e.review_status != 'WITHDRAWN'
+           AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
          ORDER BY e.created_at DESC`,
         [targetId]
       ),
@@ -517,88 +520,29 @@ router.get('/targets/:targetId', async (req, res) => {
 
 // POST /api/evidence/items/:evidenceId/review — Recruiter reviews submitted evidence
 router.post('/items/:evidenceId/review', async (req, res) => {
-  const cid = req.companyMembership.company_id;
   const { evidenceId } = req.params;
-  const { decision, reviewerNote } = req.body;
+  const { decision, reviewerNote, verificationMethod } = req.body;
+  const { reviewEvidenceDecision } = require('../services/skillVerificationService');
 
-  const validDecisions = ['ACCEPTED', 'LIMITED', 'REJECTED', 'MORE_INFORMATION_REQUESTED'];
-  if (!decision || !validDecisions.includes(decision.toUpperCase())) {
-    return res.status(400).json({
-      error: `Decision must be one of [${validDecisions.join(', ')}]`,
-    });
-  }
-
-  const normalizedDecision = decision.toUpperCase();
-
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-
-    // 1. Verify evidence belongs to recruiter's company
-    const evRes = await client.query(
-      `SELECT e.id, e.target_id, e.company_id, e.title, e.requirement_id
-       FROM evidence e
-       WHERE e.id = $1 AND e.company_id = $2`,
-      [evidenceId, cid]
-    );
-
-    if (evRes.rowCount === 0) {
-      await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'Evidence record not found or access denied.' });
-    }
-    const ev = evRes.rows[0];
-
-    // 2. Update review status
-    await client.query(
-      `UPDATE evidence
-       SET review_status = $1,
-           reviewed_by = $2,
-           reviewed_at = NOW(),
-           reviewer_note = $3,
-           updated_at = NOW()
-       WHERE id = $4`,
-      [normalizedDecision, req.user.id, reviewerNote || null, evidenceId]
-    );
-
-    // 3. Insert Audit Log
-    const auditAction = `EVIDENCE_${normalizedDecision}`;
-    await client.query(
-      `INSERT INTO audit_logs (company_id, actor_user_id, actor_role, action, entity_type, entity_id, old_status, new_status, reason, metadata, old_value, new_value)
-       VALUES ($1, $2, $3, $4, 'Evidence', $5, $6, $7, $8, $9, $10, $11)`,
-      [
-        cid,
-        req.user.id,
-        req.companyMembership.member_role || 'RECRUITER',
-        auditAction,
-        evidenceId,
-        ev.review_status,
-        normalizedDecision,
-        reviewerNote || `Recruiter reviewed evidence item: ${normalizedDecision}`,
-        JSON.stringify({ targetId: ev.target_id, requirementId: ev.requirement_id, decision: normalizedDecision }),
-        JSON.stringify({ review_status: ev.review_status }),
-        JSON.stringify({ review_status: normalizedDecision, reviewer_note: reviewerNote || null }),
-      ]
-    );
-
-    await client.query('COMMIT');
-
-    // 4. Recompute coverage snapshot
-    let coverage = null;
-    if (ev.target_id) {
-      coverage = await recomputeTargetCoverage(pool, ev.target_id);
-    }
-
+    const result = await reviewEvidenceDecision(evidenceId, req.user, {
+      companyMembership: req.companyMembership,
+      decision,
+      verificationMethod: verificationMethod || null,
+      reviewerNote: reviewerNote || null,
+    });
     return res.json({
-      message: `Evidence decision recorded: ${normalizedDecision}`,
-      decision: normalizedDecision,
-      coverage,
+      message: `Evidence decision recorded: ${result.evidence.review_status}`,
+      decision: result.evidence.review_status,
+      evidence: result.evidence,
+      coverage: result.coverage,
     });
   } catch (err) {
-    try { await client.query('ROLLBACK'); } catch (_) {}
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ error: err.message, code: err.code });
+    }
     console.error('Evidence review error:', err);
     return res.status(500).json({ error: 'Failed to record evidence review' });
-  } finally {
-    client.release();
   }
 });
 

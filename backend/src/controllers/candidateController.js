@@ -115,7 +115,9 @@ async function getCandidateDetail(req, res) {
         `SELECT ev.*, req.name AS requirement_name, req.category, req.req_type, req.priority, req.proficiency
          FROM evidence ev
          JOIN requirements req ON req.id = ev.requirement_id
-         WHERE ev.application_id = $1 ORDER BY req.priority DESC`,
+         WHERE ev.application_id = $1
+           AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
+         ORDER BY req.priority DESC`,
         [appId]
       ),
       pool.query(
@@ -145,14 +147,18 @@ async function getCandidateDetail(req, res) {
       const tgt = tgtRes.rows[0];
       const [tgtEvRes, tgtProof] = await Promise.all([
         pool.query(
-          `SELECT ev.*, req.name AS requirement_name, req.category, req.req_type, req.priority, req.proficiency
+          `SELECT ev.*, req.name AS requirement_name, req.category, req.req_type, req.priority, req.proficiency,
+                  NULLIF(TRIM(CONCAT(COALESCE(u.first_name, ''), ' ', COALESCE(u.last_name, ''))), '') AS reviewer_name
            FROM evidence ev
            LEFT JOIN requirements req ON req.id = ev.requirement_id
-           WHERE ev.target_id = $1 AND ev.review_status != 'WITHDRAWN'
+           LEFT JOIN users u ON u.id = ev.reviewed_by
+           WHERE ev.target_id = $1
+             AND ev.review_status != 'WITHDRAWN'
+             AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
            ORDER BY ev.created_at DESC`,
           [tgt.id]
         ),
-        computeTargetSkillProof(pool, tgt.id).catch(() => ({ skills: [] })),
+        computeTargetSkillProof(pool, tgt.id, { viewer: 'company' }).catch(() => ({ skills: [] })),
       ]);
 
       return res.json({
@@ -174,7 +180,7 @@ async function getCandidateDetail(req, res) {
         [app.candidate_id, app.role_id]
       );
       if (targetRes.rows[0]) {
-        const proof = await computeTargetSkillProof(pool, targetRes.rows[0].id);
+        const proof = await computeTargetSkillProof(pool, targetRes.rows[0].id, { viewer: 'company' });
         skillProof = proof?.skills || [];
       }
     } catch (_) {
@@ -268,6 +274,7 @@ async function getCandidateEvidence(req, res) {
        JOIN requirements req ON req.id = ev.requirement_id
        JOIN applications a ON a.id = ev.application_id
        WHERE ev.application_id = $1 AND a.company_id = $2
+         AND COALESCE(ev.visibility, 'SHARED') != 'PRIVATE'
        ORDER BY req.priority DESC, req.category`,
       [appId, companyId]
     );

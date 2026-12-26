@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck, Menu } from 'lucide-react';
+import Link from 'next/link';
+import { ShieldCheck, Menu, Bell } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRealtime, useRealtimeEvent } from '@/contexts/RealtimeContext';
+import api from '@/lib/api';
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/company': 'Dashboard Overview',
@@ -39,7 +42,29 @@ interface TopbarProps {
 
 export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
   const pathname = usePathname();
-  const { company } = useAuth();
+  const { company, user } = useAuth();
+  const { status: realtimeStatus } = useRealtime();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadUnread = useCallback(() => {
+    if (!user?.id) return;
+    api.get('/reports/notifications')
+      .then((res) => {
+        if (typeof res.data?.unreadCount === 'number') {
+          setUnreadCount(res.data.unreadCount);
+        } else {
+          const list = Array.isArray(res.data?.notifications) ? res.data.notifications : [];
+          setUnreadCount(list.filter((n: { read?: boolean }) => !n.read).length);
+        }
+      })
+      .catch(() => {});
+  }, [user?.id]);
+
+  useEffect(() => {
+    loadUnread();
+  }, [loadUnread, pathname]);
+
+  useRealtimeEvent('notification', () => loadUnread());
 
   const mappedTitle = BREADCRUMB_MAP[pathname];
   const candidateDetailMatch = pathname.match(/^\/company\/candidates\/(c\d+|[\w-]+)$/);
@@ -108,24 +133,80 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
 
       {/* Utilities (Right) */}
       <div className="flex items-center gap-2" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
-        {/* Connected Sync Indicator */}
-        <div
-          className="flex items-center gap-1.5"
+        {/* Live SSE Connection Indicator */}
+        {(() => {
+          const isLive = realtimeStatus === 'connected';
+          const isReconnecting = realtimeStatus === 'connecting' || realtimeStatus === 'reconnecting';
+          const dotColor = isLive ? '#10b981' : isReconnecting ? '#f59e0b' : '#94a3b8';
+          const textColor = isLive ? '#059669' : isReconnecting ? '#b45309' : '#64748b';
+          const label = isLive ? 'Live' : isReconnecting ? 'Syncing…' : 'Offline';
+          return (
+            <div
+              className="flex items-center gap-1.5"
+              title={`Real-time updates: ${label}`}
+              style={{
+                background: '#f8fafc',
+                border: '1px solid var(--border)',
+                borderRadius: '99px',
+                padding: '4px 10px',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: dotColor, display: 'inline-block' }} />
+              <span className="topbar-hide-mobile" style={{ color: textColor, fontWeight: 700 }}>{label}</span>
+            </div>
+          );
+        })()}
+
+        {/* Notifications Bell with live unread counter */}
+        <Link
+          href="/company/notifications"
+          aria-label="Notifications"
+          title="Notifications"
           style={{
-            background: '#f8fafc',
+            position: 'relative',
+            width: 32,
+            height: 32,
+            borderRadius: '50%',
+            background: '#ffffff',
             border: '1px solid var(--border)',
-            borderRadius: '99px',
-            padding: '4px 10px',
-            fontSize: '11px',
-            fontWeight: 600,
-            color: 'var(--text-secondary)',
-            whiteSpace: 'nowrap',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#475569',
+            textDecoration: 'none',
             flexShrink: 0,
           }}
         >
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
-          <span className="topbar-hide-mobile" style={{ color: '#059669', fontWeight: 700 }}>Connected</span>
-        </div>
+          <Bell size={15} />
+          {unreadCount > 0 && (
+            <span
+              style={{
+                position: 'absolute',
+                top: -2,
+                right: -2,
+                minWidth: 16,
+                height: 16,
+                padding: '0 4px',
+                borderRadius: '99px',
+                background: '#ef4444',
+                color: '#fff',
+                fontSize: 9.5,
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                border: '2px solid #ffffff',
+              }}
+            >
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          )}
+        </Link>
 
         {/* Company Verification Status Pill */}
         {(() => {

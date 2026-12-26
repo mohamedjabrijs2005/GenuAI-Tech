@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { ShieldCheck, Bell, User, CheckCircle2, Menu } from 'lucide-react';
+import { ShieldCheck, Bell, CheckCircle2, Menu } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRealtime, useRealtimeEvent } from '@/contexts/RealtimeContext';
 import api from '@/lib/api';
 
 const BREADCRUMB_MAP: Record<string, string> = {
@@ -32,7 +33,7 @@ interface CandidateTopbarProps {
 export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps) {
   const pathname = usePathname();
   const { user } = useAuth();
-  const [syncTime, setSyncTime] = useState<string>('');
+  const { status: realtimeStatus, lastEventAt } = useRealtime();
   const [profileCompletion, setProfileCompletion] = useState<number | null>(null);
   const [unreadNotifsCount, setUnreadNotifsCount] = useState<number>(0);
 
@@ -51,16 +52,20 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
     else title = 'Candidate Workspace';
   }
 
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setSyncTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-    };
-    updateTime();
-    const timer = setInterval(updateTime, 10000);
+  const loadNotifs = useCallback(() => {
+    if (!user?.id) return;
+    api
+      .get('/candidate-portal/notifications')
+      .then((res) => {
+        const list = res.data?.notifications || [];
+        setUnreadNotifsCount(list.filter((n: { is_read?: boolean }) => !n.is_read).length);
+      })
+      .catch(() => {});
+  }, [user?.id]);
 
-    // Fetch profile completion & notifications
+  useEffect(() => {
     let isMounted = true;
+    if (!user?.id) return;
     api
       .get('/candidate-portal/profile')
       .then((res) => {
@@ -71,20 +76,19 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
       })
       .catch(() => {});
 
-    api
-      .get('/candidate-portal/notifications')
-      .then((res) => {
-        if (!isMounted) return;
-        const list = res.data?.notifications || [];
-        setUnreadNotifsCount(list.filter((n: any) => !n.is_read).length);
-      })
-      .catch(() => {});
+    loadNotifs();
 
     return () => {
       isMounted = false;
-      clearInterval(timer);
     };
-  }, [pathname]);
+  }, [pathname, user?.id, loadNotifs]);
+
+  useRealtimeEvent('notification', () => loadNotifs());
+  useRealtimeEvent('evidence:updated', () => loadNotifs());
+
+  const syncTime = lastEventAt
+    ? new Date(lastEventAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : '';
 
   return (
     <header className="topbar">
@@ -129,28 +133,42 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
 
       {/* Right: status & profile actions */}
       <div className="flex items-center gap-2" style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
-        {/* Connected state & sync timestamp */}
-        <div
-          className="flex items-center gap-1.5"
-          style={{
-            background: '#f8fafc',
-            border: '1px solid var(--border)',
-            borderRadius: '99px',
-            padding: '4px 10px',
-            fontSize: '11px',
-            fontWeight: 600,
-            color: 'var(--text-secondary)',
-            whiteSpace: 'nowrap',
-            flexShrink: 0,
-          }}
-        >
-          <span className="badge-dot" style={{ background: '#10b981', width: 6, height: 6 }} />
-          <span style={{ color: '#059669', fontWeight: 700 }}>Connected</span>
-          <span className="topbar-hide-mobile" style={{ opacity: 0.4 }}>·</span>
-          <span className="topbar-hide-mobile" style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', fontSize: 10.5 }}>
-            Last sync: {syncTime || 'Just now'}
-          </span>
-        </div>
+        {/* Live SSE Connection State */}
+        {(() => {
+          const isLive = realtimeStatus === 'connected';
+          const isReconnecting = realtimeStatus === 'connecting' || realtimeStatus === 'reconnecting';
+          const dotColor = isLive ? '#10b981' : isReconnecting ? '#f59e0b' : '#94a3b8';
+          const textColor = isLive ? '#059669' : isReconnecting ? '#b45309' : '#64748b';
+          const label = isLive ? 'Live' : isReconnecting ? 'Syncing…' : 'Offline';
+          return (
+            <div
+              className="flex items-center gap-1.5"
+              title={`Real-time stream: ${label}`}
+              style={{
+                background: '#f8fafc',
+                border: '1px solid var(--border)',
+                borderRadius: '99px',
+                padding: '4px 10px',
+                fontSize: '11px',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              <span className="badge-dot" style={{ background: dotColor, width: 6, height: 6 }} />
+              <span style={{ color: textColor, fontWeight: 700 }}>{label}</span>
+              {syncTime && (
+                <>
+                  <span className="topbar-hide-mobile" style={{ opacity: 0.4 }}>·</span>
+                  <span className="topbar-hide-mobile" style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', fontSize: 10.5 }}>
+                    Event: {syncTime}
+                  </span>
+                </>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Profile completion pill */}
         {profileCompletion !== null && (

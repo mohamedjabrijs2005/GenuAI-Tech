@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShieldCheck, CheckCircle2, Sparkles, AlertCircle, Clock } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Sparkles, AlertCircle, Clock, XCircle } from 'lucide-react';
 import type { SkillProofItem } from '@/lib/skillProof';
 
 export type { SkillProofItem };
@@ -47,6 +47,15 @@ export function getProofBadgeConfig(item: SkillProofItem) {
       icon: CheckCircle2,
     };
   }
+  if (level === 'rejected' || status === 'rejected') {
+    return {
+      label: 'Rejected',
+      bg: '#fff1f2',
+      color: '#be123c',
+      border: '#fecdd3',
+      icon: XCircle,
+    };
+  }
   if (level === 'claimed') {
     return {
       label: 'Claimed',
@@ -66,10 +75,10 @@ export function getProofBadgeConfig(item: SkillProofItem) {
     };
   }
   return {
-    label: 'Missing Proof',
-    bg: '#fef2f2',
-    color: '#b91c1c',
-    border: '#fecaca',
+    label: level === 'not_assessed' ? 'Not Assessed' : 'Missing Proof',
+    bg: '#f8fafc',
+    color: '#475569',
+    border: '#cbd5e1',
     icon: AlertCircle,
   };
 }

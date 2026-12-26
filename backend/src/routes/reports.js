@@ -177,20 +177,69 @@ router.get('/notifications', async (req, res) => {
        ORDER BY created_at DESC LIMIT 50`,
       [userId, companyId]
     );
-    return res.json({ notifications: result.rows });
+    const unreadCount = result.rows.filter((n) => !n.read).length;
+    return res.json({ notifications: result.rows, unreadCount });
   } catch (err) {
     console.error('Notifications error:', err);
     return res.status(500).json({ error: 'Failed to fetch notifications' });
   }
 });
 
-// PATCH /api/reports/notifications/:id/read
+// PATCH /api/reports/notifications/:id/read (tenant & user scoped)
 router.patch('/notifications/:id/read', async (req, res) => {
   try {
-    await pool.query('UPDATE notifications SET read = TRUE WHERE id = $1', [req.params.id]);
-    return res.json({ message: 'Marked as read' });
+    const companyId = req.companyMembership.company_id;
+    const userId = req.user.id;
+    const result = await pool.query(
+      `UPDATE notifications
+       SET read = TRUE
+       WHERE id = $1 AND (user_id = $2 OR company_id = $3)
+       RETURNING id, read`,
+      [req.params.id, userId, companyId]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Notification not found' });
+    }
+    return res.json({ message: 'Marked as read', notification: result.rows[0] });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to mark as read' });
+  }
+});
+
+// POST /api/reports/notifications/mark-all-read (tenant & user scoped)
+router.post('/notifications/mark-all-read', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const userId = req.user.id;
+    const result = await pool.query(
+      `UPDATE notifications
+       SET read = TRUE
+       WHERE read = FALSE AND (user_id = $1 OR company_id = $2)`,
+      [userId, companyId]
+    );
+    return res.json({ message: 'All notifications marked as read', updatedCount: result.rowCount || 0 });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to mark all notifications as read' });
+  }
+});
+
+// DELETE /api/reports/notifications/:id (tenant & user scoped)
+router.delete('/notifications/:id', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const userId = req.user.id;
+    const result = await pool.query(
+      `DELETE FROM notifications
+       WHERE id = $1 AND (user_id = $2 OR company_id = $3)
+       RETURNING id`,
+      [req.params.id, userId, companyId]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Notification not found' });
+    }
+    return res.json({ message: 'Notification dismissed', id: result.rows[0].id });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to dismiss notification' });
   }
 });
 

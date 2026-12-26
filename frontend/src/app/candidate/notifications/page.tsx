@@ -1,25 +1,23 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 import {
   Bell,
-  CheckCircle2,
-  Clock,
   ArrowRight,
-  ExternalLink,
-  Shield,
-  Info,
+  RefreshCw,
 } from 'lucide-react';
 import api from '@/lib/api';
+import { useRealtime, useRealtimeEvent } from '@/contexts/RealtimeContext';
 
 export default function CandidateNotificationsPage() {
+  const { status: realtimeStatus } = useRealtime();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchNotifications = () => {
-    setLoading(true);
+  const fetchNotifications = useCallback((showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     api
       .get('/candidate-portal/notifications')
       .then((res) => {
@@ -29,13 +27,17 @@ export default function CandidateNotificationsPage() {
         console.error('Failed to load notifications:', err);
       })
       .finally(() => {
-        setLoading(false);
+        if (showSpinner) setLoading(false);
       });
-  };
+  }, []);
 
   useEffect(() => {
-    fetchNotifications();
-  }, []);
+    fetchNotifications(true);
+  }, [fetchNotifications]);
+
+  useRealtimeEvent('notification', () => fetchNotifications(false));
+  useRealtimeEvent('evidence:updated', () => fetchNotifications(false));
+  useRealtimeEvent('appeal:updated', () => fetchNotifications(false));
 
   const handleMarkAsRead = async (id: string) => {
     try {
@@ -85,28 +87,37 @@ export default function CandidateNotificationsPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: '#fef3c7',
-                border: '1px solid #fde68a',
+                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#fef3c7',
+                border: realtimeStatus === 'connected' ? '1px solid #a7f3d0' : '1px solid #fde68a',
                 fontSize: 11,
                 fontWeight: 700,
-                color: '#b45309',
+                color: realtimeStatus === 'connected' ? '#059669' : '#b45309',
                 textTransform: 'uppercase',
               }}
             >
-              In-App Notification Stream
+              {realtimeStatus === 'connected' ? 'Live Notification Stream' : 'Notification Stream'}
             </span>
           }
           title="Notifications"
           action={
-            unreadCount > 0 ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button
-                onClick={handleMarkAllAsRead}
+                onClick={() => fetchNotifications(true)}
                 className="btn btn-secondary"
-                style={{ fontSize: 12, padding: '6px 14px' }}
+                style={{ fontSize: 12, padding: '6px 12px', display: 'flex', alignItems: 'center', gap: 5 }}
               >
-                Mark All Read ({unreadCount})
+                <RefreshCw size={12} /> Refresh
               </button>
-            ) : undefined
+              {unreadCount > 0 && (
+                <button
+                  onClick={handleMarkAllAsRead}
+                  className="btn btn-secondary"
+                  style={{ fontSize: 12, padding: '6px 14px' }}
+                >
+                  Mark All Read ({unreadCount})
+                </button>
+              )}
+            </div>
           }
         />
       </div>

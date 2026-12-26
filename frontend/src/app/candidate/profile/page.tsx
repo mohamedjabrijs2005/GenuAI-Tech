@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 import { CandidateResumePanel } from '@/components/features/CandidateResumePanel';
+import { CandidateSkillProfilePanel } from '@/components/features/CandidateSkillProfilePanel';
 import {
   User,
   Mail,
@@ -350,6 +351,9 @@ export default function CandidateProfilePage() {
 
       {/* Resume Upload & Parsed Skill Confirmation */}
       <CandidateResumePanel />
+
+      {/* Centralized Skill Verification Profile */}
+      <CandidateSkillProfilePanel />
 
       {/* Form Area */}
       <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

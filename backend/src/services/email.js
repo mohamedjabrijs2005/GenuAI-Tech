@@ -480,7 +480,7 @@ function vacancyApprovedNotificationTemplate({ companyUserName, vacancyTitle, co
       <p style="margin:0;color:rgba(255,255,255,0.6);font-size:13px;">Company: <strong style="color:#ffffff;">${companyName || 'Your Organization'}</strong> • Status: <strong style="color:#22c55e;">APPROVED</strong></p>
     </div>
     <p style="margin:0 0 20px;color:rgba(255,255,255,0.75);">Your vacancy is now eligible for publishing. Once published, qualified candidates can discover and target it.</p>
-    ${buttonHtml('Publish Vacancy Now', actionUrl || `${getAppBaseUrl()}/dashboard/vacancies`)}
+    ${buttonHtml('Publish Vacancy Now', actionUrl || `${getAppBaseUrl()}/company/vacancies`)}
   `);
 }
 
@@ -494,7 +494,7 @@ function vacancyPublishedNotificationTemplate({ companyUserName, vacancyTitle, c
       <p style="margin:0;color:rgba(255,255,255,0.6);font-size:13px;">Organization: <strong style="color:#ffffff;">${companyName || 'Your Organization'}</strong></p>
     </div>
     <p style="margin:0 0 20px;color:rgba(255,255,255,0.75);">Candidates can now view transparent competency requirements, target this role, and submit objective evidence.</p>
-    ${buttonHtml('Open Vacancy Dashboard', actionUrl || `${getAppBaseUrl()}/dashboard/vacancies`)}
+    ${buttonHtml('Open Vacancy Dashboard', actionUrl || `${getAppBaseUrl()}/company/vacancies`)}
   `);
 }
 

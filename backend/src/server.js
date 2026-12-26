@@ -28,6 +28,8 @@ const { router: shortlistRoutes } = require('./routes/shortlist');
 const { router: skillClaimRoutes, companyRouter: companySkillClaimRoutes } = require('./routes/skillClaims');
 const { router: resumeRoutes } = require('./routes/resumes');
 const { router: candidateVacancyRoutes } = require('./routes/candidateVacancies');
+const eventsRoutes = require('./routes/events');
+const realtime = require('./services/realtimeService');
 
 const { requestLogger } = require('./middleware/requestLogger');
 const { sendSuccess, sendError } = require('./utils/apiResponse');
@@ -109,6 +111,7 @@ app.use('/api/company/skill-claims', companySkillClaimRoutes);
 app.use('/api/candidate/skill-claims', skillClaimRoutes);
 app.use('/api/candidate/resumes', resumeRoutes);
 app.use('/api/candidate/vacancies', candidateVacancyRoutes);
+app.use('/api/events', eventsRoutes);
 
 // Health check
 app.get('/', (req, res) => {
@@ -117,6 +120,8 @@ app.get('/', (req, res) => {
 
 app.get('/api/health', async (req, res) => {
   let db = 'down';
+  let migrationVersion = null;
+  let migrationCount = null;
   let timeoutId;
   try {
     const pool = require('./database/pool');
@@ -128,6 +133,20 @@ app.get('/api/health', async (req, res) => {
       timeoutPromise,
     ]);
     db = 'ok';
+    try {
+      const migRes = await pool.query(
+        'SELECT version FROM schema_migrations ORDER BY applied_at DESC'
+      );
+      migrationCount = migRes.rowCount || 0;
+      if (migrationCount > 0) {
+        const nums = migRes.rows
+          .map((r) => parseInt(String(r.version || '').replace(/\D/g, ''), 10))
+          .filter((n) => Number.isFinite(n));
+        migrationVersion = nums.length > 0 ? Math.max(...nums) : null;
+      }
+    } catch (_) {
+      // schema_migrations may not exist yet before first migrate
+    }
   } catch (_) {
     db = 'down';
   } finally {
@@ -136,6 +155,12 @@ app.get('/api/health', async (req, res) => {
   return res.status(200).json({
     status: 'ok',
     db,
+    database: db === 'ok' ? 'connected' : 'disconnected',
+    migrationVersion,
+    migrationCount,
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString(),
+    realtimeConnections: realtime.getStats().totalConnections,
     commit: process.env.RENDER_GIT_COMMIT || 'dev',
   });
 });

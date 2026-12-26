@@ -5,6 +5,11 @@ const {
   createSkillClaimsValidator,
   claimIdValidator,
   targetIdProofValidator,
+  candidateIdParamValidator,
+  submitSkillEvidenceValidator,
+  verifyEvidenceValidator,
+  createAppealValidator,
+  resolveAppealValidator,
 } = require('../validators/skillClaimValidator');
 
 const router = express.Router();
@@ -12,7 +17,11 @@ const router = express.Router();
 router.use(authenticate, requireCandidate);
 
 router.get('/', skillClaimController.listClaims);
+router.get('/profile', skillClaimController.getCandidateSkillProfile);
 router.post('/', createSkillClaimsValidator, skillClaimController.createClaims);
+router.post('/evidence', submitSkillEvidenceValidator, skillClaimController.submitSkillEvidence);
+router.post('/evidence/:evidenceId/appeal', createAppealValidator, skillClaimController.createAppeal);
+router.get('/appeals', skillClaimController.listCandidateAppeals);
 router.patch('/:claimId/confirm', claimIdValidator, skillClaimController.confirmClaim);
 router.delete('/:claimId', claimIdValidator, skillClaimController.withdrawClaim);
 router.get('/targets/:targetId/proof', targetIdProofValidator, skillClaimController.getTargetProof);
@@ -20,5 +29,9 @@ router.get('/targets/:targetId/proof', targetIdProofValidator, skillClaimControl
 const companyRouter = express.Router();
 companyRouter.use(authenticate, requireCompany);
 companyRouter.get('/targets/:targetId/proof', targetIdProofValidator, skillClaimController.getCompanyTargetProof);
+companyRouter.get('/candidates/:candidateId/profile', candidateIdParamValidator, skillClaimController.getCompanyCandidateSkillProfile);
+companyRouter.post('/evidence/:evidenceId/verify', verifyEvidenceValidator, skillClaimController.verifyEvidence);
+companyRouter.get('/appeals', skillClaimController.listCompanyAppeals);
+companyRouter.post('/appeals/:appealId/resolve', resolveAppealValidator, skillClaimController.resolveAppeal);
 
 module.exports = { router, companyRouter };

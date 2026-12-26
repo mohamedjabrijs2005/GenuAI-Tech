@@ -63,6 +63,8 @@ async function getTargetProof(req, res) {
   }
 }
 
+const skillVerificationService = require('../services/skillVerificationService');
+
 async function getCompanyTargetProof(req, res) {
   try {
     const companyId = req.companyMembership.company_id;
@@ -77,6 +79,122 @@ async function getCompanyTargetProof(req, res) {
   }
 }
 
+async function getCandidateSkillProfile(req, res) {
+  try {
+    const profile = await skillVerificationService.getCandidateSkillProfile(req.candidateId, { viewer: 'candidate' });
+    return sendSuccess(res, profile);
+  } catch (err) {
+    console.error('Candidate skill profile error:', err);
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to load skill profile', code: err.code || 'PROFILE_ERROR' });
+  }
+}
+
+async function submitSkillEvidence(req, res) {
+  try {
+    const evidence = await skillVerificationService.submitSkillEvidence(req.candidateId, req.user, req.body);
+    return sendSuccess(res, {
+      evidence,
+      message: 'Evidence submitted for verification review.',
+    }, 201);
+  } catch (err) {
+    console.error('Submit skill evidence error:', err);
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to submit evidence', code: err.code || 'EVIDENCE_ERROR' });
+  }
+}
+
+async function createAppeal(req, res) {
+  try {
+    const appeal = await skillVerificationService.createVerificationAppeal(
+      req.params.evidenceId,
+      req.candidateId,
+      req.user,
+      { reason: req.body.reason, supportingUrl: req.body.supportingUrl }
+    );
+    return sendSuccess(res, { appeal, message: 'Appeal submitted for reviewer reconsideration.' }, 201);
+  } catch (err) {
+    console.error('Create verification appeal error:', err);
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to submit appeal', code: err.code || 'APPEAL_ERROR' });
+  }
+}
+
+async function listCandidateAppeals(req, res) {
+  try {
+    const appeals = await skillVerificationService.listCandidateAppeals(req.candidateId);
+    return sendSuccess(res, { appeals });
+  } catch (err) {
+    console.error('List candidate appeals error:', err);
+    return sendError(res, { statusCode: 500, error: 'Failed to load appeals' });
+  }
+}
+
+async function getCompanyCandidateSkillProfile(req, res) {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const profile = await skillVerificationService.getCandidateSkillProfile(req.params.candidateId, {
+      viewer: 'company',
+      companyId,
+    });
+    return sendSuccess(res, profile);
+  } catch (err) {
+    console.error('Company candidate skill profile error:', err);
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to load candidate skill profile', code: err.code || 'PROFILE_ERROR' });
+  }
+}
+
+async function verifyEvidence(req, res) {
+  try {
+    const result = await skillVerificationService.reviewEvidenceDecision(
+      req.params.evidenceId,
+      req.user,
+      {
+        companyMembership: req.companyMembership,
+        decision: req.body.decision,
+        verificationMethod: req.body.verificationMethod || null,
+        reviewerNote: req.body.reviewerNote || null,
+      }
+    );
+    return sendSuccess(res, {
+      ...result,
+      message: `Evidence decision recorded: ${result.evidence.review_status}`,
+    });
+  } catch (err) {
+    console.error('Verify evidence error:', err);
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to record verification decision', code: err.code || 'VERIFICATION_ERROR' });
+  }
+}
+
+async function listCompanyAppeals(req, res) {
+  try {
+    const appeals = await skillVerificationService.listCompanyAppeals(req.companyMembership.company_id);
+    return sendSuccess(res, { appeals });
+  } catch (err) {
+    console.error('List company appeals error:', err);
+    return sendError(res, { statusCode: 500, error: 'Failed to load verification appeals' });
+  }
+}
+
+async function resolveAppeal(req, res) {
+  try {
+    const result = await skillVerificationService.resolveVerificationAppeal(
+      req.params.appealId,
+      req.user,
+      {
+        companyMembership: req.companyMembership,
+        decision: req.body.decision,
+        resolutionNote: req.body.resolutionNote,
+        verificationMethod: req.body.verificationMethod || null,
+      }
+    );
+    return sendSuccess(res, {
+      ...result,
+      message: `Appeal resolved: ${result.appeal.status}`,
+    });
+  } catch (err) {
+    console.error('Resolve appeal error:', err);
+    return sendError(res, { statusCode: err.statusCode || 500, error: err.message || 'Failed to resolve appeal', code: err.code || 'APPEAL_ERROR' });
+  }
+}
+
 module.exports = {
   listClaims,
   createClaims,
@@ -84,4 +202,12 @@ module.exports = {
   withdrawClaim,
   getTargetProof,
   getCompanyTargetProof,
+  getCandidateSkillProfile,
+  submitSkillEvidence,
+  createAppeal,
+  listCandidateAppeals,
+  getCompanyCandidateSkillProfile,
+  verifyEvidence,
+  listCompanyAppeals,
+  resolveAppeal,
 };

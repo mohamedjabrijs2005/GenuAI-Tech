@@ -39,6 +39,7 @@ const REQUIRED_TABLES = [
   'pilot_feedback',
   'skills',
   'skill_aliases',
+  'skill_verification_appeals',
   'schema_migrations'
 ];
 
@@ -59,7 +60,13 @@ const REQUIRED_COLUMNS = [
   { table: 'targets', column: 'assessment_invited_at' },
   { table: 'requirements', column: 'mapping_status' },
   { table: 'requirements', column: 'non_skill_reason' },
-  { table: 'vacancy_skill_checklists', column: 'lock_guard_version' }
+  { table: 'vacancy_skill_checklists', column: 'lock_guard_version' },
+  { table: 'skill_claims', column: 'verification_status' },
+  { table: 'skill_claims', column: 'project_ownership_status' },
+  { table: 'evidence', column: 'proof_dimension' },
+  { table: 'evidence', column: 'visibility' },
+  { table: 'target_skill_proof', column: 'assessment_attempt_id' },
+  { table: 'target_skill_proof', column: 'project_ownership_status' }
 ];
 
 async function verifySchema() {
