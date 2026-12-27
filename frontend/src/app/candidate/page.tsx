@@ -27,6 +27,7 @@ import {
 import api from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import toast from 'react-hot-toast';
+import RecommendedRolesPanel from '@/components/candidate/RecommendedRolesPanel';
 
 interface DashboardData {
   candidate: any;
@@ -310,6 +311,8 @@ export default function CandidateDashboardPage() {
           )}
         </div>
       </div>
+
+      <RecommendedRolesPanel />
 
       {/* ── Action Required ── */}
       <div className="card" style={{ padding: '20px 24px' }}>
