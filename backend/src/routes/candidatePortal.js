@@ -13,6 +13,9 @@ const {
   checkAssessmentEligibility,
 } = require('../services/officialAssessmentService');
 
+const { evaluateTargetQuota } = require('../services/targetQuotaPolicy');
+const { recommendRoles } = require('../services/roleRecommendationService');
+const PROOF_RANK = { claimed: 1, assessed: 2, verified: 3 };
 const router = express.Router();
 
 /**
@@ -592,6 +595,61 @@ router.get('/targets', authenticate, requireCandidate, async (req, res) => {
 
 // GET /api/candidate-portal/targets/:id
 // Get single target workspace detail for authenticated candidate
+// GET /api/candidate-portal/recommended-roles — top roles ranked by the candidate's skill proof
+router.get('/recommended-roles', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const candidateId = req.candidateId;
+    const [claimsRes, rolesRes] = await Promise.all([
+      pool.query(
+        `SELECT skill_key, verification_status FROM skill_claims
+         WHERE candidate_id = $1 AND skill_key IS NOT NULL`,
+        [candidateId]
+      ),
+      pool.query(
+        `SELECT cr.id, cr.title, c.name AS company_name
+         FROM company_roles cr
+         JOIN companies c ON c.id = cr.company_id
+         WHERE cr.status = 'PUBLISHED' AND c.verification_status = 'APPROVED' AND c.suspended_at IS NULL`
+      ),
+    ]);
+
+    const proof = new Map();
+    for (const row of claimsRes.rows) {
+      const status = String(row.verification_status || '').toUpperCase();
+      if (status === 'REJECTED') continue;
+      const level = status === 'VERIFIED' ? 'verified' : status === 'ASSESSED' ? 'assessed' : 'claimed';
+      const prev = proof.get(row.skill_key);
+      if (!prev || PROOF_RANK[level] > PROOF_RANK[prev]) proof.set(row.skill_key, level);
+    }
+
+    const roleIds = rolesRes.rows.map((r) => r.id);
+    const reqRes = roleIds.length
+      ? await pool.query(
+          `SELECT role_id, skill_key, importance, mapping_status FROM requirements WHERE role_id = ANY($1)`,
+          [roleIds]
+        )
+      : { rows: [] };
+
+    const reqsByRole = new Map();
+    for (const r of reqRes.rows) {
+      if (!reqsByRole.has(r.role_id)) reqsByRole.set(r.role_id, []);
+      reqsByRole.get(r.role_id).push(r);
+    }
+
+    const roles = rolesRes.rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      company_name: r.company_name,
+      requirements: reqsByRole.get(r.id) || [],
+    }));
+
+    return res.json({ roles: recommendRoles(proof, roles, { limit: 3 }) });
+  } catch (err) {
+    console.error('Recommended roles error:', err);
+    return res.status(500).json({ error: 'Failed to load recommended roles' });
+  }
+});
+
 router.get('/targets/:id', authenticate, requireCandidate, async (req, res) => {
   try {
     const { id } = req.params;
@@ -1497,6 +1555,29 @@ router.post('/targets', authenticate, requireCandidate, async (req, res) => {
       candidateId = newCand.rows[0].id;
     } else {
       candidateId = candRes.rows[0].id;
+    }
+
+    // 3b. Plan quota: free = 1 active target; paid = 3 targets per 90 days
+    const planRes = await client.query(
+      `SELECT COALESCE(plan_tier, 'free') AS plan FROM candidates WHERE id = $1`,
+      [candidateId]
+    );
+    const activeRes = await client.query(
+      `SELECT COUNT(*)::int AS n FROM targets WHERE candidate_id = $1 AND status NOT IN ('WITHDRAWN', 'CLOSED')`,
+      [candidateId]
+    );
+    const recentRes = await client.query(
+      `SELECT COUNT(*)::int AS n FROM targets WHERE candidate_id = $1 AND created_at > NOW() - INTERVAL '90 days'`,
+      [candidateId]
+    );
+    const quota = evaluateTargetQuota({
+      plan: planRes.rows[0]?.plan,
+      activeTargets: activeRes.rows[0].n,
+      createdInWindow: recentRes.rows[0].n,
+    });
+    if (!quota.allowed) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ error: quota.message, code: quota.code, plan: quota.plan });
     }
 
     // 4. Block duplicate active target

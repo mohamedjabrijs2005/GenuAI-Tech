@@ -50,9 +50,9 @@ function requestJson(baseUrl, method, path, { token = null, body = null } = {}) 
 }
 
 describe('Unit: skillProofService deterministic proof engine', () => {
-  const reqNode = { id: 'req-1', name: 'Node.js & Express Ecosystem', importance: 'REQUIRED' };
-  const reqDocker = { id: 'req-2', name: 'Docker', importance: 'REQUIRED' };
-  const reqNice = { id: 'req-3', name: 'GraphQL', importance: 'PREFERRED' };
+  const reqNode = { id: 'req-1', name: 'Node.js & Express Ecosystem', importance: 'REQUIRED', skill_key: 'nodejs' };
+  const reqDocker = { id: 'req-2', name: 'Docker', importance: 'REQUIRED', skill_key: 'docker' };
+  const reqNice = { id: 'req-3', name: 'GraphQL', importance: 'PREFERRED', skill_key: 'graphql' };
 
   test('computes not_assessed / missing when no claim, evidence, or assessment exists', () => {
     const res = computeProofForRequirement(reqNode, {});
