@@ -93,7 +93,7 @@ export default function SkillConfirmChecklist({ resumeId }: Props) {
       <p style={{ color: 'var(--text-secondary)', fontSize: 13, marginBottom: 12 }}>
         Only the skills you confirm will be used for vacancy matching.
       </p>
-      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
+      <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '8px 16px' }}>
         {suggested.map((skill) => (
           <li key={skill}>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}>

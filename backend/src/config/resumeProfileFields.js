@@ -109,4 +109,66 @@ function toEmploymentEntries(items) {
   return jobs.slice(0, 10);
 }
 
-module.exports = { extractPhone, extractLinks, extractSummary, extractLanguages, toEmploymentEntries };
+const DEGREE_WORDS = /\b(b\.?\s?e\.?|b\.?\s?sc\.?|b\.?\s?tech|b\.?\s?com|m\.?\s?e\.?|m\.?\s?sc\.?|m\.?\s?tech|mba|bachelor|master|diploma|sslc|hsc|higher secondary|secondary school|high school|certificate|degree)\b/i;
+const INSTITUTION_WORDS = /\b(institute|university|college|school|academy|polytechnic)\b/i;
+const YEAR_RANGE = /(19|20)\d{2}\s*[-–—]+\s*((19|20)\d{2}|present|current)|(19|20)\d{2}/i;
+
+/**
+ * Education entries: { degree, institution, year }.
+ * - An institution-only line attaches to the entry above it, instead of becoming a new degree.
+ * - "Degree – Institution" splits into two fields.
+ * - Duplicates (same degree and institution) appear once.
+ */
+function buildEducationEntries(lines) {
+  const entries = [];
+  const seen = new Set();
+  const push = (entry) => {
+    const key = `${entry.degree.toLowerCase()}|${entry.institution.toLowerCase()}`;
+    if (!entry.degree && !entry.institution) return;
+    if (seen.has(key)) return;
+    seen.add(key);
+    entries.push(entry);
+  };
+
+  for (const raw of lines || []) {
+    const line = String(raw || '').trim();
+    if (!line) continue;
+    const hasDegree = DEGREE_WORDS.test(line);
+    const hasInstitution = INSTITUTION_WORDS.test(line);
+    if (!hasDegree && !hasInstitution) continue;
+
+    const yearMatch = line.match(YEAR_RANGE);
+    const year = yearMatch ? yearMatch[0].replace(/\s+/g, '') : '';
+    let text = line.replace(YEAR_RANGE, '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim();
+    text = text.replace(/^[-–—•|\s]+|[-–—•|\s]+$/g, '');
+
+    // Institution-only line: attach to the previous entry that has no institution yet.
+    if (!hasDegree && hasInstitution) {
+      const last = entries[entries.length - 1];
+      if (last && !last.institution) {
+        last.institution = text;
+      } else {
+        push({ degree: '', institution: text, year });
+      }
+      continue;
+    }
+
+    // "Degree – Institution" on one line
+    const parts = text.split(/\s[–—-]\s|\s\|\s/).map((p) => p.trim()).filter(Boolean);
+    let degree = parts[0] || text;
+    let institution = '';
+    const instIdx = parts.findIndex((p, i) => i > 0 && INSTITUTION_WORDS.test(p));
+    if (instIdx > 0) {
+      // Inside the institution part, keep only the segment that names the institution.
+      const segments = parts[instIdx].split(/,\s*/).map((x) => x.trim()).filter(Boolean);
+      const instSeg = segments.find((x) => INSTITUTION_WORDS.test(x)) || parts[instIdx];
+      const extra = segments.filter((x) => x !== instSeg);
+      institution = instSeg;
+      degree = [parts[0], ...parts.slice(1, instIdx), ...extra].filter(Boolean).join(' – ');
+    }
+    push({ degree: degree.slice(0, 160), institution: institution.slice(0, 160), year });
+  }
+  return entries.slice(0, 10);
+}
+
+module.exports = { extractPhone, extractLinks, extractSummary, extractLanguages, toEmploymentEntries, buildEducationEntries };
