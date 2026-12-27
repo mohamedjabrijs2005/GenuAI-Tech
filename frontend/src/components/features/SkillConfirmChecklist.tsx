@@ -68,6 +68,7 @@ export default function SkillConfirmChecklist({ resumeId }: Props) {
       );
       setSavedCount(res.data.confirmed.length);
       toast.success(`Saved. ${res.data.confirmed.length} skills confirmed.`);
+      window.dispatchEvent(new Event('genuai:profile-changed'));
     } catch (e: any) {
       toast.error(e?.response?.data?.error || 'Could not save skills.');
     } finally {

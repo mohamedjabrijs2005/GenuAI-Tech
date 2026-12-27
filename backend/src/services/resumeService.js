@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { extractSkillSectionItems } = require('../config/resumeSkillSections');
 const path = require('path');
 const pool = require('../database/pool');
 const { logAudit } = require('./auditService');
@@ -65,6 +66,8 @@ async function extractTextFromBuffer(buffer, mimeType, fileName) {
   throw err;
 }
 
+const EDUCATION_LINE = /\b(b\.?\s?e\.?|b\.?\s?sc\.?|b\.?\s?tech|b\.?\s?com|m\.?\s?e\.?|m\.?\s?sc\.?|m\.?\s?tech|mba|bachelor|master|diploma|sslc|hsc|higher secondary|secondary school|high school|school|university|college|institute|cgpa|gpa)\b/i;
+
 function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.display_name)) {
   const text = String(rawText || '');
   const lower = text.toLowerCase();
@@ -96,8 +99,15 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
     }
   }
 
+  // 1b. Skills listed under a "Skills" heading (bullets on following lines)
+  for (const item of extractSkillSectionItems(lines)) {
+    const key = item.toLowerCase();
+    if (!foundSkillsMap.has(key)) foundSkillsMap.set(key, item);
+  }
+
   // 2. Extract work history entries (date-range lines or Experience section lines)
   const workHistory = [];
+  const education = [];
   let inExperienceSection = false;
   const dateRangePattern = /(19|20)\d{2}\s*[-–—to]+\s*((19|20)\d{2}|present|current)/i;
 
@@ -109,6 +119,24 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
     }
     if (/^(education|skills|certifications|projects|summary|languages)\b/i.test(line) && line.length < 40) {
       inExperienceSection = false;
+      continue;
+    }
+
+    if (EDUCATION_LINE.test(line)) {
+      const periodMatch = line.match(dateRangePattern);
+      education.push({
+        degree: line.replace(dateRangePattern, '').replace(/^[-–—•|\s]+|[-–—•|\s]+$/g, '').trim() || line,
+        institution: '',
+        year: periodMatch ? periodMatch[0] : '',
+      });
+      continue;
+    }
+
+    // PDF line wraps: a line that starts lowercase continues the previous entry.
+    const last = workHistory[workHistory.length - 1];
+    if (last && /^[a-z]/.test(line) && !dateRangePattern.test(line)) {
+      last.raw = `${last.raw} ${line}`;
+      last.title = `${last.title} ${line}`;
       continue;
     }
 
@@ -126,6 +154,7 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
   return {
     skills: Array.from(foundSkillsMap.values()).slice(0, 40),
     workHistory,
+    education: education.slice(0, 10),
   };
 }
 
@@ -170,7 +199,7 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
 
   const rawText = await extractTextFromBuffer(buffer, safeMimeType, safeFileName);
   const knownSkills = await getKnownSkills(pool);
-  const { skills, workHistory } = parseResumeText(rawText, knownSkills);
+  const { skills, workHistory, education } = parseResumeText(rawText, knownSkills);
 
   const client = await pool.connect();
   try {
@@ -205,9 +234,9 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
     const parsedIns = await client.query(
       `INSERT INTO parsed_resumes
          (resume_id, candidate_id, parser_source, extracted_skills, extracted_experience, extracted_education, confirmed_by_candidate)
-       VALUES ($1, $2, 'rules', $3, $4, '[]'::jsonb, FALSE)
+       VALUES ($1, $2, 'rules', $3, $4, $5::jsonb, FALSE)
        RETURNING id, resume_id, candidate_id, parser_source, extracted_skills, extracted_experience, confirmed_by_candidate, created_at`,
-      [resume.id, candidateId, JSON.stringify(skills), JSON.stringify(workHistory)]
+      [resume.id, candidateId, JSON.stringify(skills), JSON.stringify(workHistory), JSON.stringify(education)]
     );
     const parsedResume = parsedIns.rows[0];
 
@@ -251,7 +280,13 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       [candidateId, `/api/candidate/resumes/${resume.id}/download`]
     );
 
-    await recomputeCandidateTargets(client, candidateId);
+    // Fill the profile's education only when it is still empty, so manual edits are never overwritten.
+    if (education.length > 0) {
+      await client.query(
+        `UPDATE candidates SET education = $2::jsonb WHERE id = $1 AND (education IS NULL OR education = '[]'::jsonb)`,
+        [candidateId, JSON.stringify(education)]
+      );
+    }
 
     await logAudit(client, {
       user,
@@ -263,6 +298,12 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
     });
 
     await client.query('COMMIT');
+
+    // Recompute proof after the commit, so a proof error cannot roll back the saved resume.
+    recomputeCandidateTargets(pool, candidateId).catch((err) =>
+      console.error('Target recompute after resume upload failed:', err.message)
+    );
+
     return {
       resume: {
         ...resume,
@@ -410,6 +451,14 @@ async function confirmSkills(candidateId, resumeId, confirmed) {
         [candidateId, withdrawnLower]
       );
     }
+
+    await client.query(
+      `UPDATE candidates SET general_skills = (
+         SELECT COALESCE(jsonb_agg(DISTINCT s), '[]'::jsonb)
+           FROM jsonb_array_elements(COALESCE(general_skills, '[]'::jsonb) || $2::jsonb) AS s
+       ) WHERE id = $1`,
+      [candidateId, JSON.stringify(clean)]
+    );
 
     await recomputeCandidateTargets(client, candidateId);
     await client.query('COMMIT');

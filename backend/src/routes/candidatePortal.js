@@ -78,6 +78,7 @@ function calculateProfileCompletion(profile) {
 
   return {
     percentage,
+    items: items.map((i) => ({ key: i.key, label: i.label, completed: i.completed })),
     completedCount,
     totalCount: items.length,
     items,

@@ -86,6 +86,7 @@ export function CandidateResumePanel() {
       const exp = res.data?.parsedResume?.extracted_experience;
       setWorkHistory(Array.isArray(exp) ? exp : []);
       toast.success('Resume parsed! Review and confirm your skills below.');
+      window.dispatchEvent(new Event('genuai:profile-changed'));
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Failed to upload and parse resume');
     } finally {
