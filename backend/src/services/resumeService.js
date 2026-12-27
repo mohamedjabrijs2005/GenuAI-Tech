@@ -234,6 +234,25 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       }
     }
 
+    // Replace, do not merge: skills from earlier resumes that this resume no longer contains are withdrawn.
+    // Manually added claims (source <> 'resume') are never touched.
+    const newSkillKeys = skills.map((s) => String(s).toLowerCase().trim());
+    await client.query(
+      `UPDATE skill_claims
+          SET withdrawn_at = NOW(), confirmed_by_candidate = FALSE, updated_at = NOW()
+        WHERE candidate_id = $1 AND source = 'resume' AND withdrawn_at IS NULL
+          AND NOT (LOWER(TRIM(skill_name)) = ANY($2::text[]))`,
+      [candidateId, newSkillKeys]
+    );
+
+    // Profile completion reads candidates.resume_url, so point it at the current resume.
+    await client.query(
+      `UPDATE candidates SET resume_url = $2 WHERE id = $1`,
+      [candidateId, `/api/candidate/resumes/${resume.id}/download`]
+    );
+
+    await recomputeCandidateTargets(client, candidateId);
+
     await logAudit(client, {
       user,
       actorRole: 'CANDIDATE',
