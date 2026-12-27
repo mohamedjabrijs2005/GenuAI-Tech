@@ -160,7 +160,6 @@ app.get('/api/health', async (req, res) => {
     database: db === 'ok' ? 'connected' : 'disconnected',
     migrationVersion,
     migrationCount,
-    environment: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString(),
     realtimeConnections: realtime.getStats().totalConnections,
     commit: process.env.RENDER_GIT_COMMIT || 'dev',
