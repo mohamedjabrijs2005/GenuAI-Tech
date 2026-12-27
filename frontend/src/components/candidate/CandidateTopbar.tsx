@@ -64,6 +64,20 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
   }, [user?.id]);
 
   useEffect(() => {
+    if (!user?.id) return;
+    const onChange = () => {
+      api
+        .get('/candidate-portal/profile')
+        .then((res) => {
+          if (res.data?.completion?.percentage !== undefined) setProfileCompletion(res.data.completion.percentage);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('genuai:profile-changed', onChange);
+    return () => window.removeEventListener('genuai:profile-changed', onChange);
+  }, [user?.id]);
+
+  useEffect(() => {
     let isMounted = true;
     if (!user?.id) return;
     api

@@ -63,6 +63,25 @@ export default function CandidateProfilePage() {
   });
 
   useEffect(() => {
+    const onChange = () => {
+      api
+        .get('/candidate-portal/profile')
+        .then((res) => {
+          const p = res.data?.profile || {};
+          setProfile(p);
+          setCompletion(res.data?.completion);
+          setResumeUrl(p.resume_url || '');
+          // Fill empty form lists from the resume; never overwrite what the user is editing.
+          setSkills((prev: any[]) => (prev.length > 0 ? prev : (Array.isArray(p.general_skills) ? p.general_skills : [])));
+          setEducation((prev: any[]) => (prev.length > 0 ? prev : (Array.isArray(p.education) ? p.education : [])));
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('genuai:profile-changed', onChange);
+    return () => window.removeEventListener('genuai:profile-changed', onChange);
+  }, []);
+
+  useEffect(() => {
     let isMounted = true;
     setLoading(true);
 
@@ -310,11 +329,30 @@ export default function CandidateProfilePage() {
                 }}
               />
             </div>
-            {completion?.missingItems && completion.missingItems.length > 0 ? (
+            {Array.isArray(completion?.items) && completion.items.length > 0 ? (
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {completion.items.map((item: any) => (
+                  <li
+                    key={item.key}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 8,
+                      fontSize: 12,
+                      lineHeight: 1.35,
+                      color: item.completed ? '#065f46' : '#64748b',
+                    }}
+                  >
+                    <span aria-hidden style={{ fontWeight: 800, width: 12 }}>{item.completed ? '✓' : '○'}</span>
+                    <span>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : completion?.missingItems && completion.missingItems.length > 0 ? (
               <div style={{ fontSize: 11, color: '#64748b' }}>
-                <span style={{ fontWeight: 600 }}>Optional items to complete:</span>
+                <span style={{ fontWeight: 600 }}>Items to complete:</span>
                 <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
-                  {completion.missingItems.slice(0, 3).map((item: string, idx: number) => (
+                  {completion.missingItems.map((item: string, idx: number) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ul>

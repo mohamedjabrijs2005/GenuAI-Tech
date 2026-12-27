@@ -24,10 +24,11 @@ describe('Resume replacement on re-upload (static guards)', () => {
     assert.match(upload, /UPDATE candidates SET resume_url = \$2 WHERE id = \$1/);
   });
 
-  test('recomputes target proof after upload, before commit', () => {
-    const recompute = upload.indexOf('recomputeCandidateTargets(client, candidateId)');
-    const commit = upload.indexOf("COMMIT");
-    assert.ok(recompute > 0, 'recompute call present');
-    assert.ok(recompute < commit, 'recompute happens inside the transaction');
+  test('recomputes target proof only after commit, so it cannot roll back the upload', () => {
+    const commit = upload.indexOf("await client.query('COMMIT')");
+    const recompute = upload.indexOf('recomputeCandidateTargets(pool, candidateId)');
+    assert.ok(commit > 0, 'commit present');
+    assert.ok(recompute > commit, 'recompute runs after COMMIT');
+    assert.equal(upload.slice(0, commit).includes('recomputeCandidateTargets('), false, 'no recompute inside the transaction');
   });
 });
