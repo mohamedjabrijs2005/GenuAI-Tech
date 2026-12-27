@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { extractSkillSectionItems } = require('../config/resumeSkillSections');
+const { extractPhone, extractLinks, extractSummary, extractLanguages, toEmploymentEntries } = require('../config/resumeProfileFields');
 const path = require('path');
 const pool = require('../database/pool');
 const { logAudit } = require('./auditService');
@@ -155,6 +156,13 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
     skills: Array.from(foundSkillsMap.values()).slice(0, 40),
     workHistory,
     education: education.slice(0, 10),
+    profileFields: {
+      phone: extractPhone(text),
+      ...extractLinks(text),
+      experience_summary: extractSummary(lines),
+      languages: extractLanguages(lines),
+      employment_history: toEmploymentEntries(workHistory),
+    },
   };
 }
 
@@ -199,7 +207,7 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
 
   const rawText = await extractTextFromBuffer(buffer, safeMimeType, safeFileName);
   const knownSkills = await getKnownSkills(pool);
-  const { skills, workHistory, education } = parseResumeText(rawText, knownSkills);
+  const { skills, workHistory, education, profileFields } = parseResumeText(rawText, knownSkills);
 
   const client = await pool.connect();
   try {
@@ -278,6 +286,32 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
     await client.query(
       `UPDATE candidates SET resume_url = $2 WHERE id = $1`,
       [candidateId, `/api/candidate/resumes/${resume.id}/download`]
+    );
+
+    // Fill empty profile fields from the resume. Filled values are never overwritten.
+    const pf = profileFields || {};
+    const emptyToNull = (v) => (v && String(v).trim() !== '' ? v : null);
+    const arrayOrNull = (a) => (Array.isArray(a) && a.length > 0 ? JSON.stringify(a) : null);
+    await client.query(
+      `UPDATE candidates SET
+         phone = CASE WHEN $2::text IS NOT NULL AND (phone IS NULL OR phone IN ('', '—')) THEN $2 ELSE phone END,
+         github_url = CASE WHEN $3::text IS NOT NULL AND (github_url IS NULL OR github_url = '') THEN $3 ELSE github_url END,
+         linkedin_url = CASE WHEN $4::text IS NOT NULL AND (linkedin_url IS NULL OR linkedin_url = '') THEN $4 ELSE linkedin_url END,
+         portfolio_url = CASE WHEN $5::text IS NOT NULL AND (portfolio_url IS NULL OR portfolio_url = '') THEN $5 ELSE portfolio_url END,
+         experience_summary = CASE WHEN $6::text IS NOT NULL AND (experience_summary IS NULL OR experience_summary = '') THEN $6 ELSE experience_summary END,
+         languages = CASE WHEN $7::jsonb IS NOT NULL AND (languages IS NULL OR languages = '[]'::jsonb) THEN $7::jsonb ELSE languages END,
+         employment_history = CASE WHEN $8::jsonb IS NOT NULL AND (employment_history IS NULL OR employment_history = '[]'::jsonb) THEN $8::jsonb ELSE employment_history END
+       WHERE id = $1`,
+      [
+        candidateId,
+        emptyToNull(pf.phone),
+        emptyToNull(pf.github_url),
+        emptyToNull(pf.linkedin_url),
+        emptyToNull(pf.portfolio_url),
+        emptyToNull(pf.experience_summary),
+        arrayOrNull(pf.languages),
+        arrayOrNull(pf.employment_history),
+      ]
     );
 
     // Fill the profile's education only when it is still empty, so manual edits are never overwritten.
