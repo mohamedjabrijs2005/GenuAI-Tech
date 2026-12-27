@@ -56,11 +56,7 @@ export default function CandidateProfilePage() {
   const [employmentHistory, setEmploymentHistory] = useState<any[]>([]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [newLanguage, setNewLanguage] = useState('');
-  const [workPreferences, setWorkPreferences] = useState({
-    workMode: 'Flexible',
-    availability: 'Immediate',
-    relocation: 'Open to discussion',
-  });
+  const [workPreferences, setWorkPreferences] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const onChange = () => {
@@ -71,9 +67,19 @@ export default function CandidateProfilePage() {
           setProfile(p);
           setCompletion(res.data?.completion);
           setResumeUrl(p.resume_url || '');
-          // Fill empty form lists from the resume; never overwrite what the user is editing.
+          // Resume-derived values fill only EMPTY form fields. Anything the user has typed is kept.
+          const phoneValue = p.phone && p.phone !== '—' ? p.phone : '';
+          const locationValue = p.location && p.location !== 'Global' ? p.location : '';
+          setPhone((prev: string) => (prev.trim() ? prev : phoneValue));
+          setLocation((prev: string) => (prev.trim() ? prev : locationValue));
+          setExperienceSummary((prev: string) => (prev.trim() ? prev : (p.experience_summary || '')));
+          setGithubUrl((prev: string) => (prev.trim() ? prev : (p.github_url || '')));
+          setPortfolioUrl((prev: string) => (prev.trim() ? prev : (p.portfolio_url || '')));
+          setLinkedinUrl((prev: string) => (prev.trim() ? prev : (p.linkedin_url || '')));
           setSkills((prev: any[]) => (prev.length > 0 ? prev : (Array.isArray(p.general_skills) ? p.general_skills : [])));
           setEducation((prev: any[]) => (prev.length > 0 ? prev : (Array.isArray(p.education) ? p.education : [])));
+          setEmploymentHistory((prev: any[]) => (prev.length > 0 ? prev : (Array.isArray(p.employment_history) ? p.employment_history : [])));
+          setLanguages((prev: string[]) => (prev.length > 0 ? prev : (Array.isArray(p.languages) ? p.languages : [])));
         })
         .catch(() => {});
     };
@@ -85,11 +91,8 @@ export default function CandidateProfilePage() {
     let isMounted = true;
     setLoading(true);
 
-    let localData: any = null;
-    try {
-      const stored = localStorage.getItem('genuai_candidate_profile');
-      if (stored) localData = JSON.parse(stored);
-    } catch {}
+    // The server is the single source of truth. Browser copies can be stale or demo data.
+    const localData: any = null;
 
     if (localData) {
       setPhone(localData.phone || '');
@@ -137,7 +140,7 @@ export default function CandidateProfilePage() {
             ? p.employment_history
             : []
         );
-        setLanguages(Array.isArray(p.languages) && p.languages.length > 0 ? p.languages : ['English']);
+        setLanguages(Array.isArray(p.languages) && p.languages.length > 0 ? p.languages : []);
         if (p.work_preferences && typeof p.work_preferences === 'object') {
           setWorkPreferences(prev => ({ ...prev, ...p.work_preferences }));
         }
@@ -245,21 +248,17 @@ export default function CandidateProfilePage() {
     setEmploymentHistory(updated);
   };
 
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div className="spinner" style={{ margin: '0 auto 12px' }} />
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Loading Global Candidate Profile...</div>
-        </div>
-      </div>
-    );
-  }
 
   const completionPct = completion?.percentage || 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1000, margin: '0 auto' }}>
+      {loading && (
+        <div role="status" style={{ fontSize: 12.5, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 14px' }}>
+          Loading your profile… The first visit after a quiet period can take up to a minute while the server wakes up.
+        </div>
+      )}
+
       {/* Header Banner */}
       <div
         style={{
@@ -444,7 +443,7 @@ export default function CandidateProfilePage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
             <div>
               <label className="form-label" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                First Name
+                First Name <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <input
                 type="text"
@@ -456,7 +455,7 @@ export default function CandidateProfilePage() {
             </div>
             <div>
               <label className="form-label" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                Last Name
+                Last Name <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <input
                 type="text"
@@ -484,7 +483,7 @@ export default function CandidateProfilePage() {
             </div>
             <div>
               <label className="form-label" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                Phone Number
+                Phone Number <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <input
                 type="text"
@@ -496,7 +495,7 @@ export default function CandidateProfilePage() {
             </div>
             <div>
               <label className="form-label" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                Location / Timezone
+                Location / Timezone <span style={{ color: '#dc2626' }}>*</span>
               </label>
               <input
                 type="text"
@@ -508,15 +507,11 @@ export default function CandidateProfilePage() {
             </div>
             <div>
               <label className="form-label" style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                Resume / CV URL
+                Resume / CV
               </label>
-              <input
-                type="url"
-                className="input-field"
-                placeholder="https://example.com/my-resume.pdf"
-                value={resumeUrl}
-                onChange={(e) => setResumeUrl(e.target.value)}
-              />
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '10px 12px', border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc' }}>
+                {resumeUrl ? 'Uploaded in the Resume section above' : 'No resume uploaded yet. Use the Resume section above.'}
+              </div>
             </div>
           </div>
         </div>
@@ -597,6 +592,11 @@ export default function CandidateProfilePage() {
               <span>Add Skill</span>
             </button>
           </div>
+          {skills.length === 0 && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)', padding: '12px 14px', border: '1px dashed #cbd5e1', borderRadius: 10 }}>
+              No skills yet. Confirm skills from your resume above, or add them here.
+            </div>
+          )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {skills.map((skill) => (
               <span
@@ -655,6 +655,11 @@ export default function CandidateProfilePage() {
             </button>
           </div>
 
+          {employmentHistory.length === 0 && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)', padding: '12px 14px', border: '1px dashed #cbd5e1', borderRadius: 10 }}>
+              No positions added yet. Use “Add Position” to record your work history.
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {employmentHistory.map((job, idx) => (
               <div
@@ -743,6 +748,11 @@ export default function CandidateProfilePage() {
             </button>
           </div>
 
+          {education.length === 0 && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)', padding: '12px 14px', border: '1px dashed #cbd5e1', borderRadius: 10 }}>
+              No education yet. Upload your resume to fill this in, or use “Add Education”.
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {education.map((edu, idx) => (
               <div
