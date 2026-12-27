@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { extractSkillSectionItems } = require('../config/resumeSkillSections');
-const { extractPhone, extractLinks, extractSummary, extractLanguages, toEmploymentEntries } = require('../config/resumeProfileFields');
+const { extractPhone, extractLinks, extractSummary, extractLanguages, toEmploymentEntries, buildEducationEntries } = require('../config/resumeProfileFields');
 const path = require('path');
 const pool = require('../database/pool');
 const { logAudit } = require('./auditService');
@@ -155,7 +155,7 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
   return {
     skills: Array.from(foundSkillsMap.values()).slice(0, 40),
     workHistory,
-    education: education.slice(0, 10),
+    education: buildEducationEntries(lines),
     profileFields: {
       phone: extractPhone(text),
       ...extractLinks(text),
