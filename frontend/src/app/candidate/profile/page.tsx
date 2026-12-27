@@ -27,6 +27,8 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
+import RecommendedRolesPanel from '@/components/candidate/RecommendedRolesPanel';
+import ProfileInsights from '@/components/candidate/ProfileInsights';
 
 export default function CandidateProfilePage() {
   const { user } = useAuth();
@@ -387,6 +389,14 @@ export default function CandidateProfilePage() {
       </div>
 
       {/* Resume Upload & Parsed Skill Confirmation */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, alignItems: 'start' }}>
+        <RecommendedRolesPanel />
+        <ProfileInsights
+          items={completion?.items}
+          skillCount={Array.isArray(profile?.general_skills) ? profile.general_skills.length : 0}
+        />
+      </div>
+
       <CandidateResumePanel />
 
       {/* Centralized Skill Verification Profile */}

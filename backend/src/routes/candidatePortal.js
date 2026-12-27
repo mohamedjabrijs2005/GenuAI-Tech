@@ -15,6 +15,7 @@ const {
 
 const { evaluateTargetQuota } = require('../services/targetQuotaPolicy');
 const { recommendRoles } = require('../services/roleRecommendationService');
+const { lookupSkillKey } = require('../services/skillLibraryService');
 const PROOF_RANK = { claimed: 1, assessed: 2, verified: 3 };
 const router = express.Router();
 
@@ -602,8 +603,8 @@ router.get('/recommended-roles', authenticate, requireCandidate, async (req, res
     const candidateId = req.candidateId;
     const [claimsRes, rolesRes] = await Promise.all([
       pool.query(
-        `SELECT skill_key, verification_status FROM skill_claims
-         WHERE candidate_id = $1 AND skill_key IS NOT NULL`,
+        `SELECT skill_name, verification_status FROM skill_claims
+         WHERE candidate_id = $1 AND confirmed_by_candidate = TRUE AND withdrawn_at IS NULL`,
         [candidateId]
       ),
       pool.query(
@@ -616,6 +617,9 @@ router.get('/recommended-roles', authenticate, requireCandidate, async (req, res
 
     const proof = new Map();
     for (const row of claimsRes.rows) {
+      // Map the confirmed skill name to its library key; unknown skills cannot match a requirement.
+      row.skill_key = lookupSkillKey(row.skill_name);
+      if (!row.skill_key) continue;
       const status = String(row.verification_status || '').toUpperCase();
       if (status === 'REJECTED') continue;
       const level = status === 'VERIFIED' ? 'verified' : status === 'ASSESSED' ? 'assessed' : 'claimed';

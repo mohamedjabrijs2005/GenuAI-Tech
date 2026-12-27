@@ -27,23 +27,23 @@ export default function RecommendedRolesPanel() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
+  const load = React.useCallback(() => {
     api
       .get('/candidate-portal/recommended-roles')
       .then((res) => {
-        if (!cancelled) setRoles(Array.isArray(res.data?.roles) ? res.data.roles : []);
+        setRoles(Array.isArray(res.data?.roles) ? res.data.roles : []);
+        setFailed(false);
       })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    load();
+    // Refresh whenever resume or skills change in this tab, so matches appear without a reload.
+    window.addEventListener('genuai:profile-changed', load);
+    return () => window.removeEventListener('genuai:profile-changed', load);
+  }, [load]);
 
   // Non-critical panel: if it cannot load, show nothing rather than an error.
   if (failed) return null;
