@@ -27,8 +27,6 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
-import RecommendedRolesPanel from '@/components/candidate/RecommendedRolesPanel';
-import ProfileInsights from '@/components/candidate/ProfileInsights';
 
 export default function CandidateProfilePage() {
   const { user } = useAuth();
@@ -296,6 +294,25 @@ export default function CandidateProfilePage() {
             />
           </div>
 
+          {/* Quick summary, shown next to Profile Completion */}
+          <div
+            className="mobile-full"
+            style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: '16px 20px', minWidth: 'min(100%, 220px)', display: 'flex', flexDirection: 'column', gap: 10 }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+              <span style={{ color: '#64748b' }}>Skills confirmed</span>
+              <strong>{Array.isArray(profile?.general_skills) ? profile.general_skills.length : 0}</strong>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}>
+              <span style={{ color: '#64748b' }}>Resume</span>
+              <strong>{resumeUrl ? 'Uploaded' : 'Not uploaded'}</strong>
+            </div>
+            <div style={{ fontSize: 12.5, color: '#475569' }}>
+              <span style={{ color: '#64748b' }}>Next: </span>
+              {(completion?.items || []).find((i: any) => !i.completed)?.label || 'Core profile complete'}
+            </div>
+          </div>
+
           {/* Profile Completion Checklist */}
           <div
             className="mobile-full"
@@ -389,14 +406,6 @@ export default function CandidateProfilePage() {
       </div>
 
       {/* Resume Upload & Parsed Skill Confirmation */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, alignItems: 'start' }}>
-        <RecommendedRolesPanel />
-        <ProfileInsights
-          items={completion?.items}
-          skillCount={Array.isArray(profile?.general_skills) ? profile.general_skills.length : 0}
-        />
-      </div>
-
       <CandidateResumePanel />
 
       {/* Centralized Skill Verification Profile */}

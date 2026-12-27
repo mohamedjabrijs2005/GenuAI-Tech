@@ -37,13 +37,15 @@ function recommendRoles(candidateProof, roles, { limit = 3 } = {}) {
   const ranked = [];
 
   for (const role of roles || []) {
-    const required = (role.requirements || []).filter((r) => {
+    const requiredRaw = (role.requirements || []).filter((r) => {
       const key = r.skill_key;
       if (!key) return false;
       if (String(r.mapping_status || '').toLowerCase() === 'non_skill') return false;
       return isRequired(r);
     });
 
+    // One entry per skill: a role that lists the same skill twice must not count or list it twice.
+    const required = Array.from(new Map(requiredRaw.map((r) => [r.skill_key, r])).values());
     if (required.length === 0) continue;
 
     const matchedSkills = [];
