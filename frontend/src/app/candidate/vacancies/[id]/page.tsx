@@ -123,7 +123,11 @@ export default function VacancyDetailPage() {
       if (err.response?.status === 409 && err.response?.data?.targetId) {
         router.push(`/candidate/targets/${err.response.data.targetId}`);
       } else {
-        setError(err.response?.data?.error || 'Failed to create target. Please try again.');
+        if (err.response?.data?.code === 'TARGET_LIMIT_REACHED') {
+          toast.error(err.response?.data?.error || 'Target limit reached for your plan.', { duration: 8000 });
+        } else {
+          setError(err.response?.data?.error || 'Failed to create target. Please try again.');
+        }
         setTargeting(false);
       }
     }
