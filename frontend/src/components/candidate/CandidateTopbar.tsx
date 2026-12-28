@@ -7,6 +7,7 @@ import { ShieldCheck, Bell, CheckCircle2, Menu } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRealtime, useRealtimeEvent } from '@/contexts/RealtimeContext';
 import api from '@/lib/api';
+import AlertsBell from '@/components/candidate/AlertsBell';
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/candidate': 'Candidate Overview',
@@ -208,6 +209,8 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
             <span>Profile: {profileCompletion}%</span>
           </Link>
         )}
+
+        <AlertsBell />
 
         {/* Notifications Icon Button */}
         <Link
