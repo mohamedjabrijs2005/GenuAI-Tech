@@ -3,8 +3,6 @@ require('dotenv').config();
 const { validateBackendEnv } = require('./config/env');
 validateBackendEnv();
 
-const { startEmailWorker } = require('./services/emailWorker');
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -227,9 +225,6 @@ if (require.main === module || !module.parent) {
   serverInstance = app.listen(PORT, '0.0.0.0', async () => {
     console.log(`🚀 GenuAI API v2.0 running on http://127.0.0.1:${PORT} and http://localhost:${PORT}`);
     console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
-
-    // Background email worker: sends pending email_jobs rows with retries
-    startEmailWorker();
 
     if (!(process.env.DATABASE_URL || '').trim() && process.env.NODE_ENV !== 'production') {
       console.warn('ℹ️  DATABASE_URL is not configured — skipping startup migrations & schema validation.');
