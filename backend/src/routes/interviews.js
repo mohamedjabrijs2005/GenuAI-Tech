@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
 
+const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 const router = express.Router();
 router.use(authenticate, requireCompany);
 
@@ -13,7 +14,8 @@ router.get('/', async (req, res) => {
 
     let query = `
       SELECT i.*,
-             c.first_name AS candidate_first, c.last_name AS candidate_last, c.email AS candidate_email,
+             c.id AS candidate_id, c.first_name AS candidate_first, c.last_name AS candidate_last, c.email AS candidate_email,
+             EXISTS (SELECT 1 FROM targets rt WHERE rt.candidate_id = a.candidate_id AND rt.vacancy_id = a.role_id AND rt.recruiter_decision IN (${REVEAL_DECISIONS_SQL})) AS identity_revealed,
              cr.title AS vacancy_title,
              u.first_name AS interviewer_first, u.last_name AS interviewer_last
       FROM interviews i
@@ -29,7 +31,7 @@ router.get('/', async (req, res) => {
     query += ' ORDER BY i.scheduled_at DESC LIMIT 200';
 
     const result = await pool.query(query, params);
-    return res.json({ interviews: result.rows });
+    return res.json({ interviews: result.rows.map((r) => redactRow(r, { revealed: r.identity_revealed })) });
   } catch (err) {
     if (err.code === 'ECONNREFUSED' || err.message?.includes('connect ECONNREFUSED')) {
       return res.json({ interviews: [] });

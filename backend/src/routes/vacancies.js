@@ -12,6 +12,7 @@ const {
 } = require('../validators/vacancyValidator');
 const { trackEvent } = require('../services/analyticsService');
 
+const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 const router = express.Router();
 router.use(authenticate, requireCompany);
 
@@ -109,7 +110,8 @@ router.get('/:id', async (req, res) => {
         WHERE ag.role_id = $1 AND ag.company_id = $2
         GROUP BY ag.id ORDER BY ag.created_at`, [id, companyId]),
       pool.query(`
-        SELECT a.*, c.first_name, c.last_name, c.email
+        SELECT a.*, c.first_name, c.last_name, c.email,
+          EXISTS (SELECT 1 FROM targets rt WHERE rt.candidate_id = a.candidate_id AND rt.vacancy_id = a.role_id AND rt.recruiter_decision IN (${REVEAL_DECISIONS_SQL})) AS identity_revealed
         FROM applications a JOIN candidates c ON c.id = a.candidate_id
         WHERE a.role_id = $1 AND a.company_id = $2 ORDER BY a.applied_at DESC`, [id, companyId]),
       pool.query(`
@@ -124,7 +126,7 @@ router.get('/:id', async (req, res) => {
       vacancy: roleRes.rows[0],
       requirements: reqRes.rows,
       assessmentGroups: agRes.rows,
-      applications: appRes.rows,
+      applications: appRes.rows.map((r) => redactRow(r, { revealed: r.identity_revealed })),
       auditHistory: auditRes.rows,
     });
   } catch (err) {

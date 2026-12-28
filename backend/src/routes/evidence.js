@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
 
+const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 const router = express.Router();
 router.use(authenticate, requireCompany);
 
@@ -504,7 +505,7 @@ router.get('/targets', async (req, res) => {
     const cid = req.companyMembership.company_id;
 
     const result = await pool.query(
-      `SELECT t.id AS target_id, t.status AS target_status, t.targeted_at, t.last_activity_at,
+      `SELECT t.id AS target_id, t.status AS target_status, t.targeted_at, t.last_activity_at, t.recruiter_decision,
               c.id AS candidate_id, c.first_name, c.last_name, c.email, c.location,
               cr.id AS vacancy_id, cr.title AS vacancy_title,
               d.name AS department_name,
@@ -526,7 +527,7 @@ router.get('/targets', async (req, res) => {
       [cid]
     );
 
-    return res.json({ targets: result.rows });
+    return res.json({ targets: result.rows.map((r) => redactRow(r, { revealed: isRevealed(r.recruiter_decision) })) });
   } catch (err) {
     console.error('List recruiter targets error:', err);
     return res.status(500).json({ error: 'Failed to fetch company targets' });
@@ -541,6 +542,7 @@ router.get('/targets/:targetId', async (req, res) => {
 
     const targetRes = await pool.query(
       `SELECT t.id AS target_id, t.status AS target_status, t.targeted_at,
+              t.recruiter_decision,
               c.id AS candidate_id, c.first_name, c.last_name, c.email, c.location,
               cr.id AS vacancy_id, cr.title AS vacancy_title,
               vv.id AS vacancy_version_id, vv.version_number
@@ -557,6 +559,7 @@ router.get('/targets/:targetId', async (req, res) => {
     }
 
     const target = targetRes.rows[0];
+    Object.assign(target, redactRow(target, { revealed: isRevealed(target.recruiter_decision) }));
 
     const [evidenceRes, coverage] = await Promise.all([
       pool.query(
