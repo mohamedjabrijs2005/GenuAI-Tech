@@ -15,6 +15,7 @@ const {
 
 const { evaluateTargetQuota } = require('../services/targetQuotaPolicy');
 const { recommendRoles } = require('../services/roleRecommendationService');
+const { evaluateAlert, ALERT_THRESHOLD } = require('../config/jobAlerts');
 const { lookupSkillKey } = require('../services/skillLibraryService');
 const PROOF_RANK = { claimed: 1, assessed: 2, verified: 3 };
 const router = express.Router();
@@ -676,6 +677,54 @@ router.get('/tracker', authenticate, requireCandidate, async (req, res) => {
   } catch (err) {
     console.error('Tracker error:', err);
     return res.status(500).json({ error: 'Could not load your application tracker' });
+  }
+});
+
+// GET /api/candidate-portal/job-alerts — published vacancies the candidate matches (50% of required skills)
+router.get('/job-alerts', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const [claimsRes, rolesRes] = await Promise.all([
+      pool.query(
+        `SELECT skill_name FROM skill_claims
+          WHERE candidate_id = $1 AND confirmed_by_candidate = TRUE AND withdrawn_at IS NULL
+            AND UPPER(verification_status) <> 'REJECTED'`,
+        [req.candidateId]
+      ),
+      pool.query(
+        `SELECT cr.id, cr.title, c.name AS company_name
+           FROM company_roles cr
+           JOIN companies c ON c.id = cr.company_id
+          WHERE cr.status = 'PUBLISHED' AND c.verification_status = 'APPROVED' AND c.suspended_at IS NULL`
+      ),
+    ]);
+
+    const confirmedKeys = claimsRes.rows.map((r) => lookupSkillKey(r.skill_name)).filter(Boolean);
+    const roleIds = rolesRes.rows.map((r) => r.id);
+    const reqRes = roleIds.length
+      ? await pool.query(
+          `SELECT role_id, skill_key, importance, mapping_status FROM requirements WHERE role_id = ANY($1)`,
+          [roleIds]
+        )
+      : { rows: [] };
+    const reqsByRole = new Map();
+    for (const r of reqRes.rows) {
+      if (!reqsByRole.has(r.role_id)) reqsByRole.set(r.role_id, []);
+      reqsByRole.get(r.role_id).push(r);
+    }
+
+    const alerts = rolesRes.rows
+      .map((role) => {
+        const result = evaluateAlert(confirmedKeys, reqsByRole.get(role.id) || []);
+        return { roleId: role.id, title: role.title, companyName: role.company_name, ...result };
+      })
+      .filter((a) => a.matches)
+      .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
+      .slice(0, 20);
+
+    return res.json({ threshold: Math.round(ALERT_THRESHOLD * 100), alerts });
+  } catch (err) {
+    console.error('Job alerts error:', err);
+    return res.status(500).json({ error: 'Could not load job alerts' });
   }
 });
 
