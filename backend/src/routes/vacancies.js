@@ -801,6 +801,10 @@ router.post('/:id/publish', requireApprovedCompany, requireRole('COMPANY_OWNER')
         status: 'PUBLISHED',
         title: vacancy.title,
       });
+      // Instant job alerts: push to candidates whose confirmed skills match.
+      require('../services/jobAlertService')
+        .notifyMatchingCandidatesForVacancy(id)
+        .catch((e) => console.warn('Job alert push failed:', e.message));
     } catch (_) {}
 
     return res.json({

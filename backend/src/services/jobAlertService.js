@@ -1,0 +1,60 @@
+'use strict';
+
+/**
+ * Instant job alerts. When a vacancy is published, every candidate whose confirmed
+ * skills meet the alert threshold receives a live "job_alert" event on their realtime
+ * connection. Matching uses the same rule as the alert panel (config/jobAlerts.js).
+ */
+
+const pool = require('../database/pool');
+const realtime = require('./realtimeService');
+const { lookupSkillKey } = require('./skillLibraryService');
+const { evaluateAlert } = require('../config/jobAlerts');
+
+async function notifyMatchingCandidatesForVacancy(vacancyId) {
+  const vacRes = await pool.query(
+    `SELECT cr.id, cr.title, cr.status, c.name AS company_name, c.verification_status
+       FROM company_roles cr JOIN companies c ON c.id = cr.company_id
+      WHERE cr.id = $1`,
+    [vacancyId]
+  );
+  const vac = vacRes.rows[0];
+  if (!vac || vac.status !== 'PUBLISHED' || vac.verification_status !== 'APPROVED') {
+    return { notified: 0 };
+  }
+
+  const [reqRes, claimRes] = await Promise.all([
+    pool.query(`SELECT skill_key, importance, mapping_status FROM requirements WHERE role_id = $1`, [vacancyId]),
+    pool.query(
+      `SELECT candidate_id, skill_name FROM skill_claims
+        WHERE confirmed_by_candidate = TRUE AND withdrawn_at IS NULL
+          AND UPPER(verification_status) <> 'REJECTED'`
+    ),
+  ]);
+
+  const keysByCandidate = new Map();
+  for (const row of claimRes.rows) {
+    const key = lookupSkillKey(row.skill_name);
+    if (!key) continue;
+    if (!keysByCandidate.has(row.candidate_id)) keysByCandidate.set(row.candidate_id, new Set());
+    keysByCandidate.get(row.candidate_id).add(key);
+  }
+
+  let notified = 0;
+  for (const [candidateId, keys] of keysByCandidate) {
+    const result = evaluateAlert([...keys], reqRes.rows);
+    if (!result.matches) continue;
+    realtime.emitToCandidate(candidateId, 'job_alert', {
+      vacancyId: vac.id,
+      title: vac.title,
+      companyName: vac.company_name,
+      score: result.score,
+      matched: result.matched.length,
+      required: result.matched.length + result.missing.length,
+    });
+    notified++;
+  }
+  return { notified };
+}
+
+module.exports = { notifyMatchingCandidatesForVacancy };
