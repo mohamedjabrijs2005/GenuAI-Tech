@@ -59,3 +59,17 @@ describe('Company candidate list is covered', () => {
     assert.match(src, /rt\.recruiter_decision IN \(\$\{REVEAL_DECISIONS_SQL\}\)\) AS identity_revealed/);
   });
 });
+
+describe('Single-candidate and appeal views are covered', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+  test('candidate detail redacts identity by the reveal rule', () => {
+    const src = read('controllers/candidateController.js');
+    assert.match(src, /identityRevealedFor\(row\.candidate_id, row\.role_id\)/);
+    assert.match(src, /Object\.assign\(tgt, redactRow\(tgt/);
+  });
+  test('company appeals list redacts identity by the reveal rule', () => {
+    const src = read('services/skillVerificationService.js');
+    assert.match(src, /AS identity_revealed/);
+    assert.match(src, /redactRow\(r, \{ revealed: r\.identity_revealed/);
+  });
+});
