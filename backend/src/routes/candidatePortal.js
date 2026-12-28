@@ -578,7 +578,7 @@ router.get('/targets', authenticate, requireCandidate, async (req, res) => {
        LEFT JOIN vacancy_versions vv ON vv.id = t.vacancy_version_id
        LEFT JOIN requirements r ON r.role_id = cr.id
        LEFT JOIN target_coverage tc ON tc.target_id = t.id
-       WHERE t.candidate_id = $1
+       WHERE t.candidate_id = $1 AND t.status <> 'WITHDRAWN'
        GROUP BY t.id, cr.id, c.id, d.name, vv.id, vv.version_number,
                 tc.total_requirements, tc.supported_count, tc.limited_count, tc.pending_count, tc.gap_count, tc.coverage_pct
        ORDER BY t.targeted_at DESC`,
@@ -1804,7 +1804,7 @@ router.post('/targets/:id/withdraw', authenticate, requireCandidate, async (req,
     await client.query('BEGIN');
 
     const targetRes = await client.query(
-      `SELECT t.id, t.candidate_id, t.company_id, t.status, cr.title AS vacancy_title, c.name AS company_name
+      `SELECT t.id, t.candidate_id, t.company_id, t.vacancy_id, t.status, cr.title AS vacancy_title, c.name AS company_name
        FROM targets t
        JOIN candidates c_cand ON c_cand.id = t.candidate_id
        JOIN company_roles cr ON cr.id = t.vacancy_id
@@ -1853,6 +1853,13 @@ router.post('/targets/:id/withdraw', authenticate, requireCandidate, async (req,
         reason ? `Candidate withdrew target: ${reason}` : 'Candidate withdrew active target',
         JSON.stringify({ previousStatus: target.status, candidateEmail: req.user.email }),
       ]
+    );
+
+    // Keep the vacancy interest in step: withdrawing the target withdraws the interest too.
+    await client.query(
+      `UPDATE candidate_interest SET interest_status = 'WITHDRAWN', updated_at = NOW()
+       WHERE candidate_id = $1 AND vacancy_id = $2 AND interest_status = 'EXPRESSED'`,
+      [target.candidate_id, target.vacancy_id]
     );
 
     await client.query('COMMIT');
