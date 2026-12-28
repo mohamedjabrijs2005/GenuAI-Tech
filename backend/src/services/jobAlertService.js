@@ -10,6 +10,7 @@ const pool = require('../database/pool');
 const realtime = require('./realtimeService');
 const { lookupSkillKey } = require('./skillLibraryService');
 const { evaluateAlert } = require('../config/jobAlerts');
+const { sendJobAlertEmail } = require('./email');
 
 async function notifyMatchingCandidatesForVacancy(vacancyId) {
   const vacRes = await pool.query(
@@ -53,6 +54,17 @@ async function notifyMatchingCandidatesForVacancy(vacancyId) {
       [candidateId, vac.id, result.score]
     );
     if (inserted.rowCount === 0) continue;
+    // Email the candidate too. Failures are logged and never block the alert.
+    pool.query(`SELECT email, first_name FROM candidates WHERE id = $1`, [candidateId])
+      .then((r) => r.rows[0] && sendJobAlertEmail({
+        to: r.rows[0].email,
+        name: r.rows[0].first_name,
+        title: vac.title,
+        companyName: vac.company_name,
+        score: result.score,
+        dashboardUrl: `${process.env.FRONTEND_URL || ''}/candidate`,
+      }))
+      .catch((e) => console.warn('Job alert email failed:', e.message));
     realtime.emitToCandidate(candidateId, 'job_alert', {
       vacancyId: vac.id,
       title: vac.title,

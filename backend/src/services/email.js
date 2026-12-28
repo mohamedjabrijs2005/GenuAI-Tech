@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const gmailApi = require('./gmailApi');
 const pool = require('../database/pool');
 
 // ============================================================
@@ -166,6 +167,19 @@ async function sendEmail({
     jobId = result.rows[0]?.id;
   } catch (dbErr) {
     console.warn('Email job outbox persistence warning:', sanitizeErrorMessage(dbErr.message));
+  }
+
+  // 2a. Gmail API transport, when configured (preferred over SMTP).
+  if (gmailApi.isConfigured() && !(process.env.NODE_ENV === 'test' && process.env.ALLOW_TEST_EMAILS !== 'true')) {
+    const result = await gmailApi.sendViaGmailApi({ to, toName, subject, html, text });
+    if (jobId) {
+      await pool.query(
+        `UPDATE email_jobs SET status = $2, attempts = 1, last_error = $3, sent_at = CASE WHEN $2 = 'sent' THEN NOW() ELSE NULL END, updated_at = NOW() WHERE id = $1`,
+        [jobId, result.success ? 'sent' : 'failed', result.success ? null : sanitizeErrorMessage(result.error)]
+      ).catch(() => { });
+    }
+    if (!result.success) console.warn(`📧 Gmail API send failed for "${subject}": ${sanitizeErrorMessage(result.error)}`);
+    return result.success ? { success: true, messageId: result.messageId } : { success: false, reason: 'gmail_api_failed', error: result.error };
   }
 
   // 2. Retry loop up to maxAttempts (3 times)
@@ -653,7 +667,26 @@ async function sendVacancyPublishedNotification({ to, companyUserName, vacancyTi
   });
 }
 
+async function sendJobAlertEmail({ to, name, title, companyName, score, dashboardUrl }) {
+  const safeTitle = String(title || 'a vacancy');
+  const html = `<p>Hi ${String(name || 'there')},</p>
+<p>A new vacancy matches your confirmed skills: <strong>${safeTitle}</strong>${companyName ? ` at ${String(companyName)}` : ''} (${Number(score) || 0}% of required skills).</p>
+<p><a href="${dashboardUrl}">View your job alerts</a></p>
+<p>You receive this because you confirmed skills on GenuAI. Manage alerts in your profile.</p>`;
+  return sendEmail({
+    to,
+    toName: name,
+    subject: `New job match: ${safeTitle}`,
+    html,
+    text: `A new vacancy matches your skills: ${safeTitle}${companyName ? ` at ${companyName}` : ''}. View: ${dashboardUrl}`,
+    templateName: 'job_alert',
+    preferenceCategory: null,
+  });
+}
+
 module.exports = {
+  // Job alerts
+  sendJobAlertEmail,
   // Core helpers
   sendEmail,
   retryFailedEmails,
