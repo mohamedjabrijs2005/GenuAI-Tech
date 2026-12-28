@@ -728,6 +728,42 @@ router.get('/job-alerts', authenticate, requireCandidate, async (req, res) => {
   }
 });
 
+// GET /api/candidate-portal/alert-inbox — this candidate's job alerts, newest first
+router.get('/alert-inbox', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT ja.vacancy_id, ja.score, ja.created_at, ja.read_at,
+              cr.title, c.name AS company_name
+         FROM job_alerts ja
+         JOIN company_roles cr ON cr.id = ja.vacancy_id
+         JOIN companies c ON c.id = cr.company_id
+        WHERE ja.candidate_id = $1
+        ORDER BY ja.created_at DESC
+        LIMIT 50`,
+      [req.candidateId]
+    );
+    const unread = result.rows.filter((r) => !r.read_at).length;
+    return res.json({ alerts: result.rows, unread });
+  } catch (err) {
+    console.error('Alert inbox error:', err);
+    return res.status(500).json({ error: 'Could not load your alerts' });
+  }
+});
+
+// POST /api/candidate-portal/alert-inbox/read — mark all alerts as read
+router.post('/alert-inbox/read', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `UPDATE job_alerts SET read_at = NOW() WHERE candidate_id = $1 AND read_at IS NULL`,
+      [req.candidateId]
+    );
+    return res.json({ updated: result.rowCount });
+  } catch (err) {
+    console.error('Mark alerts read error:', err);
+    return res.status(500).json({ error: 'Could not update your alerts' });
+  }
+});
+
 // GET /api/candidate-portal/recommended-roles — top roles ranked by the candidate's skill proof
 router.get('/recommended-roles', authenticate, requireCandidate, async (req, res) => {
   try {
