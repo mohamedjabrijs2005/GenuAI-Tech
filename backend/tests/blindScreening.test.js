@@ -51,3 +51,11 @@ describe('Blind screening is wired into every company identity endpoint', () => 
     assert.match(read('routes/interviews.js'), /rt\.recruiter_decision IN \(\$\{REVEAL_DECISIONS_SQL\}\)/);
   });
 });
+
+describe('Company candidate list is covered', () => {
+  test('the candidate list redacts identity by the reveal rule', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'controllers/candidateController.js'), 'utf8');
+    assert.match(src, /candidates: merged\.map\(\(r\) => redactRow\(r/);
+    assert.match(src, /rt\.recruiter_decision IN \(\$\{REVEAL_DECISIONS_SQL\}\)\) AS identity_revealed/);
+  });
+});
