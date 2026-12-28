@@ -179,6 +179,13 @@ router.delete('/vacancies/:vacancyId/interest', async (req, res) => {
       return res.status(404).json({ error: 'Active interest record not found for this vacancy' });
     }
 
+    // Keep the career target in step: a withdrawn vacancy must not stay in the workspace.
+    await pool.query(
+      `UPDATE targets SET status = 'WITHDRAWN', updated_at = NOW()
+       WHERE candidate_id = $1 AND vacancy_id = $2 AND status NOT IN ('WITHDRAWN', 'CLOSED')`,
+      [candidateId, vacancyId]
+    );
+
     return res.json({
       success: true,
       message: 'Interest withdrawn successfully',
