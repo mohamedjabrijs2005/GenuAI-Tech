@@ -123,7 +123,11 @@ async function isCategoryAllowedForEmail(email, categoryKey) {
 
 // ============================================================
 // Core sendEmail with Retry (up to 3 attempts) and Outbox Persistence
-// Stores email delivery status: 'queued', 'sent', 'failed'
+// Stores email delivery status: 'queued', 'pending', 'sent', 'failed'
+//
+// deferSend: true saves the email as 'pending' and returns immediately.
+// The background worker (emailWorker.js) sends it later with retries.
+// Used by job alerts so that publishing a vacancy never waits on Google.
 // ============================================================
 async function sendEmail({
   to,
@@ -135,6 +139,7 @@ async function sendEmail({
   preferenceCategory,
   attemptNumber = 1,
   maxAttempts = 3,
+  deferSend = false,
 }) {
   const fromName = process.env.EMAIL_FROM_NAME || 'GenuAI Technologies';
   const fromEmail = process.env.EMAIL_FROM || process.env.SMTP_USER || process.env.GMAIL_USER || 'noreply@genuai.com';
@@ -152,6 +157,21 @@ async function sendEmail({
         );
       } catch (_) { }
       return { success: false, reason: 'suppressed_by_preferences' };
+    }
+  }
+
+  // Deferred: save as pending and let the background worker send it
+  if (deferSend) {
+    try {
+      const queued = await pool.query(
+        `INSERT INTO email_jobs (recipient_email, recipient_name, subject, html_body, text_body, template_name, status, attempts, max_attempts)
+         VALUES ($1, $2, $3, $4, $5, $6, 'pending', 0, $7)
+         RETURNING id`,
+        [to, toName || null, subject, html, text || null, templateName || null, maxAttempts]
+      );
+      return { success: true, queued: true, jobId: queued.rows[0]?.id };
+    } catch (dbErr) {
+      console.warn('Deferred email persistence failed, sending inline:', sanitizeErrorMessage(dbErr.message));
     }
   }
 
@@ -681,6 +701,7 @@ async function sendJobAlertEmail({ to, name, title, companyName, score, dashboar
     text: `A new vacancy matches your skills: ${safeTitle}${companyName ? ` at ${companyName}` : ''}. View: ${dashboardUrl}`,
     templateName: 'job_alert',
     preferenceCategory: null,
+    deferSend: true,
   });
 }
 
