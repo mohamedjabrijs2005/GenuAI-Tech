@@ -1,6 +1,7 @@
 const pool = require('../database/pool');
 const { logAudit } = require('../services/auditService');
 const { computeTargetSkillProof } = require('../services/skillProofService');
+const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 
 async function listCandidates(req, res) {
   try {
@@ -29,6 +30,7 @@ async function listCandidates(req, res) {
       pool.query(
         `SELECT a.id AS application_id, a.status, a.verification_status, a.applied_at,
                 c.id AS candidate_id, c.first_name, c.last_name, c.email, c.phone, c.location,
+                EXISTS (SELECT 1 FROM targets rt WHERE rt.candidate_id = a.candidate_id AND rt.vacancy_id = a.role_id AND rt.recruiter_decision IN (${REVEAL_DECISIONS_SQL})) AS identity_revealed,
                 cr.title AS vacancy_title, cr.id AS vacancy_id,
                 d.name AS department_name,
                 ar.overall_score,
@@ -55,6 +57,7 @@ async function listCandidates(req, res) {
                 COALESCE(NULLIF(t.interview_stage, 'not_started'), t.status) AS status,
                 t.created_at AS applied_at,
                 c.id AS candidate_id, c.first_name, c.last_name, c.email, c.phone, c.location,
+                t.recruiter_decision,
                 cr.title AS vacancy_title, cr.id AS vacancy_id,
                 COALESCE(d.name, 'General') AS department_name,
                 NULL::numeric AS overall_score,
@@ -88,7 +91,9 @@ async function listCandidates(req, res) {
       }
     }
 
-    return res.json({ candidates: merged });
+    return res.json({
+      candidates: merged.map((r) => redactRow(r, { revealed: r.identity_revealed ?? isRevealed(r.recruiter_decision) })),
+    });
   } catch (err) {
     if (err.code === 'ECONNREFUSED' || err.message?.includes('connect ECONNREFUSED')) {
       return res.json({ candidates: [] });
