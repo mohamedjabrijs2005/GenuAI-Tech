@@ -629,6 +629,56 @@ router.post('/education/replace-from-resume', authenticate, requireCandidate, as
   }
 });
 
+// GET /api/candidate-portal/tracker — applications by stage, plus interests not yet applied
+router.get('/tracker', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const candidateId = req.candidateId;
+    const [appsRes, interestsRes] = await Promise.all([
+      pool.query(
+        `SELECT a.id, a.status, a.verification_status, a.created_at,
+                cr.id AS vacancy_id, cr.title AS vacancy_title, cr.location, cr.work_mode,
+                c.name AS company_name
+           FROM applications a
+           JOIN company_roles cr ON cr.id = a.role_id
+           JOIN companies c ON c.id = cr.company_id
+          WHERE a.candidate_id = $1
+          ORDER BY a.created_at DESC
+          LIMIT 200`,
+        [candidateId]
+      ),
+      pool.query(
+        `SELECT t.id AS target_id, t.status AS target_status, t.targeted_at,
+                cr.id AS vacancy_id, cr.title AS vacancy_title, cr.location, cr.work_mode,
+                c.name AS company_name
+           FROM targets t
+           JOIN company_roles cr ON cr.id = t.vacancy_id
+           JOIN companies c ON c.id = cr.company_id
+          WHERE t.candidate_id = $1
+            AND t.status NOT IN ('WITHDRAWN', 'CLOSED')
+            AND NOT EXISTS (
+              SELECT 1 FROM applications a
+               WHERE a.candidate_id = t.candidate_id AND a.role_id = t.vacancy_id
+            )
+          ORDER BY t.targeted_at DESC
+          LIMIT 200`,
+        [candidateId]
+      ),
+    ]);
+
+    const counts = {};
+    for (const row of appsRes.rows) counts[row.status] = (counts[row.status] || 0) + 1;
+
+    return res.json({
+      applications: appsRes.rows,
+      interests: interestsRes.rows,
+      counts,
+    });
+  } catch (err) {
+    console.error('Tracker error:', err);
+    return res.status(500).json({ error: 'Could not load your application tracker' });
+  }
+});
+
 // GET /api/candidate-portal/recommended-roles — top roles ranked by the candidate's skill proof
 router.get('/recommended-roles', authenticate, requireCandidate, async (req, res) => {
   try {

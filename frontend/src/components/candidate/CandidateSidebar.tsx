@@ -247,6 +247,14 @@ export function CandidateSidebar({
               <span>Explore Vacancies</span>
             </Link>
             <Link
+              href="/candidate/tracker"
+              onClick={onCloseMobile}
+              className={`sidebar-nav-item${isActive('/candidate/tracker') ? ' active' : ''}`}
+            >
+              <Target size={16} />
+              <span>Application Tracker</span>
+            </Link>
+            <Link
               href="/candidate/targets"
               onClick={onCloseMobile}
               className={`sidebar-nav-item${isActive('/candidate/targets') && !pathname.includes('/requirements') && !pathname.includes('/learn') && !pathname.includes('/practice') && !pathname.includes('/assessment') && !pathname.includes('/evidence') && !pathname.includes('/coverage') && !pathname.includes('/interview') ? ' active' : ''}`}
