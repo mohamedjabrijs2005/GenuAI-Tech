@@ -4,6 +4,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BellRing, ChevronRight } from 'lucide-react';
 import api from '@/lib/api';
+import toast from 'react-hot-toast';
+import { useRealtimeEvent } from '@/contexts/RealtimeContext';
 
 type Alert = {
   roleId: string;
@@ -35,6 +37,13 @@ export default function JobAlertsPanel() {
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
+
+  // Instant alert pushed by the server when a matching vacancy is published.
+  useRealtimeEvent('job_alert', (event) => {
+    const title = typeof event.title === 'string' ? event.title : 'a vacancy';
+    toast.success(`New match: ${title}`, { duration: 6000 });
+    load();
+  });
 
   useEffect(() => {
     load();
