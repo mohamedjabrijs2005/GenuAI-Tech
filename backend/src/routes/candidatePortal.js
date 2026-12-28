@@ -597,6 +597,38 @@ router.get('/targets', authenticate, requireCandidate, async (req, res) => {
 
 // GET /api/candidate-portal/targets/:id
 // Get single target workspace detail for authenticated candidate
+// POST /api/candidate-portal/education/replace-from-resume
+// Rebuilds the profile's education from the most recent resume parse (replaces old or wrong rows).
+router.post('/education/replace-from-resume', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const latest = await pool.query(
+      `SELECT extracted_education FROM parsed_resumes
+        WHERE candidate_id = $1 ORDER BY created_at DESC LIMIT 1`,
+      [req.candidateId]
+    );
+    if (latest.rowCount === 0) {
+      return res.status(404).json({ error: 'Upload your resume first, then replace education from it.' });
+    }
+    const entries = Array.isArray(latest.rows[0].extracted_education) ? latest.rows[0].extracted_education : [];
+    const clean = entries
+      .slice(0, 10)
+      .map((e) => ({
+        degree: String(e?.degree || '').trim().slice(0, 160),
+        institution: String(e?.institution || '').trim().slice(0, 160),
+        year: String(e?.year || '').trim().slice(0, 20),
+      }))
+      .filter((e) => e.degree || e.institution);
+    if (clean.length === 0) {
+      return res.status(422).json({ error: 'No education was found in your latest resume. Re-upload the resume and try again.' });
+    }
+    await pool.query(`UPDATE candidates SET education = $2::jsonb WHERE id = $1`, [req.candidateId, JSON.stringify(clean)]);
+    return res.json({ education: clean });
+  } catch (err) {
+    console.error('Replace education error:', err);
+    return res.status(500).json({ error: 'Could not replace education from your resume.' });
+  }
+});
+
 // GET /api/candidate-portal/recommended-roles — top roles ranked by the candidate's skill proof
 router.get('/recommended-roles', authenticate, requireCandidate, async (req, res) => {
   try {
