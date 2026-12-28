@@ -3,6 +3,17 @@ const { logAudit } = require('../services/auditService');
 const { computeTargetSkillProof } = require('../services/skillProofService');
 const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 
+// True when the candidate has a shortlist-or-later decision for this vacancy.
+async function identityRevealedFor(candidateId, roleId) {
+  const r = await pool.query(
+    `SELECT 1 FROM targets rt
+      WHERE rt.candidate_id = $1 AND rt.vacancy_id = $2
+        AND rt.recruiter_decision IN (${REVEAL_DECISIONS_SQL}) LIMIT 1`,
+    [candidateId, roleId]
+  );
+  return r.rowCount > 0;
+}
+
 async function listCandidates(req, res) {
   try {
     const companyId = req.companyMembership.company_id;
@@ -139,6 +150,11 @@ async function getCandidateDetail(req, res) {
       pool.query('SELECT * FROM integrity_signals WHERE application_id = $1 ORDER BY signal_time DESC', [appId]),
     ]);
 
+    if (appRes.rows[0]) {
+      const row = appRes.rows[0];
+      const revealed = await identityRevealedFor(row.candidate_id, row.role_id);
+      Object.assign(row, redactRow(row, { revealed }));
+    }
     if (!appRes.rows[0]) {
       // Fallback to target record (tenant-scoped by company_id) when candidate applied via candidate-portal/targets
       const tgtRes = await pool.query(
@@ -154,6 +170,7 @@ async function getCandidateDetail(req, res) {
       if (!tgtRes.rows[0]) return res.status(404).json({ error: 'Application not found' });
 
       const tgt = tgtRes.rows[0];
+      Object.assign(tgt, redactRow(tgt, { revealed: isRevealed(tgt.recruiter_decision) }));
       const [tgtEvRes, tgtProof] = await Promise.all([
         pool.query(
           `SELECT ev.*, req.name AS requirement_name, req.category, req.req_type, req.priority, req.proficiency,
