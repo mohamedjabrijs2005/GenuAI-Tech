@@ -440,8 +440,8 @@ async function approveChecklist(vacancyId, companyId, user, { notes = null, lock
     if (latest) {
       const upd = await client.query(
         `UPDATE vacancy_skill_checklists
-         SET status = $1, approved_by = $2, approved_at = NOW(),
-             locked_at = CASE WHEN $1 = 'locked' THEN NOW() ELSE locked_at END,
+         SET status = $1::varchar, approved_by = $2, approved_at = NOW(),
+             locked_at = CASE WHEN $1::varchar = 'locked' THEN NOW() ELSE locked_at END,
              lock_guard_version = COALESCE($5, lock_guard_version),
              notes = COALESCE($3, notes), updated_at = NOW()
          WHERE id = $4 RETURNING *`,
