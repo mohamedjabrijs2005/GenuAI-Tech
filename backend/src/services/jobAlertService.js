@@ -44,6 +44,15 @@ async function notifyMatchingCandidatesForVacancy(vacancyId) {
   for (const [candidateId, keys] of keysByCandidate) {
     const result = evaluateAlert([...keys], reqRes.rows);
     if (!result.matches) continue;
+    // Record the alert once. A republished vacancy does not alert the same candidate twice.
+    const inserted = await pool.query(
+      `INSERT INTO job_alerts (candidate_id, vacancy_id, score)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (candidate_id, vacancy_id) DO NOTHING
+       RETURNING id`,
+      [candidateId, vac.id, result.score]
+    );
+    if (inserted.rowCount === 0) continue;
     realtime.emitToCandidate(candidateId, 'job_alert', {
       vacancyId: vac.id,
       title: vac.title,
