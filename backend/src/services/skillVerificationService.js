@@ -1,3 +1,4 @@
+const { redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 const pool = require('../database/pool');
 const { normalizeSkill } = require('../config/skillNormalize');
 const { loadSkillLibrary, lookupSkillKey } = require('./skillLibraryService');
@@ -997,7 +998,8 @@ async function listCompanyAppeals(companyId) {
     `SELECT a.id, a.evidence_id, a.skill_claim_id, a.candidate_id, a.reason,
             a.supporting_url, a.status, a.resolution_note, a.resolved_at, a.created_at,
             e.title AS evidence_title, e.review_status AS evidence_status,
-            e.skill_key, c.first_name, c.last_name, c.email
+            e.skill_key, c.first_name, c.last_name, c.email,
+            EXISTS (SELECT 1 FROM targets rt WHERE rt.candidate_id = a.candidate_id AND rt.company_id = $1 AND rt.recruiter_decision IN (${REVEAL_DECISIONS_SQL})) AS identity_revealed
      FROM skill_verification_appeals a
      JOIN evidence e ON e.id = a.evidence_id
      JOIN candidates c ON c.id = a.candidate_id
@@ -1006,7 +1008,7 @@ async function listCompanyAppeals(companyId) {
      ORDER BY CASE WHEN a.status IN ('OPEN', 'UNDER_REVIEW') THEN 0 ELSE 1 END, a.created_at DESC`,
     [companyId]
   );
-  return res.rows;
+  return res.rows.map((r) => redactRow(r, { revealed: r.identity_revealed, idField: 'candidate_id' }));
 }
 
 async function resolveVerificationAppeal(appealId, reviewerUser, {
