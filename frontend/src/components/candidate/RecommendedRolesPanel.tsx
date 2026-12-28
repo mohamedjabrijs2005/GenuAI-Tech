@@ -11,6 +11,7 @@ type RecommendedRole = {
   roleId: string;
   title: string;
   companyName: string | null;
+  coverage: number;
   score: number;
   matchedCount: number;
   requiredCount: number;
@@ -83,14 +84,14 @@ export default function RecommendedRolesPanel() {
                   )}
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary, #4f46e5)', whiteSpace: 'nowrap' }}>
-                  {role.score}%
+                  {role.coverage}%
                 </div>
               </div>
 
               <div style={{ height: 6, background: '#e2e8f0', borderRadius: 4, margin: '8px 0', overflow: 'hidden' }}>
                 <div
                   style={{
-                    width: `${role.score}%`,
+                    width: `${role.coverage}%`,
                     height: '100%',
                     background: 'var(--primary, #4f46e5)',
                     borderRadius: 4,

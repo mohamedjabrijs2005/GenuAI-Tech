@@ -88,3 +88,16 @@ describe('Role recommendation', () => {
     assert.deepEqual(r.missingSkills.map((m) => m.skillKey), ['excel']);
   });
 });
+
+describe('Recommendation coverage matches job alerts', () => {
+  test('coverage is matched ÷ required, regardless of proof level', () => {
+    const roles = [{ id: 'x', title: 'Role', requirements: [
+      { skill_key: 'a', importance: 'REQUIRED' }, { skill_key: 'b', importance: 'REQUIRED' },
+      { skill_key: 'c', importance: 'REQUIRED' }, { skill_key: 'd', importance: 'REQUIRED' },
+      { skill_key: 'e', importance: 'REQUIRED' }, { skill_key: 'f', importance: 'REQUIRED' },
+    ] }];
+    const [r] = recommendRoles({ a: 'claimed', b: 'claimed', c: 'claimed' }, roles);
+    assert.equal(r.coverage, 50);
+    assert.ok(r.score < r.coverage, 'proof-weighted score is kept for ordering');
+  });
+});
