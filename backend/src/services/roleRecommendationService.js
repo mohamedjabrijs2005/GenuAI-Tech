@@ -70,6 +70,9 @@ function recommendRoles(candidateProof, roles, { limit = 3 } = {}) {
       roleId: role.id,
       title: role.title,
       companyName: role.company_name || null,
+      // coverage is the number everyone sees (matched ÷ required), the same figure job alerts use.
+      coverage: Math.round((matchedSkills.length / required.length) * 100),
+      // score is proof-weighted and only decides the order of roles.
       score: Math.round((earned / required.length) * 100),
       matchedCount: matchedSkills.length,
       requiredCount: required.length,
