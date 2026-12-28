@@ -26,6 +26,7 @@ import {
   Lock,
 } from 'lucide-react';
 import api from '@/lib/api';
+import toast from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function CandidateProfilePage() {
@@ -218,6 +219,16 @@ export default function CandidateProfilePage() {
 
   const handleRemoveSkill = (skillToRemove: string) => {
     setSkills(skills.filter((s) => s !== skillToRemove));
+  };
+
+  const replaceEducationFromResume = async () => {
+    try {
+      const res = await api.post('/candidate-portal/education/replace-from-resume');
+      setEducation(Array.isArray(res.data?.education) ? res.data.education : []);
+      toast.success('Education replaced from your latest resume.');
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error || 'Could not read education from your resume.');
+    }
   };
 
   const handleAddEducation = () => {
@@ -761,6 +772,9 @@ export default function CandidateProfilePage() {
               <GraduationCap size={18} style={{ color: 'var(--primary)' }} />
               <span>Education & Academic Background</span>
             </h2>
+            <button type="button" onClick={replaceEducationFromResume} className="btn btn-secondary" style={{ fontSize: 11.5, padding: '4px 10px', marginLeft: 'auto', marginRight: 8 }} title="Rebuild education from your latest resume">
+              <span>Replace from resume</span>
+            </button>
             <button type="button" onClick={handleAddEducation} className="btn btn-secondary" style={{ fontSize: 11.5, padding: '4px 10px' }}>
               <Plus size={13} />
               <span>Add Education</span>

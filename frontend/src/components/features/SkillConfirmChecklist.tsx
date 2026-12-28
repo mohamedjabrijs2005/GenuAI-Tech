@@ -30,8 +30,8 @@ export default function SkillConfirmChecklist({ resumeId }: Props) {
         if (cancelled) return;
         const data = res.data;
         setSuggested(data.suggested || []);
-        // Pre-check: previously confirmed skills, or everything if never confirmed
-        const initial = data.isConfirmed ? data.confirmed : data.suggested;
+        // Nothing is pre-ticked. Only skills the candidate confirmed before stay ticked.
+        const initial = data.isConfirmed ? data.confirmed : [];
         setChecked(new Set(initial || []));
         setSavedCount(data.isConfirmed ? (data.confirmed || []).length : null);
       })
