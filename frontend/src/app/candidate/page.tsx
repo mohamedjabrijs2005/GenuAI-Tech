@@ -31,6 +31,7 @@ import RecommendedRolesPanel from '@/components/candidate/RecommendedRolesPanel'
 import JobAlertsPanel from '@/components/candidate/JobAlertsPanel';
 import SkillLedgerPanel from '@/components/candidate/SkillLedgerPanel';
 import PassportCard from '@/components/candidate/PassportCard';
+import RejectionFeedbackCard from '@/components/candidate/RejectionFeedbackCard';
 import WhatWouldChangePanel from '@/components/candidate/WhatWouldChangePanel';
 
 interface DashboardData {
@@ -318,7 +319,8 @@ export default function CandidateDashboardPage() {
 
       <RecommendedRolesPanel />
       <JobAlertsPanel />
-      <PassportCard />
+      <RejectionFeedbackCard />
+        <PassportCard />
         <SkillLedgerPanel />
       <WhatWouldChangePanel />
 

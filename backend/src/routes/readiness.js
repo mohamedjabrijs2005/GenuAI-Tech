@@ -491,6 +491,9 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
       });
     }
 
+    const rejection = validateRejection({ decision, reasons: req.body?.rejectionReasons });
+    if (!rejection.ok) return res.status(400).json({ error: rejection.error });
+
     // Verify target belongs to this company's vacancy
     const tRes = await pool.query(
       `SELECT t.id, t.candidate_id, t.status AS old_status, c.email AS candidate_email
@@ -513,6 +516,13 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
        WHERE id = $3 AND company_id = $4`,
       [decision, notes || null, targetId, companyId]
     );
+
+    if (decision === 'REJECTED') {
+      await pool.query(
+        `UPDATE targets SET rejection_reasons = $1::jsonb, rejected_at = NOW() WHERE id = $2 AND company_id = $3`,
+        [JSON.stringify(rejection.reasons), targetId, companyId]
+      );
+    }
 
     // Update application table if present
     await pool.query(
@@ -760,6 +770,7 @@ router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', asyn
 
 
 const { calibrate } = require('../services/requirementCalibrator');
+const { validateRejection } = require('../config/rejectionReasons');
 
 // GET /api/company/vacancies/:vacancyId/calibration — which Required skills block the interested pool
 router.get('/:vacancyId/calibration', async (req, res) => {
