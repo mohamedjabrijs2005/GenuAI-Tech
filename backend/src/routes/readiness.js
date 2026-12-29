@@ -136,12 +136,12 @@ const handleReadinessFunnel = async (req, res) => {
       [vacancyId, companyId]
     );
 
-    // Stage 7 — shortlisted: applications in Review or later stage
+    // Stage 7 — shortlisted: the recruiter's decision, the same field the candidate table shows
     const shortlistRes = await pool.query(
-      `SELECT COUNT(DISTINCT a.candidate_id)::int AS count
-       FROM applications a
-       WHERE a.role_id = $1 AND a.company_id = $2
-         AND LOWER(a.status) IN ('review', 'interview', 'decision', 'selected', 'eligible', 'verified', 'invited', 'assessed', 'shortlisted')`,
+      `SELECT COUNT(*)::int AS count
+       FROM targets t
+       WHERE t.vacancy_id = $1 AND t.company_id = $2
+         AND t.recruiter_decision IN ('SHORTLISTED', 'INTERVIEW_SCHEDULED', 'INTERVIEWED', 'OFFERED', 'HIRED')`,
       [vacancyId, companyId]
     );
 
