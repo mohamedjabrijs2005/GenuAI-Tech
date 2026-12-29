@@ -106,8 +106,8 @@ export default function ModerationCenterPage() {
             padding: '2px 8px',
             borderRadius: 99,
             textTransform: 'uppercase',
-            background: item.status === 'completed' ? '#ecfdf5' : item.status === 'rejected' ? '#fef2f2' : '#fffbeb',
-            color: item.status === 'completed' ? '#065f46' : item.status === 'rejected' ? '#991b1b' : '#854d0e',
+            background: item.status === 'completed' ? '#ecfdf5' : item.status === 'rejected' ? '#fef2f2' : '#f8fafc',
+            color: item.status === 'completed' ? '#065f46' : item.status === 'rejected' ? '#991b1b' : '#334155',
           }}
         >
           {item.status}

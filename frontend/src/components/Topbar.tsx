@@ -241,10 +241,10 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
               <span className="topbar-compact-mobile" style={{
                 fontSize: 11, padding: '4px 10px', whiteSpace: 'nowrap', flexShrink: 0,
                 display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999,
-                background: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.25)',
+                background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
                 fontWeight: 700,
               }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#d97706' }} />
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b45309' }} />
                 Action Required
               </span>
             );
@@ -266,10 +266,10 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
             <span className="topbar-compact-mobile" style={{
               fontSize: 11, padding: '4px 10px', whiteSpace: 'nowrap', flexShrink: 0,
               display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999,
-              background: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.25)',
+              background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
               fontWeight: 700,
             }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#d97706' }} />
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b45309' }} />
               Pending
             </span>
           );

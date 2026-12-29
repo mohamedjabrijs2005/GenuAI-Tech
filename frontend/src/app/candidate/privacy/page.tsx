@@ -346,7 +346,7 @@ export default function CandidatePrivacyPage() {
                   {req.reason && <span style={{ color: '#64748b' }}> — {req.reason}</span>}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: req.status === 'completed' ? '#ecfdf5' : '#fffbeb', color: req.status === 'completed' ? '#065f46' : '#854d0e', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: req.status === 'completed' ? '#ecfdf5' : '#f8fafc', color: req.status === 'completed' ? '#065f46' : '#334155', textTransform: 'uppercase' }}>
                     {req.status}
                   </span>
                   <span style={{ fontSize: 11.5, color: '#94a3b8', display: 'inline-flex', alignItems: 'center', gap: 4 }}>

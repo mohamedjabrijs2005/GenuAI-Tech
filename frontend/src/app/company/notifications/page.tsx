@@ -42,7 +42,7 @@ const PREF_ITEMS: Array<{ key: keyof NotificationPrefs; label: string; desc: str
 const NOTIF_ICON: Record<string, React.ReactNode> = {
   candidate_applied: <Users size={16} style={{ color: '#2563eb' }} />,
   assessment_completed: <CheckCircle2 size={16} style={{ color: '#059669' }} />,
-  integrity_flag: <AlertTriangle size={16} style={{ color: '#d97706' }} />,
+  integrity_flag: <AlertTriangle size={16} style={{ color: '#b45309' }} />,
   interview_scheduled: <Calendar size={16} style={{ color: '#7c3aed' }} />,
   vacancy_verified: <Shield size={16} style={{ color: '#d4af37' }} />,
   evidence_gap: <FileCheck size={16} style={{ color: '#dc2626' }} />,
@@ -186,7 +186,7 @@ export default function NotificationsPage() {
               )}
               <span style={{
                 fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99,
-                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#fef3c7',
+                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#f1f5f9',
                 color: realtimeStatus === 'connected' ? '#059669' : '#b45309',
               }}>
                 {realtimeStatus === 'connected' ? 'Live' : realtimeStatus === 'offline' ? 'Offline' : 'Syncing…'}
@@ -341,7 +341,7 @@ export default function NotificationsPage() {
                       borderRadius: 12,
                       border: 'none',
                       padding: 0,
-                      background: enabled ? 'var(--gold-primary, #b8860b)' : '#cbd5e1',
+                      background: enabled ? 'var(--gold-primary, #0f766e)' : '#cbd5e1',
                       cursor: savingPref === item.key ? 'wait' : 'pointer',
                       transition: 'background 0.2s',
                       flexShrink: 0,

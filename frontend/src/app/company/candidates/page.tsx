@@ -104,7 +104,7 @@ export default function CandidatesPage() {
                 key={s}
                 onClick={() => setStageFilter(isSelected ? 'All' : s)}
                 style={{
-                  background: isSelected ? '#fefce8' : count > 0 ? '#ffffff' : '#f8fafc',
+                  background: isSelected ? '#f8fafc' : count > 0 ? '#ffffff' : '#f8fafc',
                   border: isSelected ? '2px solid #d4af37' : count > 0 ? '1px solid var(--border-strong)' : '1px solid var(--border)',
                   borderRadius: 'var(--r-md)',
                   padding: '14px 12px',
@@ -114,10 +114,10 @@ export default function CandidatesPage() {
                   boxShadow: isSelected ? 'var(--shadow-sm)' : 'none',
                 }}
               >
-                <div style={{ fontSize: 22, fontWeight: 800, color: isSelected ? '#a16207' : count > 0 ? 'var(--text-primary)' : 'var(--text-muted)', lineHeight: 1 }}>
+                <div style={{ fontSize: 22, fontWeight: 800, color: isSelected ? '#334155' : count > 0 ? 'var(--text-primary)' : 'var(--text-muted)', lineHeight: 1 }}>
                   {count}
                 </div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: isSelected ? '#a16207' : count > 0 ? 'var(--text-secondary)' : 'var(--text-muted)', marginTop: 3, whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: isSelected ? '#334155' : count > 0 ? 'var(--text-secondary)' : 'var(--text-muted)', marginTop: 3, whiteSpace: 'nowrap' }}>
                   {s}
                 </div>
               </div>

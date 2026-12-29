@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 const DECISION_OPTIONS = [
   { value: 'Selected', label: 'Select Candidate', color: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
   { value: 'Rejected', label: 'Do Not Proceed', color: '#ba1a1a', bg: '#fef2f2', border: '#fecaca' },
-  { value: 'On Hold', label: 'Place On Hold', color: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+  { value: 'On Hold', label: 'Place On Hold', color: '#b45309', bg: '#f8fafc', border: '#e2e8f0' },
   { value: 'Deferred', label: 'Defer Decision', color: '#6366f1', bg: '#eef2ff', border: '#c7d2fe' },
 ];
 
@@ -137,9 +137,9 @@ function RecruiterReviewContent() {
           {existingDecision && (
             <div style={{
               padding: '8px 16px', borderRadius: 8, fontWeight: 700, fontSize: 14,
-              background: existingDecision.decision === 'Selected' ? '#ecfdf5' : existingDecision.decision === 'Rejected' ? '#fef2f2' : '#fffbeb',
-              color: existingDecision.decision === 'Selected' ? '#059669' : existingDecision.decision === 'Rejected' ? '#ba1a1a' : '#d97706',
-              border: `1px solid ${existingDecision.decision === 'Selected' ? '#a7f3d0' : existingDecision.decision === 'Rejected' ? '#fecaca' : '#fde68a'}`,
+              background: existingDecision.decision === 'Selected' ? '#ecfdf5' : existingDecision.decision === 'Rejected' ? '#fef2f2' : '#f8fafc',
+              color: existingDecision.decision === 'Selected' ? '#059669' : existingDecision.decision === 'Rejected' ? '#ba1a1a' : '#b45309',
+              border: `1px solid ${existingDecision.decision === 'Selected' ? '#a7f3d0' : existingDecision.decision === 'Rejected' ? '#fecaca' : '#e2e8f0'}`,
             }}>
               Decision Recorded: {existingDecision.decision}
             </div>
@@ -152,7 +152,7 @@ function RecruiterReviewContent() {
         {[
           { icon: FileCheck, label: 'Supporting Evidence', value: supportingCount, color: '#059669', bg: '#ecfdf5' },
           { icon: XCircle, label: 'Evidence Gaps', value: gapCount, color: '#ba1a1a', bg: '#fef2f2' },
-          { icon: AlertTriangle, label: 'Open Integrity Signals', value: openSignals, color: '#d97706', bg: '#fffbeb' },
+          { icon: AlertTriangle, label: 'Open Integrity Signals', value: openSignals, color: '#b45309', bg: '#f8fafc' },
           { icon: Mic2, label: 'Interviews', value: interviews.length, color: '#6366f1', bg: '#eef2ff' },
         ].map((s, i) => (
           <div key={i} style={{ padding: '14px 16px', borderRadius: 10, background: s.bg, border: `1px solid ${s.color}22`, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -204,7 +204,7 @@ function RecruiterReviewContent() {
                 <a href={`/company/evidence/coverage?appId=${appId}`} style={{ fontSize: 12.5, color: 'var(--brand)', textDecoration: 'none' }}>View Full Matrix →</a>
               </div>
               {matrix.slice(0, 6).map((row, i) => {
-                const colorMap: Record<string, string> = { Supporting: '#059669', Pending: '#d97706', Limited: '#b45309', Gap: '#ba1a1a', 'Evidence Gap': '#ba1a1a', 'Not Applicable': '#94a3b8' };
+                const colorMap: Record<string, string> = { Supporting: '#059669', Pending: '#b45309', Limited: '#b45309', Gap: '#ba1a1a', 'Evidence Gap': '#ba1a1a', 'Not Applicable': '#94a3b8' };
                 const c = colorMap[row.coverage_status] || '#94a3b8';
                 return (
                   <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 0', borderBottom: i < 5 ? '1px solid #f1f5f9' : 'none' }}>

@@ -114,8 +114,8 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
   const getBadgeStyle = (color?: string) => {
     switch (color) {
       case 'danger':  return { bg: '#fee2e2', text: '#991b1b', border: '#fecaca' };
-      case 'warning': return { bg: '#fef3c7', text: '#92400e', border: '#fde68a' };
-      case 'gold':    return { bg: 'rgba(212, 175, 55, 0.15)', text: '#854d0e', border: 'rgba(212, 175, 55, 0.4)' };
+      case 'warning': return { bg: '#f1f5f9', text: '#92400e', border: '#e2e8f0' };
+      case 'gold':    return { bg: 'rgba(212, 175, 55, 0.15)', text: '#334155', border: 'rgba(212, 175, 55, 0.4)' };
       default:        return { bg: '#f1f5f9', text: '#475569', border: '#e2e8f0' };
     }
   };
@@ -155,7 +155,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
           <div className="sidebar-logo-text gold-gradient-text" style={{ fontSize: 15 }}>
             GenuAI Technologies
           </div>
-          <span className="sidebar-logo-sub" style={{ fontSize: 10, color: '#854d0e', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
+          <span className="sidebar-logo-sub" style={{ fontSize: 10, color: '#334155', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase' }}>
             Operational Control Center
           </span>
         </div>
@@ -246,13 +246,13 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
                     className={`sidebar-nav-item${active ? ' active' : ''}`}
                     aria-current={active ? 'page' : undefined}
                     style={{
-                      borderLeft: active ? '3px solid #b8860b' : '3px solid transparent',
+                      borderLeft: active ? '3px solid #0f766e' : '3px solid transparent',
                     }}
                   >
                     <Icon
                       size={15}
                       style={{
-                        color: active ? '#b8860b' : '#64748b',
+                        color: active ? '#0f766e' : '#64748b',
                         flexShrink: 0,
                       }}
                     />
@@ -275,7 +275,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
                         {item.badge}
                       </span>
                     )}
-                    {active && <ChevronRight size={13} style={{ color: '#b8860b', flexShrink: 0, marginLeft: 'auto' }} />}
+                    {active && <ChevronRight size={13} style={{ color: '#0f766e', flexShrink: 0, marginLeft: 'auto' }} />}
                   </Link>
                 );
               })}

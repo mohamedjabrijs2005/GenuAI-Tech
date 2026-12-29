@@ -126,13 +126,13 @@ export default function AgreementPage() {
                   width: 40,
                   height: 40,
                   borderRadius: 10,
-                  background: '#fefce8',
+                  background: '#f8fafc',
                   border: '1px solid rgba(212,175,55,0.3)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
-                  color: '#a16207',
+                  color: '#334155',
                 }}
               >
                 <Icon size={18} />
@@ -196,9 +196,9 @@ export default function AgreementPage() {
                 }}
               >
                 {/* Checkbox */}
-                <div style={{ marginTop: 1, flexShrink: 0, color: isChecked ? '#a16207' : 'var(--text-muted)' }}>
+                <div style={{ marginTop: 1, flexShrink: 0, color: isChecked ? '#334155' : 'var(--text-muted)' }}>
                   {isChecked
-                    ? <CheckSquare size={20} style={{ fill: '#fef3c7', color: '#a16207' }} />
+                    ? <CheckSquare size={20} style={{ fill: '#f1f5f9', color: '#334155' }} />
                     : <Square size={20} style={{ color: '#94a3b8' }} />
                   }
                 </div>
@@ -209,13 +209,13 @@ export default function AgreementPage() {
                     width: 36,
                     height: 36,
                     borderRadius: 8,
-                    background: isChecked ? '#fefce8' : 'var(--surface-2)',
+                    background: isChecked ? '#f8fafc' : 'var(--surface-2)',
                     border: `1px solid ${isChecked ? 'rgba(212,175,55,0.3)' : 'var(--border)'}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
-                    color: isChecked ? '#a16207' : 'var(--text-muted)',
+                    color: isChecked ? '#334155' : 'var(--text-muted)',
                     transition: 'all 0.18s ease',
                   }}
                 >

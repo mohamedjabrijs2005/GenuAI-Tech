@@ -254,7 +254,7 @@ export default function AdminOverviewPage() {
         <div className="card-header">
           <div>
             <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <AlertTriangle size={18} style={{ color: '#d97706' }} />
+              <AlertTriangle size={18} style={{ color: '#b45309' }} />
               Action Required
             </h3>
             <p className="card-subtitle">
@@ -267,9 +267,9 @@ export default function AdminOverviewPage() {
               fontWeight: 700,
               padding: '3px 10px',
               borderRadius: '99px',
-              background: actionItems.length > 0 ? '#fef3c7' : '#f1f5f9',
+              background: actionItems.length > 0 ? '#f1f5f9' : '#f1f5f9',
               color: actionItems.length > 0 ? '#92400e' : '#475569',
-              border: `1px solid ${actionItems.length > 0 ? '#fde68a' : '#cbd5e1'}`,
+              border: `1px solid ${actionItems.length > 0 ? '#e2e8f0' : '#cbd5e1'}`,
             }}
           >
             {actionItems.length} {actionItems.length === 1 ? 'item requiring action' : 'items requiring action'}
@@ -319,9 +319,9 @@ export default function AdminOverviewPage() {
                         fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: '4px',
-                        background: '#fef3c7',
+                        background: '#f1f5f9',
                         color: '#92400e',
-                        border: '1px solid #fde68a',
+                        border: '1px solid #e2e8f0',
                         textTransform: 'uppercase',
                       }}
                     >
@@ -454,7 +454,7 @@ export default function AdminOverviewPage() {
         <div className="card-header">
           <div>
             <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={18} style={{ color: '#b8860b' }} />
+              <Clock size={18} style={{ color: '#0f766e' }} />
               Recent administrative activity
             </h3>
             <p className="card-subtitle">Append-only log of platform governance decisions recorded in PostgreSQL</p>
@@ -508,7 +508,7 @@ export default function AdminOverviewPage() {
                     </td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{act.actor}</div>
-                      <div style={{ fontSize: '11px', color: '#854d0e' }}>{act.role}</div>
+                      <div style={{ fontSize: '11px', color: '#334155' }}>{act.role}</div>
                     </td>
                     <td style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
                       {act.timestamp}

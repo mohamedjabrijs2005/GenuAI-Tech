@@ -87,8 +87,8 @@ export default function CandidateNotificationsPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#fef3c7',
-                border: realtimeStatus === 'connected' ? '1px solid #a7f3d0' : '1px solid #fde68a',
+                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#f1f5f9',
+                border: realtimeStatus === 'connected' ? '1px solid #a7f3d0' : '1px solid #e2e8f0',
                 fontSize: 11,
                 fontWeight: 700,
                 color: realtimeStatus === 'connected' ? '#059669' : '#b45309',

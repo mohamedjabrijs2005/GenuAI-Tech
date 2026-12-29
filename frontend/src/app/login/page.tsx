@@ -385,7 +385,7 @@ export default function AuthPage() {
             <div
               style={{
                 fontSize: 10,
-                color: '#854d0e',
+                color: '#334155',
                 fontWeight: 800,
                 letterSpacing: '0.8px',
                 textTransform: 'uppercase',
@@ -428,7 +428,7 @@ export default function AuthPage() {
                 justifyContent: 'center',
                 gap: 5,
                 background: persona === p ? '#ffffff' : 'transparent',
-                color: persona === p ? '#854d0e' : '#64748b',
+                color: persona === p ? '#334155' : '#64748b',
                 boxShadow: persona === p ? '0 2px 8px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -589,7 +589,7 @@ export default function AuthPage() {
                   style={{
                     fontSize: 11.5,
                     fontWeight: 700,
-                    color: '#b8860b',
+                    color: '#0f766e',
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
@@ -699,7 +699,7 @@ export default function AuthPage() {
                 id="remember-me"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                style={{ accentColor: '#b8860b', width: 14, height: 14 }}
+                style={{ accentColor: '#0f766e', width: 14, height: 14 }}
               />
               Stay signed in to GenuAI
             </label>
@@ -713,19 +713,19 @@ export default function AuthPage() {
                 id="terms-cb"
                 checked={agreedTerms}
                 onChange={(e) => setAgreedTerms(e.target.checked)}
-                style={{ accentColor: '#b8860b', marginTop: 2, flexShrink: 0 }}
+                style={{ accentColor: '#0f766e', marginTop: 2, flexShrink: 0 }}
               />
               <span>
                 I agree to the{' '}
                 <span
                   onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
-                  style={{ color: '#b8860b', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
+                  style={{ color: '#0f766e', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Terms of Service
                 </span>{' '}and{' '}
                 <span
                   onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
-                  style={{ color: '#b8860b', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
+                  style={{ color: '#0f766e', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Privacy Policy
                 </span>
@@ -745,7 +745,7 @@ export default function AuthPage() {
               border: 'none',
               background: loading
                 ? '#d4af37'
-                : 'linear-gradient(135deg, #b8860b 0%, #d4af37 60%, #c9a227 100%)',
+                : '#f8fafc',
               color: '#ffffff',
               fontSize: 14,
               fontWeight: 800,
@@ -833,7 +833,7 @@ export default function AuthPage() {
         {/* ADMIN RESTRICTION NOTE */}
         {persona === 'admin' && (
           <p style={{ fontSize: 11.5, color: '#64748b', textAlign: 'center', marginTop: 14 }}>
-            Restricted to authorized <strong style={{ color: '#b8860b' }}>GenuAI Governance</strong> administrators.
+            Restricted to authorized <strong style={{ color: '#0f766e' }}>GenuAI Governance</strong> administrators.
           </p>
         )}
 
@@ -856,7 +856,7 @@ export default function AuthPage() {
               <Link
                 href={href}
                 style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 600, transition: 'color 0.15s' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#b8860b')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#0f766e')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
               >
                 {label}
@@ -900,13 +900,13 @@ export default function AuthPage() {
                   height: 44,
                   borderRadius: 10,
                   border: 'none',
-                  background: 'linear-gradient(135deg,#b8860b,#d4af37)',
+                  background: '#f8fafc',
                   color: '#fff',
                   fontSize: 13.5,
                   fontWeight: 800,
                   fontFamily: 'inherit',
                   cursor: 'pointer',
-                  boxShadow: '0 3px 12px rgba(184,134,11,0.3)',
+                  boxShadow: '0 3px 12px rgba(15,118,110,0.25)',
                 }}
               >
                 {forgotSent ? '✓ Reset Link Sent!' : 'Send Reset Link'}
@@ -940,14 +940,14 @@ export default function AuthPage() {
                 height: 44,
                 borderRadius: 10,
                 border: 'none',
-                background: 'linear-gradient(135deg,#b8860b,#d4af37)',
+                background: '#f8fafc',
                 color: '#fff',
                 fontSize: 13.5,
                 fontWeight: 800,
                 fontFamily: 'inherit',
                 cursor: 'pointer',
                 marginTop: 18,
-                boxShadow: '0 3px 12px rgba(184,134,11,0.3)',
+                boxShadow: '0 3px 12px rgba(15,118,110,0.25)',
               }}
             >
               I Understand & Agree

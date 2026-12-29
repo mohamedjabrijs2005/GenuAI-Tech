@@ -289,7 +289,7 @@ export default function CompanyVerificationPage() {
                           href={comp.website.startsWith('http') ? comp.website : `https://${comp.website}`}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ fontSize: '11.5px', color: '#b8860b', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
+                          style={{ fontSize: '11.5px', color: '#0f766e', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
                         >
                           {comp.website} <ExternalLink size={10} />
                         </a>
@@ -371,7 +371,7 @@ export default function CompanyVerificationPage() {
                   <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                     Verification Completeness
                   </div>
-                  <div style={{ fontSize: '18px', fontWeight: 800, color: '#854d0e', marginTop: '2px' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 800, color: '#334155', marginTop: '2px' }}>
                     {calculateCompleteness(companyDetails?.company || selectedCompany)}%
                   </div>
                 </div>
@@ -416,7 +416,7 @@ export default function CompanyVerificationPage() {
 
               {/* Admin Decision Note if exists */}
               {selectedCompany.reviewNote && (
-                <div style={{ padding: '12px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e' }}>
+                <div style={{ padding: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', color: '#92400e' }}>
                   <strong style={{ display: 'block', fontSize: '12px', marginBottom: '2px' }}>Previous Review Note:</strong>
                   {selectedCompany.reviewNote}
                 </div>

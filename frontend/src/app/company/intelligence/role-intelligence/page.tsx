@@ -166,8 +166,8 @@ export default function RoleIntelligencePage() {
       {/* Row-Level Security Notice Banner */}
       <div
         style={{
-          background: '#fffbeb',
-          border: '1px solid #fde68a',
+          background: '#f8fafc',
+          border: '1px solid #e2e8f0',
           borderRadius: 'var(--r-lg)',
           padding: '14px 18px',
           marginBottom: 24,

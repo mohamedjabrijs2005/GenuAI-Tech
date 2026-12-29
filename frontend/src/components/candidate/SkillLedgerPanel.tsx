@@ -17,7 +17,7 @@ const LABEL: Record<Item['level'], string> = {
 const COLOR: Record<Item['level'], { bg: string; fg: string }> = {
   verified: { bg: '#dcfce7', fg: '#166534' },
   assessed: { bg: '#e0f2fe', fg: '#075985' },
-  claimed: { bg: '#fef3c7', fg: '#92400e' },
+  claimed: { bg: '#f1f5f9', fg: '#92400e' },
   unconfirmed: { bg: '#f1f5f9', fg: '#475569' },
 };
 

@@ -188,10 +188,10 @@ export default function TargetCoveragePage() {
               Coverage Summary
             </div>
             <div style={{ fontSize: 13.5, fontWeight: 700, color: '#e2e8f0', marginBottom: 4 }}>
-              Required requirements: <span style={{ color: '#fef08a' }}>{requiredSupported} of {requiredReqs.length} supported</span>
+              Required requirements: <span style={{ color: '#e2e8f0' }}>{requiredSupported} of {requiredReqs.length} supported</span>
             </div>
             <div style={{ fontSize: 13.5, fontWeight: 700, color: '#e2e8f0' }}>
-              Preferred requirements: <span style={{ color: '#fef08a' }}>{preferredSupported} of {preferredReqs.length || 0} supported</span>
+              Preferred requirements: <span style={{ color: '#e2e8f0' }}>{preferredSupported} of {preferredReqs.length || 0} supported</span>
             </div>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function TargetCoveragePage() {
                           fontWeight: 700,
                           padding: '2px 7px',
                           borderRadius: 4,
-                          background: isRequired ? '#fee2e2' : '#fef3c7',
+                          background: isRequired ? '#fee2e2' : '#f1f5f9',
                           color: isRequired ? '#991b1b' : '#92400e',
                         }}
                       >
@@ -342,7 +342,7 @@ export default function TargetCoveragePage() {
               <div key={req.id} style={{ padding: 14, borderRadius: 10, border: '1px solid var(--border)', background: '#fafaf9', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
                   <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)', wordBreak: 'break-word' }}>{req.name}</div>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: isRequired ? '#fee2e2' : '#fef3c7', color: isRequired ? '#991b1b' : '#92400e' }}>
+                  <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: isRequired ? '#fee2e2' : '#f1f5f9', color: isRequired ? '#991b1b' : '#92400e' }}>
                     {req.importance || 'REQUIRED'}
                   </span>
                 </div>

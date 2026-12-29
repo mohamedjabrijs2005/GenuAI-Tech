@@ -309,7 +309,7 @@ export default function AssessmentsPage() {
             borderRadius: '8px',
             border: activeTab === 'grading' ? '1px solid #d4af37' : '1px solid var(--border)',
             background: activeTab === 'grading' ? 'rgba(212, 175, 55, 0.12)' : '#ffffff',
-            color: activeTab === 'grading' ? '#854d0e' : 'var(--text-secondary)',
+            color: activeTab === 'grading' ? '#334155' : 'var(--text-secondary)',
             fontWeight: 700,
             fontSize: 13,
             cursor: 'pointer',
@@ -342,7 +342,7 @@ export default function AssessmentsPage() {
             borderRadius: '8px',
             border: activeTab === 'modules' ? '1px solid #d4af37' : '1px solid var(--border)',
             background: activeTab === 'modules' ? 'rgba(212, 175, 55, 0.12)' : '#ffffff',
-            color: activeTab === 'modules' ? '#854d0e' : 'var(--text-secondary)',
+            color: activeTab === 'modules' ? '#334155' : 'var(--text-secondary)',
             fontWeight: 700,
             fontSize: 13,
             cursor: 'pointer',
@@ -529,8 +529,8 @@ export default function AssessmentsPage() {
                   <div style={{
                     padding: '12px 16px',
                     borderRadius: 8,
-                    background: '#fef3c7',
-                    border: '1px solid #fde68a',
+                    background: '#f1f5f9',
+                    border: '1px solid #e2e8f0',
                     fontSize: 12.5,
                     color: '#92400e',
                     lineHeight: 1.5,
@@ -604,9 +604,9 @@ export default function AssessmentsPage() {
                           </div>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                             {Array.isArray(rubricObj.criteria) ? rubricObj.criteria.map((c: any, cIdx: number) => (
-                              <div key={cIdx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)', background: '#fdfbf7', padding: '6px 10px', borderRadius: 6, border: '1px solid #fef3c7' }}>
+                              <div key={cIdx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)', background: '#fdfbf7', padding: '6px 10px', borderRadius: 6, border: '1px solid #f1f5f9' }}>
                                 <span>&bull; {c.name}</span>
-                                <span style={{ fontWeight: 700, color: '#854d0e' }}>Up to {c.maxPoints} pts</span>
+                                <span style={{ fontWeight: 700, color: '#334155' }}>Up to {c.maxPoints} pts</span>
                               </div>
                             )) : (
                               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>

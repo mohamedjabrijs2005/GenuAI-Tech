@@ -28,7 +28,7 @@ export default function RegisterAccountSelectPage() {
             <div className="sidebar-logo-text gold-gradient-text" style={{ fontSize: 19, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.3px' }}>
               GenuAI Technologies
             </div>
-            <span style={{ fontSize: 10, color: '#b8860b', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
+            <span style={{ fontSize: 10, color: '#0f766e', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
               Recruitment Intelligence
             </span>
           </div>
@@ -74,12 +74,12 @@ export default function RegisterAccountSelectPage() {
               borderRadius: 99,
               background: 'rgba(184, 134, 11, 0.08)',
               border: '1px solid rgba(184, 134, 11, 0.25)',
-              color: '#854d0e',
+              color: '#334155',
               fontSize: 12,
               fontWeight: 700,
               marginBottom: 14,
             }}>
-              <Sparkles size={13} style={{ color: '#b8860b' }} />
+              <Sparkles size={13} style={{ color: '#0f766e' }} />
               <span>Progressive Account Creation</span>
             </div>
             <h1 style={{
@@ -133,7 +133,7 @@ export default function RegisterAccountSelectPage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#854d0e',
+                    color: '#334155',
                   }}>
                     <User size={24} />
                   </div>
@@ -142,8 +142,8 @@ export default function RegisterAccountSelectPage() {
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px',
-                    color: '#854d0e',
-                    background: '#fef3c7',
+                    color: '#334155',
+                    background: '#f1f5f9',
                     padding: '3px 8px',
                     borderRadius: 6,
                   }}>
@@ -183,7 +183,7 @@ export default function RegisterAccountSelectPage() {
                   gap: 8,
                   padding: '12px 20px',
                   borderRadius: 10,
-                  background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+                  background: '#f8fafc',
                   color: '#ffffff',
                   fontSize: 14,
                   fontWeight: 800,
@@ -313,7 +313,7 @@ export default function RegisterAccountSelectPage() {
                 Trust &amp; Privacy
               </Link>
               <span>&middot;</span>
-              <Link href="/login?role=admin" style={{ color: '#b8860b', fontWeight: 700, textDecoration: 'none' }}>
+              <Link href="/login?role=admin" style={{ color: '#0f766e', fontWeight: 700, textDecoration: 'none' }}>
                 Admin Console &rarr;
               </Link>
             </div>

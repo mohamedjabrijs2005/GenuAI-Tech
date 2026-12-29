@@ -42,8 +42,8 @@ const CANDIDATE_PLANS = [
     key: 'plus',
     name: 'Candidate Plus',
     badge: 'Active seekers',
-    badgeColor: '#b8860b',
-    badgeBg: '#fef3c7',
+    badgeColor: '#0f766e',
+    badgeBg: '#f1f5f9',
     monthlyPrice: '₹299',
     annualPrice: '₹2,399',
     monthlyNote: '/month',
@@ -193,7 +193,7 @@ export default function CandidateSubscriptionPage() {
         </div>
         <Link href="/contact" style={{
           padding: '10px 20px', borderRadius: 8,
-          background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+          background: '#f8fafc',
           color: '#fff', fontSize: 13, fontWeight: 800, textDecoration: 'none',
           display: 'inline-flex', alignItems: 'center', gap: 6,
         }}>
@@ -219,7 +219,7 @@ export default function CandidateSubscriptionPage() {
               }}
             >
               {b === 'monthly' ? 'Monthly' : 'Annual'}
-              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#d4af37' : '#b8860b', fontWeight: 800 }}>Best value</span>}
+              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#d4af37' : '#0f766e', fontWeight: 800 }}>Best value</span>}
             </button>
           ))}
         </div>
@@ -230,7 +230,7 @@ export default function CandidateSubscriptionPage() {
         {CANDIDATE_PLANS.map(plan => (
           <div key={plan.key} style={{
             background: '#ffffff', borderRadius: 14,
-            border: plan.recommended ? '2px solid #b8860b' : '1px solid #e2e8f0',
+            border: plan.recommended ? '2px solid #0f766e' : '1px solid #e2e8f0',
             padding: '24px 20px', display: 'flex', flexDirection: 'column',
             justifyContent: 'space-between', position: 'relative',
             boxShadow: plan.recommended ? '0 6px 24px rgba(184,134,11,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
@@ -238,7 +238,7 @@ export default function CandidateSubscriptionPage() {
             {plan.recommended && (
               <div style={{
                 position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+                background: '#f8fafc',
                 color: '#fff', fontSize: 11, fontWeight: 800,
                 padding: '3px 14px', borderRadius: 99, whiteSpace: 'nowrap',
                 display: 'flex', alignItems: 'center', gap: 4,
@@ -266,7 +266,7 @@ export default function CandidateSubscriptionPage() {
 
               <h3 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', marginBottom: 8 }}>{plan.name}</h3>
 
-              <div style={{ fontSize: plan.monthlyPrice === '₹0' ? 28 : 26, fontWeight: 900, color: plan.recommended ? '#854d0e' : '#0f172a', marginBottom: 2 }}>
+              <div style={{ fontSize: plan.monthlyPrice === '₹0' ? 28 : 26, fontWeight: 900, color: plan.recommended ? '#334155' : '#0f172a', marginBottom: 2 }}>
                 {billing === 'monthly' ? plan.monthlyPrice : plan.annualPrice}
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#64748b', marginLeft: 4 }}>
                   {billing === 'monthly' ? plan.monthlyNote : plan.annualNote}
@@ -278,7 +278,7 @@ export default function CandidateSubscriptionPage() {
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 14, marginBottom: 16 }}>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {plan.features.map((f, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#b8860b' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#0f766e' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
                       {!f.startsWith('Everything') && <Check size={14} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} />}
                       <span>{f}</span>
                     </li>
@@ -289,7 +289,7 @@ export default function CandidateSubscriptionPage() {
 
             <Link href={plan.ctaHref} style={{
               width: '100%', padding: '11px', borderRadius: 8, textAlign: 'center',
-              background: plan.ctaDisabled ? '#f1f5f9' : plan.recommended ? 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)' : '#0f172a',
+              background: plan.ctaDisabled ? '#f1f5f9' : plan.recommended ? '#f8fafc' : '#0f172a',
               color: plan.ctaDisabled ? '#64748b' : '#fff',
               border: plan.ctaDisabled ? '1px solid #e2e8f0' : 'none',
               fontSize: 13, fontWeight: 800, textDecoration: 'none',
@@ -306,7 +306,7 @@ export default function CandidateSubscriptionPage() {
       {/* Optional Add-ons */}
       <div style={{ background: '#ffffff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '24px 28px', marginBottom: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <Zap size={18} style={{ color: '#b8860b' }} />
+          <Zap size={18} style={{ color: '#0f766e' }} />
           <h2 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Optional Add-ons</h2>
         </div>
         <p style={{ fontSize: 13.5, color: '#64748b', marginBottom: 20 }}>One-time purchases for specific preparation needs — independent of your subscription plan.</p>
@@ -321,14 +321,14 @@ export default function CandidateSubscriptionPage() {
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>{a.name}</div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{a.desc}</div>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: '#b8860b' }}>{a.price}</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#0f766e' }}>{a.price}</div>
             </div>
           ))}
         </div>
         <Link href="/contact" style={{
           display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 16,
           padding: '10px 18px', borderRadius: 8,
-          background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+          background: '#f8fafc',
           color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none',
         }}>
           Get Help Choosing <ArrowRight size={14} />

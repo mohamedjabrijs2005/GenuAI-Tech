@@ -153,7 +153,7 @@ export function CandidateSidebar({
             className="sidebar-logo-sub"
             style={{
               fontSize: 10,
-              color: '#854d0e',
+              color: '#334155',
               fontWeight: 700,
               letterSpacing: '0.5px',
               textTransform: 'uppercase',
@@ -271,7 +271,7 @@ export function CandidateSidebar({
                     padding: '1px 6px',
                     borderRadius: 99,
                     background: 'rgba(212, 175, 55, 0.15)',
-                    color: '#854d0e',
+                    color: '#334155',
                   }}
                 >
                   {targets.length}
@@ -352,7 +352,7 @@ export function CandidateSidebar({
             <div style={{
               fontSize: 11.5,
               fontWeight: 700,
-              color: '#854d0e',
+              color: '#334155',
               padding: '4px 8px 6px',
               display: 'flex',
               alignItems: 'center',

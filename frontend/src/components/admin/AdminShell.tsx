@@ -27,7 +27,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div
             style={{
               width: 36, height: 36, borderRadius: '50%',
-              border: '3px solid #e2e8f0', borderTopColor: '#b8860b',
+              border: '3px solid #e2e8f0', borderTopColor: '#0f766e',
               animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
             }}
           />
@@ -93,12 +93,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               borderRadius: '8px',
               background: 'rgba(212, 175, 55, 0.08)',
               border: '1px solid rgba(212, 175, 55, 0.3)',
-              color: '#854d0e',
+              color: '#334155',
               display: 'flex',
               gap: '12px',
             }}
           >
-            <Shield size={20} style={{ color: '#b8860b', flexShrink: 0, marginTop: '2px' }} />
+            <Shield size={20} style={{ color: '#0f766e', flexShrink: 0, marginTop: '2px' }} />
             <div>
               <strong style={{ display: 'block', marginBottom: '2px' }}>Platform Mandate</strong>
               GenuAI Admin controls platform trust, company verification, vacancy governance, assessment taxonomy, user access, and system integrity.

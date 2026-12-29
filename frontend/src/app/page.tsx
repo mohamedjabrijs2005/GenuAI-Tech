@@ -64,7 +64,7 @@ export default function HomePage() {
     },
     {
       tag: 'For Companies',
-      tagColor: '#b8860b',
+      tagColor: '#0f766e',
       tagBg: 'rgba(212,175,55,0.12)',
       name: 'Starter',
       price: 'On Request',
@@ -148,7 +148,7 @@ export default function HomePage() {
             </span>
             <span style={{
               fontSize: 9.5,
-              color: scrolled ? '#b8860b' : 'rgba(245, 216, 144, 0.95)',
+              color: scrolled ? '#0f766e' : 'rgba(245, 216, 144, 0.95)',
               fontWeight: 800,
               letterSpacing: '0.6px',
               textTransform: 'uppercase',
@@ -215,7 +215,7 @@ export default function HomePage() {
                 color: '#fff',
                 padding: '7px 18px',
                 borderRadius: 9,
-                background: 'linear-gradient(135deg, #b8860b, #d4af37)',
+                background: '#f8fafc',
                 textDecoration: 'none',
                 display: 'flex',
                 alignItems: 'center',
@@ -275,7 +275,7 @@ export default function HomePage() {
             style={{
               padding: '13px',
               textAlign: 'center',
-              background: 'linear-gradient(135deg,#b8860b,#d4af37)',
+              background: '#f8fafc',
               color: '#fff',
               borderRadius: 10,
               fontWeight: 700,
@@ -335,7 +335,7 @@ export default function HomePage() {
               borderRadius: 99,
               background: 'rgba(212, 175, 55, 0.2)',
               border: '1px solid rgba(212, 175, 55, 0.5)',
-              color: '#fef08a',
+              color: '#e2e8f0',
               fontSize: 12.5,
               fontWeight: 700,
               backdropFilter: 'blur(8px)',
@@ -357,7 +357,7 @@ export default function HomePage() {
             }}>
               Prepare for the role.<br />
               <span style={{
-                background: 'linear-gradient(90deg, #fef08a 0%, #d4af37 60%, #ffffff 100%)',
+                background: '#f8fafc',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}>
@@ -385,7 +385,7 @@ export default function HomePage() {
                 style={{
                   padding: '14px 34px',
                   borderRadius: 11,
-                  background: 'linear-gradient(135deg, #b8860b, #d4af37)',
+                  background: '#f8fafc',
                   color: '#ffffff',
                   fontSize: 15,
                   fontWeight: 800,
@@ -461,9 +461,9 @@ export default function HomePage() {
           }}>
             {[
               { icon: <CheckCircle2 size={16} color="#059669" />, text: 'Verified company & vacancy listings' },
-              { icon: <FileCheck size={16} color="#b8860b" />, text: 'Requirement-linked evidence verification' },
+              { icon: <FileCheck size={16} color="#0f766e" />, text: 'Requirement-linked evidence verification' },
               { icon: <Lock size={16} color="#0284c7" />, text: 'Strict company-by-company data separation' },
-              { icon: <UserCheck size={16} color="#854d0e" />, text: 'Zero automated AI rejections' },
+              { icon: <UserCheck size={16} color="#334155" />, text: 'Zero automated AI rejections' },
               { icon: <FileText size={16} color="#64748b" />, text: 'Auditable hiring workflow history' },
             ].map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -477,7 +477,7 @@ export default function HomePage() {
         {/* ── HOW IT WORKS ── */}
         <section id="how-it-works" style={{ padding: '96px 24px', maxWidth: 1120, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
               How It Works
             </span>
             <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 14px' }}>
@@ -531,7 +531,7 @@ export default function HomePage() {
             alignItems: 'center',
           }}>
             <div>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 For Candidates
               </span>
               <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 16px' }}>
@@ -561,7 +561,7 @@ export default function HomePage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  background: 'linear-gradient(135deg, #b8860b, #d4af37)',
+                  background: '#f8fafc',
                   color: '#ffffff',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -630,7 +630,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#b8860b' }}>Target ID</div>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: '#0f766e' }}>Target ID</div>
                     <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>#TGT-8492</div>
                   </div>
                 </div>
@@ -694,8 +694,8 @@ export default function HomePage() {
                   alignItems: 'center',
                   gap: 10,
                 }}>
-                  <Lock size={14} color="#b8860b" />
-                  <span style={{ fontSize: 11.5, color: '#854d0e', fontWeight: 600 }}>
+                  <Lock size={14} color="#0f766e" />
+                  <span style={{ fontSize: 11.5, color: '#334155', fontWeight: 600 }}>
                     Isolated to Your Company · Private from other employers
                   </span>
                 </div>
@@ -788,7 +788,7 @@ export default function HomePage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                   {[
                     { name: 'Alex M.', role: 'Target #8492', status: 'All Evidence Verified', action: 'Schedule Interview', pillBg: '#ecfdf5', pillColor: '#065f46' },
-                    { name: 'Jordan L.', role: 'Target #8487', status: '2/3 Requirements Met', action: 'Request Work Sample', pillBg: '#fffbeb', pillColor: '#92400e' },
+                    { name: 'Jordan L.', role: 'Target #8487', status: '2/3 Requirements Met', action: 'Request Work Sample', pillBg: '#f8fafc', pillColor: '#92400e' },
                   ].map((cand, idx) => (
                     <div
                       key={idx}
@@ -813,7 +813,7 @@ export default function HomePage() {
                         fontWeight: 700,
                         padding: '5px 12px',
                         borderRadius: 8,
-                        background: 'linear-gradient(135deg, #b8860b, #d4af37)',
+                        background: '#f8fafc',
                         color: '#ffffff',
                       }}>
                         {cand.action}
@@ -872,7 +872,7 @@ export default function HomePage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  background: 'linear-gradient(135deg, #b8860b, #d4af37)',
+                  background: '#f8fafc',
                   color: '#ffffff',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -890,7 +890,7 @@ export default function HomePage() {
         <section id="pricing" style={{ background: '#ffffff', borderTop: '1px solid #f1f5f9', padding: '96px 24px' }}>
           <div style={{ maxWidth: 1120, margin: '0 auto' }}>
             <div style={{ textAlign: 'center', marginBottom: 56 }}>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 Pricing & Plans
               </span>
               <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 14px' }}>
@@ -941,7 +941,7 @@ export default function HomePage() {
                           gap: 4,
                           fontSize: 10.5,
                           fontWeight: 700,
-                          color: '#b8860b',
+                          color: '#0f766e',
                         }}>
                           <Sparkles size={12} /> Recommended
                         </span>
@@ -982,7 +982,7 @@ export default function HomePage() {
                       display: 'block',
                       boxSizing: 'border-box',
                       transition: 'all 0.2s',
-                      background: plan.highlight ? 'linear-gradient(135deg, #b8860b, #d4af37)' : '#f8fafc',
+                      background: plan.highlight ? '#f8fafc' : '#f8fafc',
                       color: plan.highlight ? '#ffffff' : '#334155',
                       border: plan.highlight ? 'none' : '1px solid #e2e8f0',
                       boxShadow: plan.highlight ? '0 4px 16px rgba(184,134,11,0.32)' : 'none',
@@ -999,7 +999,7 @@ export default function HomePage() {
         {/* ── FAQ SECTION ── */}
         <section id="faq" style={{ padding: '96px 24px', maxWidth: 860, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 54 }}>
-            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
               Common Questions
             </span>
             <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 14px' }}>
@@ -1042,7 +1042,7 @@ export default function HomePage() {
                     }}
                   >
                     <span style={{ fontSize: 15.5, fontWeight: 700, color: '#0f172a' }}>{faq.q}</span>
-                    {isOpen ? <ChevronUp size={18} color="#b8860b" /> : <ChevronDown size={18} color="#94a3b8" />}
+                    {isOpen ? <ChevronUp size={18} color="#0f766e" /> : <ChevronDown size={18} color="#94a3b8" />}
                   </button>
                   {isOpen && (
                     <div style={{ padding: '0 24px 20px', fontSize: 14.5, color: '#64748b', lineHeight: 1.65, borderTop: '1px solid #f8f6f0' }}>
@@ -1075,7 +1075,7 @@ export default function HomePage() {
                 style={{
                   padding: '13px 30px',
                   borderRadius: 10,
-                  background: 'linear-gradient(135deg, #b8860b, #d4af37)',
+                  background: '#f8fafc',
                   color: '#ffffff',
                   fontSize: 14.5,
                   fontWeight: 800,

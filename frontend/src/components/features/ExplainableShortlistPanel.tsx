@@ -269,7 +269,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
               Explainable Shortlist ({data?.candidates?.length ?? 0}{data?.totalCount !== undefined && data.totalCount !== data.candidates?.length ? ` / ${data.totalCount}` : ''})
             </h2>
             {data?.checklistStatus && (
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#f8fafc', color: '#334155', border: '1px solid #fde68a' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#f8fafc', color: '#334155', border: '1px solid #e2e8f0' }}>
                 Checklist: {data.checklistStatus}
               </span>
             )}
@@ -390,7 +390,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                       </span>
                     )}
                     {cand.override && (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#f8fafc', color: '#334155', border: '1px solid #fde68a' }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#f8fafc', color: '#334155', border: '1px solid #e2e8f0' }}>
                         HR Override (Rank #{cand.override.overrideRank ?? '—'} · System: {cand.systemFit})
                       </span>
                     )}
@@ -456,7 +456,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                 </div>
 
                 {isOverriding && (
-                  <div style={{ marginBottom: 12, padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid #fde68a', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div style={{ marginBottom: 12, padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <input
                       type="number"
                       min={1}

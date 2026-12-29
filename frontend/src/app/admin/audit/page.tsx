@@ -240,7 +240,7 @@ export default function AuditLogsPage() {
                     <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '12.5px' }}>
                       {l.actor}
                     </div>
-                    <div style={{ fontSize: '10.5px', color: '#854d0e', fontWeight: 600 }}>
+                    <div style={{ fontSize: '10.5px', color: '#334155', fontWeight: 600 }}>
                       {l.role}
                     </div>
                   </td>

@@ -43,7 +43,7 @@ export default function CandidateActivityPage() {
   }, []);
 
   const getActivityIcon = (action: string) => {
-    if (action.includes('TARGET')) return <Target size={16} style={{ color: '#854d0e' }} />;
+    if (action.includes('TARGET')) return <Target size={16} style={{ color: '#334155' }} />;
     if (action.includes('EVIDENCE')) return <FileCheck size={16} style={{ color: '#059669' }} />;
     if (action.includes('INTERVIEW')) return <Calendar size={16} style={{ color: '#2563eb' }} />;
     return <User size={16} style={{ color: 'var(--primary)' }} />;
@@ -79,8 +79,8 @@ export default function CandidateActivityPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: '#fef3c7',
-                border: '1px solid #fde68a',
+                background: '#f1f5f9',
+                border: '1px solid #e2e8f0',
                 fontSize: 11,
                 fontWeight: 700,
                 color: '#b45309',

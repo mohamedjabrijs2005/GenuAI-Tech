@@ -32,7 +32,7 @@ interface BlockingRequirement {
 
 const CHECKLIST_STATUS_STYLE: Record<string, { bg: string; color: string; border: string; label: string }> = {
   draft: { bg: '#f1f5f9', color: '#334155', border: '#cbd5e1', label: 'Draft' },
-  ai_generated: { bg: '#fffbeb', color: '#854d0e', border: '#fde68a', label: 'Rules-Generated (Needs HR Approval)' },
+  ai_generated: { bg: '#f8fafc', color: '#334155', border: '#e2e8f0', label: 'Rules-Generated (Needs HR Approval)' },
   approved: { bg: '#ecfdf5', color: '#065f46', border: '#a7f3d0', label: 'HR Approved' },
   locked: { bg: '#f0fdfa', color: '#115e59', border: '#99f6e4', label: 'Locked for Candidates' },
 };
@@ -258,7 +258,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
           style={{
             padding: '12px 16px',
             borderRadius: 8,
-            background: '#fffbeb',
+            background: '#f8fafc',
             border: '1px solid #f59e0b',
             color: '#92400e',
             fontSize: 13,
@@ -298,13 +298,13 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
       )}
 
       {suggestedItems.length > 0 && !isLocked && (
-        <div className="card" style={{ padding: 16, background: '#fffbeb', border: '1px solid #fde68a' }}>
+        <div className="card" style={{ padding: 16, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
           <div style={{ fontSize: 13.5, fontWeight: 800, color: '#92400e', marginBottom: 6 }}>
             Suggested Skills Draft ({suggestedItems.length}) — Existing requirements were preserved
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
             {suggestedItems.map((s, i) => (
-              <span key={i} style={{ fontSize: 11.5, padding: '2px 8px', borderRadius: 6, background: '#fff', border: '1px solid #fde68a', color: '#78350f', fontWeight: 600 }}>
+              <span key={i} style={{ fontSize: 11.5, padding: '2px 8px', borderRadius: 6, background: '#fff', border: '1px solid #e2e8f0', color: '#78350f', fontWeight: 600 }}>
                 {s.name} ({s.importance || 'REQUIRED'})
               </span>
             ))}
@@ -352,7 +352,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
       {/* Checklist Items */}
       {items.length === 0 ? (
         <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>
-          <ShieldCheck size={28} style={{ margin: '0 auto 10px', color: '#b8860b' }} />
+          <ShieldCheck size={28} style={{ margin: '0 auto 10px', color: '#0f766e' }} />
           <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>No skill checklist defined yet</div>
           <div style={{ fontSize: 13 }}>Click <strong>Generate Rules Checklist</strong> above or add skills manually.</div>
         </div>
@@ -366,7 +366,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
                 className="card"
                 style={{
                   padding: 16,
-                  borderLeft: `4px solid ${isLocked ? '#0f766e' : isMust ? '#b8860b' : '#94a3b8'}`,
+                  borderLeft: `4px solid ${isLocked ? '#0f766e' : isMust ? '#0f766e' : '#94a3b8'}`,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'flex-start',
@@ -382,8 +382,8 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
                         fontWeight: 700,
                         padding: '2px 7px',
                         borderRadius: 4,
-                        background: isMust ? '#fef3c7' : '#f1f5f9',
-                        color: isMust ? '#854d0e' : '#475569',
+                        background: isMust ? '#f1f5f9' : '#f1f5f9',
+                        color: isMust ? '#334155' : '#475569',
                       }}
                     >
                       {isMust ? 'Must-have' : 'Good-to-have'}
@@ -424,9 +424,9 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
                           fontWeight: 700,
                           padding: '2px 7px',
                           borderRadius: 4,
-                          background: '#fffbeb',
+                          background: '#f8fafc',
                           color: '#92400e',
-                          border: '1px solid #fde68a',
+                          border: '1px solid #e2e8f0',
                         }}
                       >
                         Needs mapping

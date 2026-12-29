@@ -205,7 +205,7 @@ export default function RequirementWorkspacePage() {
                         fontWeight: 700,
                         padding: '2px 7px',
                         borderRadius: 4,
-                        background: isRequired ? '#fee2e2' : '#fef3c7',
+                        background: isRequired ? '#fee2e2' : '#f1f5f9',
                         color: isRequired ? '#991b1b' : '#92400e',
                       }}
                     >
@@ -231,7 +231,7 @@ export default function RequirementWorkspacePage() {
                           : state === 'PENDING'
                           ? '#eff6ff'
                           : state === 'LIMITED'
-                          ? '#fef3c7'
+                          ? '#f1f5f9'
                           : '#f1f5f9',
                       color:
                         state === 'SUPPORTED'
@@ -247,7 +247,7 @@ export default function RequirementWorkspacePage() {
                           : state === 'PENDING'
                           ? '1px solid #bfdbfe'
                           : state === 'LIMITED'
-                          ? '1px solid #fde68a'
+                          ? '1px solid #e2e8f0'
                           : '1px solid #e2e8f0',
                     }}
                   >

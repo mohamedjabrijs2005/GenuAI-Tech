@@ -383,7 +383,7 @@ export default function VacancyDetailPage() {
               {versions.map(v => {
                 const statusColor: Record<string, string> = {
                   Active: '#059669', Draft: '#64748b', Verified: '#6366f1',
-                  Paused: '#d97706', Closed: '#ba1a1a', Superseded: '#94a3b8',
+                  Paused: '#b45309', Closed: '#ba1a1a', Superseded: '#94a3b8',
                 };
                 const c = statusColor[v.status] || '#64748b';
                 return (

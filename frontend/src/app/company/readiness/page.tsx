@@ -91,7 +91,7 @@ const FUNNEL_STAGES = [
     label: 'Practice Completed',
     sublabel: 'Candidates who submitted practice assessments',
     icon: Cpu,
-    color: '#d97706',
+    color: '#b45309',
     bg: 'rgba(217,119,6,0.08)',
     border: 'rgba(217,119,6,0.25)',
   },
@@ -118,9 +118,9 @@ const FUNNEL_STAGES = [
     label: 'Coverage Qualified',
     sublabel: 'Candidates meeting minimum coverage (≥60%)',
     icon: UserCheck,
-    color: '#b8860b',
+    color: '#0f766e',
     bg: 'rgba(184,134,11,0.08)',
-    border: 'rgba(184,134,11,0.3)',
+    border: 'rgba(15,118,110,0.25)',
   },
   {
     key: 'shortlisted' as keyof FunnelData,
@@ -325,7 +325,7 @@ export default function RoleReadinessPage() {
         }}>
           <div style={{
             width: 38, height: 38, borderRadius: '50%',
-            border: '3px solid #e2e8f0', borderTopColor: '#b8860b',
+            border: '3px solid #e2e8f0', borderTopColor: '#0f766e',
             animation: 'spin 0.8s linear infinite', marginBottom: 14,
           }} />
           <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
@@ -346,7 +346,7 @@ export default function RoleReadinessPage() {
         }}>
           <div style={{
             width: 56, height: 56, borderRadius: 12,
-            background: 'rgba(184,134,11,0.1)', color: '#b8860b',
+            background: 'rgba(184,134,11,0.1)', color: '#0f766e',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             margin: '0 auto 16px',
           }}>
@@ -409,10 +409,10 @@ export default function RoleReadinessPage() {
             <div style={{ flex: '1 1 260px', minWidth: 0 }}>
               <div style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
-                fontSize: 11.5, fontWeight: 700, color: '#b8860b',
+                fontSize: 11.5, fontWeight: 700, color: '#0f766e',
                 textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 6,
               }}>
-                <Zap size={13} style={{ color: '#b8860b' }} />
+                <Zap size={13} style={{ color: '#0f766e' }} />
                 Recruiter Screening Efficiency
               </div>
               <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.35, letterSpacing: '-0.2px' }}>
@@ -429,7 +429,7 @@ export default function RoleReadinessPage() {
               {[
                 { label: 'Targets Created', val: funnelData.targetsCreated, badgeBg: '#eff6ff', badgeColor: '#1d4ed8', border: '#bfdbfe' },
                 { label: 'Assessment Ready', val: funnelData.assessmentSubmitted, badgeBg: '#f0fdf4', badgeColor: '#15803d', border: '#bbf7d0' },
-                { label: 'Coverage Qualified', val: funnelData.coverageQualified, badgeBg: '#fefce8', badgeColor: '#a16207', border: '#fef08a' },
+                { label: 'Coverage Qualified', val: funnelData.coverageQualified, badgeBg: '#f8fafc', badgeColor: '#334155', border: '#e2e8f0' },
                 { label: 'Hired', val: funnelData.hired, badgeBg: '#faf5ff', badgeColor: '#7e22ce', border: '#e9d5ff' },
               ].map(({ label, val, badgeBg, badgeColor, border }) => (
                 <div key={label} style={{
@@ -468,7 +468,7 @@ export default function RoleReadinessPage() {
                 gap: 12,
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <TrendingDown size={18} style={{ color: '#b8860b' }} />
+                  <TrendingDown size={18} style={{ color: '#0f766e' }} />
                   <span style={{ fontWeight: 800, fontSize: 15, color: 'var(--text-primary)' }}>
                     Candidate Readiness Pipeline
                   </span>
@@ -643,20 +643,20 @@ export default function RoleReadinessPage() {
                       background: 'rgba(184,134,11,0.15)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
-                      <UserCheck size={16} style={{ color: '#b8860b' }} />
+                      <UserCheck size={16} style={{ color: '#0f766e' }} />
                     </div>
                     <div>
                       <div style={{ fontWeight: 800, fontSize: 14.5, color: '#92400e' }}>
                         Ready Candidates ({readyCandidates.length})
                       </div>
-                      <div style={{ fontSize: 11.5, color: '#a16207' }}>
+                      <div style={{ fontSize: 11.5, color: '#334155' }}>
                         Target created · Assessment completed · Evidence submitted · ≥60% Coverage
                       </div>
                     </div>
                   </div>
                   <span style={{
                     padding: '3px 12px', borderRadius: 99,
-                    background: '#b8860b', color: '#fff',
+                    background: '#0f766e', color: '#fff',
                     fontSize: 12, fontWeight: 800,
                   }}>
                     Recruiter Shortlist Pool
@@ -708,13 +708,13 @@ export default function RoleReadinessPage() {
                                   <div style={{
                                     height: '100%',
                                     width: `${Math.min(100, c.coverage_pct)}%`,
-                                    background: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#d97706' : '#ef4444',
+                                    background: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444',
                                     borderRadius: 99,
                                   }} />
                                 </div>
                                 <span style={{
                                   fontSize: 12.5, fontWeight: 800,
-                                  color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#d97706' : '#ef4444',
+                                  color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444',
                                 }}>
                                   {Math.round(c.coverage_pct)}%
                                 </span>
@@ -759,7 +759,7 @@ export default function RoleReadinessPage() {
                             <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)', wordBreak: 'break-word' }}>{c.first_name} {c.last_name}</div>
                             <div style={{ fontSize: 11.5, color: '#94a3b8', wordBreak: 'break-all' }}>{c.email}</div>
                           </div>
-                          <span style={{ fontSize: 13, fontWeight: 800, color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#d97706' : '#ef4444' }}>
+                          <span style={{ fontSize: 13, fontWeight: 800, color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444' }}>
                             {Math.round(c.coverage_pct)}% coverage
                           </span>
                         </div>
@@ -825,9 +825,9 @@ export default function RoleReadinessPage() {
                 {
                   title: 'Measurable Efficiency',
                   desc: `Your team reviews only the ${funnelData.coverageQualified} candidates meeting verified role criteria, saving substantial manual evaluation time.`,
-                  color: '#b8860b',
-                  bg: '#fffbeb',
-                  border: '#fde68a',
+                  color: '#0f766e',
+                  bg: '#f8fafc',
+                  border: '#e2e8f0',
                 },
               ].map(({ title, desc, color, bg, border }) => (
                 <div key={title} style={{

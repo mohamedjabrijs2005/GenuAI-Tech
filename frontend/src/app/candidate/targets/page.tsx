@@ -100,8 +100,8 @@ export default function CandidateTargetsPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: '#fef3c7',
-                border: '1px solid #fde68a',
+                background: '#f1f5f9',
+                border: '1px solid #e2e8f0',
                 fontSize: 11,
                 fontWeight: 700,
                 color: '#b45309',
@@ -207,12 +207,12 @@ export default function CandidateTargetsPage() {
                         borderRadius: 6,
                         background:
                           t.target_status === 'UNDER_REVIEW'
-                            ? '#fef3c7'
+                            ? '#f1f5f9'
                             : isWithdrawn
                             ? '#f1f5f9'
                             : t.target_status === 'INTERVIEW'
                             ? '#dbeafe'
-                            : '#fef3c7',
+                            : '#f1f5f9',
                         color:
                           t.target_status === 'UNDER_REVIEW'
                             ? '#92400e'

@@ -123,7 +123,7 @@ export default function ContactPage() {
                 style={{
                   padding: '12px 24px',
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+                  background: '#f8fafc',
                   color: '#fff',
                   fontSize: 14,
                   fontWeight: 800,

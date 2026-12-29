@@ -109,7 +109,7 @@ export default function RecruiterCandidateReviewPage() {
     REQUEST_MORE_EVIDENCE: { bg: '#fff7ed', color: '#c2410c' },
     INTERVIEW_SCHEDULED: { bg: '#eff6ff', color: '#1e40af' },
     INTERVIEWED: { bg: '#f5f3ff', color: '#6b21a8' },
-    OFFERED: { bg: '#fefce8', color: '#854d0e' },
+    OFFERED: { bg: '#f8fafc', color: '#334155' },
     HIRED: { bg: '#dcfce7', color: '#15803d' },
     REJECTED: { bg: '#fef2f2', color: '#991b1b' },
     PENDING_REVIEW: { bg: '#f1f5f9', color: '#475569' },
@@ -133,7 +133,7 @@ export default function RecruiterCandidateReviewPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: '#fef3c7', color: '#b45309' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: '#f1f5f9', color: '#b45309' }}>
                 RECRUITER REVIEW
               </span>
               <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: dBadge.bg, color: dBadge.color }}>
@@ -154,7 +154,7 @@ export default function RecruiterCandidateReviewPage() {
           {/* Coverage Summary Box */}
           <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 20px', textAlign: 'center', minWidth: 160 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>Requirement Coverage</div>
-            <div style={{ fontSize: 28, fontWeight: 900, color: coverage?.coverage_pct >= 60 ? '#16a34a' : '#d97706' }}>
+            <div style={{ fontSize: 28, fontWeight: 900, color: coverage?.coverage_pct >= 60 ? '#16a34a' : '#b45309' }}>
               {Math.round(coverage?.coverage_pct || 0)}%
             </div>
             <div style={{ fontSize: 11, color: '#64748b' }}>
@@ -249,8 +249,8 @@ export default function RecruiterCandidateReviewPage() {
                 style={{
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                   padding: '12px 16px', borderRadius: 8,
-                  border: `1px solid ${isSupported ? '#bbf7d0' : isPending ? '#fde68a' : '#e2e8f0'}`,
-                  background: isSupported ? '#f0fdf4' : isPending ? '#fffbeb' : '#fff',
+                  border: `1px solid ${isSupported ? '#bbf7d0' : isPending ? '#e2e8f0' : '#e2e8f0'}`,
+                  background: isSupported ? '#f0fdf4' : isPending ? '#f8fafc' : '#fff',
                 }}
               >
                 <div>
@@ -261,7 +261,7 @@ export default function RecruiterCandidateReviewPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{
                     fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 4,
-                    background: isSupported ? '#dcfce7' : isPending ? '#fef3c7' : '#f1f5f9',
+                    background: isSupported ? '#dcfce7' : isPending ? '#f1f5f9' : '#f1f5f9',
                     color: isSupported ? '#166534' : isPending ? '#b45309' : '#475569',
                   }}>
                     {req.status}
@@ -303,7 +303,7 @@ export default function RecruiterCandidateReviewPage() {
                         </span>
                         <span style={{
                           fontSize: 10.5, fontWeight: 700, padding: '1px 6px', borderRadius: 4,
-                          background: isApproved ? '#dcfce7' : isRejected ? '#fee2e2' : '#fef3c7',
+                          background: isApproved ? '#dcfce7' : isRejected ? '#fee2e2' : '#f1f5f9',
                           color: isApproved ? '#166534' : isRejected ? '#991b1b' : '#b45309',
                         }}>
                           {ev.review_status || 'PENDING REVIEW'}
@@ -360,7 +360,7 @@ export default function RecruiterCandidateReviewPage() {
       {/* Recruiter Notes & Decision Section */}
       <div className="card" style={{ padding: '24px 28px', background: '#fff' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-          <MessageSquare size={18} color="#b8860b" />
+          <MessageSquare size={18} color="#0f766e" />
           <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Recruiter Notes & Human Decision
           </h2>

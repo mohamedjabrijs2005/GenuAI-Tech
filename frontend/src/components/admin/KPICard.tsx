@@ -46,9 +46,9 @@ export function KPICard({
   const getIconColor = () => {
     switch (highlight) {
       case 'gold':
-        return '#b8860b';
+        return '#0f766e';
       case 'warning':
-        return '#d97706';
+        return '#b45309';
       case 'danger':
         return '#dc2626';
       case 'success':
@@ -63,7 +63,7 @@ export function KPICard({
       case 'gold':
         return 'rgba(212, 175, 55, 0.12)';
       case 'warning':
-        return '#fffbeb';
+        return '#f8fafc';
       case 'danger':
         return '#fef2f2';
       case 'success':
@@ -106,7 +106,7 @@ export function KPICard({
                 fontWeight: 700,
                 padding: '2px 7px',
                 borderRadius: '99px',
-                background: highlight === 'danger' ? '#fee2e2' : '#fef3c7',
+                background: highlight === 'danger' ? '#fee2e2' : '#f1f5f9',
                 color: highlight === 'danger' ? '#991b1b' : '#92400e',
               }}
             >

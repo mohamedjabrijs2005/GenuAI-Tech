@@ -199,7 +199,7 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
               padding: '4px 10px',
               fontSize: '11px',
               fontWeight: 700,
-              color: '#854d0e',
+              color: '#334155',
               textDecoration: 'none',
               flexShrink: 0,
             }}

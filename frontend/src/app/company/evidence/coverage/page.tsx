@@ -18,11 +18,11 @@ const COVERAGE_STATUS_CONFIG: Record<string, { label: string; icon: any; color: 
   },
   'Pending': {
     label: 'Pending Evidence', icon: Clock,
-    color: '#d97706', bg: '#fffbeb', border: '#fde68a',
+    color: '#b45309', bg: '#f8fafc', border: '#e2e8f0',
   },
   'Limited': {
     label: 'Limited Evidence', icon: AlertCircle,
-    color: '#b45309', bg: '#fef3c7', border: '#fde68a',
+    color: '#b45309', bg: '#f1f5f9', border: '#e2e8f0',
   },
   'Gap': {
     label: 'Evidence Gap', icon: XCircle,
@@ -43,7 +43,7 @@ function CoverageBar({ snapshot }: { snapshot: CoverageSnapshot }) {
   const sections = [
     { count: snapshot.supporting_count, color: '#059669', label: 'Supporting' },
     { count: snapshot.limited_count, color: '#b45309', label: 'Limited' },
-    { count: snapshot.pending_count, color: '#d97706', label: 'Pending' },
+    { count: snapshot.pending_count, color: '#b45309', label: 'Pending' },
     { count: snapshot.gap_count, color: '#ba1a1a', label: 'Gap' },
     { count: snapshot.na_count, color: '#94a3b8', label: 'N/A' },
   ];
@@ -97,7 +97,7 @@ function MatrixRow({ row, onUpdateNote }: { row: CoverageMatrix; onUpdateNote: (
             }}>{row.requirement.category}</span>
             <span style={{
               fontSize: 11, padding: '1px 7px', borderRadius: 10,
-              background: row.requirement.priority === 'High' ? '#fef3c7' : row.requirement.priority === 'Low' ? '#f8fafc' : '#f0f9ff',
+              background: row.requirement.priority === 'High' ? '#f1f5f9' : row.requirement.priority === 'Low' ? '#f8fafc' : '#f0f9ff',
               color: row.requirement.priority === 'High' ? '#92400e' : row.requirement.priority === 'Low' ? '#64748b' : '#0369a1',
             }}>
               {row.requirement.priority} Priority
@@ -276,7 +276,7 @@ function CoverageGapsContent() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4 }}>Evidence Coverage</div>
-              <div style={{ fontSize: 32, fontWeight: 700, color: snapshot.coverage_pct >= 70 ? '#059669' : snapshot.coverage_pct >= 40 ? '#d97706' : '#ba1a1a' }}>
+              <div style={{ fontSize: 32, fontWeight: 700, color: snapshot.coverage_pct >= 70 ? '#059669' : snapshot.coverage_pct >= 40 ? '#b45309' : '#ba1a1a' }}>
                 {snapshot.coverage_pct.toFixed(0)}%
               </div>
               <div style={{ fontSize: 12.5, color: '#64748b' }}>
@@ -330,7 +330,7 @@ function CoverageGapsContent() {
         </div>
       ) : candidates.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '56px 24px', background: '#ffffff', borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
-          <div style={{ width: 48, height: 48, borderRadius: 12, background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#b45309' }}>
+          <div style={{ width: 48, height: 48, borderRadius: 12, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: '#b45309' }}>
             <Shield size={24} />
           </div>
           <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0f172a', margin: '0 0 6px' }}>No candidate applications in pipeline yet</h3>

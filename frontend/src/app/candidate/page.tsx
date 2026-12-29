@@ -174,7 +174,7 @@ export default function CandidateDashboardPage() {
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: 6,
                   padding: '3px 10px', borderRadius: 99,
-                  background: '#fef3c7', border: '1px solid #fde68a',
+                  background: '#f1f5f9', border: '1px solid #e2e8f0',
                   fontSize: 10.5, fontWeight: 700, color: '#b45309', letterSpacing: '0.5px',
                   textTransform: 'uppercase',
                 }}>
@@ -207,7 +207,7 @@ export default function CandidateDashboardPage() {
               </span>
               <div style={{
                 width: 34, height: 34, borderRadius: 8,
-                background: '#fef3c7', color: '#b45309',
+                background: '#f1f5f9', color: '#b45309',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <Target size={17} />
@@ -232,7 +232,7 @@ export default function CandidateDashboardPage() {
               </span>
               <div style={{
                 width: 34, height: 34, borderRadius: 8,
-                background: '#fef3c7', color: '#b45309',
+                background: '#f1f5f9', color: '#b45309',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <Compass size={17} />
@@ -260,7 +260,7 @@ export default function CandidateDashboardPage() {
               </span>
               <div style={{
                 width: 34, height: 34, borderRadius: 8,
-                background: '#fef3c7', color: '#b45309',
+                background: '#f1f5f9', color: '#b45309',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}>
                 <FileCheck size={17} />
@@ -284,7 +284,7 @@ export default function CandidateDashboardPage() {
             </span>
             <div style={{
               width: 34, height: 34, borderRadius: 8,
-              background: '#fef3c7', color: '#b45309',
+              background: '#f1f5f9', color: '#b45309',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <Calendar size={17} />
@@ -416,7 +416,7 @@ export default function CandidateDashboardPage() {
                   key={v.id}
                   style={{
                     borderRadius: 12,
-                    border: isTargeted ? '1px solid #bfdbfe' : hasInterest ? '1px solid #fde68a' : '1px solid var(--border)',
+                    border: isTargeted ? '1px solid #bfdbfe' : hasInterest ? '1px solid #e2e8f0' : '1px solid var(--border)',
                     background: isTargeted ? '#f8faff' : hasInterest ? '#fffdf7' : 'var(--surface-container-low)',
                     padding: '18px 20px',
                     display: 'flex',
@@ -435,7 +435,7 @@ export default function CandidateDashboardPage() {
                           <Target size={11} /> Target Active
                         </span>
                       ) : hasInterest ? (
-                        <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: '#fef3c7', color: '#854d0e', border: '1px solid #fde68a', display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <span style={{ fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: '#f1f5f9', color: '#334155', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 4 }}>
                           <Sparkles size={11} /> Interested
                         </span>
                       ) : null}
