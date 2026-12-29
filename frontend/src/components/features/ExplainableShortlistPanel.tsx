@@ -58,7 +58,7 @@ interface ShortlistCandidate {
 
 const FIT_BADGE: Record<string, { bg: string; color: string; border: string; label: string }> = {
   strong: { bg: '#f0fdfa', color: '#0f766e', border: '#99f6e4', label: 'Strong Fit' },
-  promising: { bg: '#fffbeb', color: '#854d0e', border: '#fde68a', label: 'Promising Fit' },
+  promising: { bg: '#f8fafc', color: '#334155', border: '#e2e8f0', label: 'Promising Fit' },
   partial: { bg: '#eff6ff', color: '#1e40af', border: '#bfdbfe', label: 'Partial Fit' },
   not_ready: { bg: '#f1f5f9', color: '#475569', border: '#cbd5e1', label: 'Not Ready' },
 };
@@ -66,10 +66,10 @@ const FIT_BADGE: Record<string, { bg: string; color: string; border: string; lab
 const PROOF_BADGE: Record<string, { bg: string; color: string; label: string }> = {
   verified: { bg: '#ccfbf1', color: '#115e59', label: 'Verified' },
   assessed: { bg: '#dbeafe', color: '#1e40af', label: 'Assessed' },
-  claimed: { bg: '#fef3c7', color: '#854d0e', label: 'Claimed' },
+  claimed: { bg: '#f1f5f9', color: '#334155', label: 'Claimed' },
   not_assessed: { bg: '#f1f5f9', color: '#475569', label: 'Not Assessed' },
   not_a_skill: { bg: '#f1f5f9', color: '#475569', label: 'Not a skill requirement' },
-  needs_mapping: { bg: '#fffbeb', color: '#92400e', label: 'Needs mapping' },
+  needs_mapping: { bg: '#f8fafc', color: '#92400e', label: 'Needs mapping' },
 };
 
 const INTERVIEW_STAGES = [
@@ -269,7 +269,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
               Explainable Shortlist ({data?.candidates?.length ?? 0}{data?.totalCount !== undefined && data.totalCount !== data.candidates?.length ? ` / ${data.totalCount}` : ''})
             </h2>
             {data?.checklistStatus && (
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#fffbeb', color: '#854d0e', border: '1px solid #fde68a' }}>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#f8fafc', color: '#334155', border: '1px solid #fde68a' }}>
                 Checklist: {data.checklistStatus}
               </span>
             )}
@@ -377,7 +377,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                       aria-label={`Select ${cand.displayName} for assessment`}
                       style={{ width: 16, height: 16, cursor: 'pointer' }}
                     />
-                    <span style={{ fontSize: 12, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#fef3c7', color: '#854d0e' }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, padding: '3px 8px', borderRadius: 6, background: '#f1f5f9', color: '#334155' }}>
                       #{index + 1}
                     </span>
                     <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>{cand.displayName}</span>
@@ -390,7 +390,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                       </span>
                     )}
                     {cand.override && (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#fffbeb', color: '#854d0e', border: '1px solid #fde68a' }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#f8fafc', color: '#334155', border: '1px solid #fde68a' }}>
                         HR Override (Rank #{cand.override.overrideRank ?? '—'} · System: {cand.systemFit})
                       </span>
                     )}
@@ -456,7 +456,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                 </div>
 
                 {isOverriding && (
-                  <div style={{ marginBottom: 12, padding: 12, borderRadius: 8, background: '#fffbeb', border: '1px solid #fde68a', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <div style={{ marginBottom: 12, padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid #fde68a', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <input
                       type="number"
                       min={1}
@@ -533,7 +533,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                   <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)', display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: 'var(--text-secondary)' }}>
                     {cand.trainableGaps.length > 0 && (
                       <div>
-                        <strong style={{ color: '#854d0e' }}>Trainable Gaps:</strong> {cand.trainableGaps.join(', ')}
+                        <strong style={{ color: '#334155' }}>Trainable Gaps:</strong> {cand.trainableGaps.join(', ')}
                       </div>
                     )}
                     {cand.missingSkills.length > 0 && (
