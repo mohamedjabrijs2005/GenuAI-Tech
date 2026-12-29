@@ -31,6 +31,7 @@ interface AuthContextType {
 }
 
 interface RegisterData {
+  termsAccepted: boolean;
   firstName: string;
   lastName: string;
   email: string;

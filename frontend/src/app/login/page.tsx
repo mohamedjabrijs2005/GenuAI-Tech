@@ -179,6 +179,7 @@ export default function AuthPage() {
           firstName, lastName,
           email: form.email.trim(),
           password: form.password,
+          termsAccepted: agreedTerms,
           role: persona === 'admin' ? 'SUPER_ADMIN' : (persona === 'candidate' ? 'CANDIDATE' : 'COMPANY_OWNER'),
           companyName: persona === 'company'
             ? (form.companyName.trim() || 'My Company')
