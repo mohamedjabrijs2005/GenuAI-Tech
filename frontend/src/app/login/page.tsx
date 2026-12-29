@@ -170,7 +170,7 @@ export default function AuthPage() {
     setEmailError('');
     try {
       if (isLogin) {
-        await login(form.email.trim().toLowerCase(), form.password);
+        await login(form.email.trim().toLowerCase(), form.password, persona);
       } else {
         const nameParts = form.name.trim().split(' ');
         const firstName = nameParts[0] || 'User';
