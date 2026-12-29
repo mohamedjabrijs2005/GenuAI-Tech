@@ -25,6 +25,7 @@ import {
   User,
   CreditCard,
   X,
+  ClipboardList,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
@@ -251,7 +252,7 @@ export function CandidateSidebar({
               onClick={onCloseMobile}
               className={`sidebar-nav-item${isActive('/candidate/tracker') ? ' active' : ''}`}
             >
-              <Target size={16} />
+              <ClipboardList size={16} />
               <span>Application Tracker</span>
             </Link>
             <Link
