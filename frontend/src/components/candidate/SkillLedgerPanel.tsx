@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { ListChecks } from 'lucide-react';
-import Link from 'next/link';
 import api from '@/lib/api';
 
 type Item = { skill: string; level: 'verified' | 'assessed' | 'claimed' | 'unconfirmed'; count: number; nextStep: string | null };
@@ -102,9 +101,6 @@ export default function SkillLedgerPanel() {
                 {i.nextStep && (
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
                     {i.nextStep}
-                    {i.level === 'claimed' && (
-                      <> <Link href="/candidate/assessment" style={{ fontWeight: 700, color: '#1d4ed8' }}>Start →</Link></>
-                    )}
                   </div>
                 )}
               </div>

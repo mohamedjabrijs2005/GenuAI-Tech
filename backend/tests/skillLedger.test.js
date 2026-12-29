@@ -18,7 +18,7 @@ describe('Claim-vs-proof ledger', () => {
       { skill_name: 'SQL', verification_status: 'CLAIMED', confirmed_by_candidate: true },
     ]);
     assert.equal(items.find((i) => i.skill === 'Node.js').nextStep, null);
-    assert.match(items.find((i) => i.skill === 'SQL').nextStep, /assessment/);
+    assert.match(items.find((i) => i.skill === 'SQL').nextStep, /Add evidence/);
   });
   test('rejected skills are excluded and the summary counts each level', () => {
     const { items, summary } = buildLedger([
