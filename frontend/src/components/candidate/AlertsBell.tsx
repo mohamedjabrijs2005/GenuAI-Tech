@@ -57,6 +57,17 @@ export default function AlertsBell() {
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
+  const [emailAlerts, setEmailAlerts] = useState(false);
+  const toggleEmailAlerts = async () => {
+    const next = !emailAlerts;
+    setEmailAlerts(next);
+    try {
+      await api.post('/candidate-portal/alert-preferences', { jobAlertEmail: next });
+    } catch {
+      setEmailAlerts(!next);
+    }
+  };
+
   const markAllRead = async () => {
     setBusy(true);
     try {
@@ -174,6 +185,10 @@ export default function AlertsBell() {
               ))}
             </ul>
           )}
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', fontSize: 12.5, color: '#334155', borderTop: '1px solid #f1f5f9', cursor: 'pointer' }}>
+            <input type="checkbox" checked={emailAlerts} onChange={toggleEmailAlerts} />
+            Email me new job matches
+          </label>
           <Link
             href="/candidate/notifications"
             onClick={() => setOpen(false)}

@@ -821,6 +821,19 @@ router.get('/what-would-change', authenticate, requireCandidate, async (req, res
   }
 });
 
+// POST /api/candidate-portal/alert-preferences — opt in or out of job-alert emails
+router.post('/alert-preferences', authenticate, requireCandidate, async (req, res) => {
+  const value = req.body?.jobAlertEmail;
+  if (typeof value !== 'boolean') return res.status(400).json({ error: 'jobAlertEmail must be true or false' });
+  try {
+    await pool.query(`UPDATE candidates SET job_alert_email = $2 WHERE id = $1`, [req.candidateId, value]);
+    return res.json({ jobAlertEmail: value });
+  } catch (err) {
+    console.error('Alert preference error:', err);
+    return res.status(500).json({ error: 'Could not save your preference' });
+  }
+});
+
 // GET /api/candidate-portal/recommended-roles — top roles ranked by the candidate's skill proof
 router.get('/recommended-roles', authenticate, requireCandidate, async (req, res) => {
   try {
