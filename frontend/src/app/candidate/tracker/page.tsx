@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import api from '@/lib/api';
 
 type Application = {
@@ -51,6 +52,11 @@ export default function CandidateTrackerPage() {
   const [interests, setInterests] = useState<Interest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const matches = (title: string, company: string | null) =>
+    !q || title.toLowerCase().includes(q) || (company || '').toLowerCase().includes(q);
+  const shownInterests = useMemo(() => interests.filter((i) => matches(i.vacancy_title, i.company_name)), [interests, q]);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,16 +102,40 @@ export default function CandidateTrackerPage() {
 
       {!loading && !error && (
         <>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {[
+              { label: 'Interested', value: interests.length },
+              { label: 'Applied', value: applications.length },
+              { label: 'In review', value: byStage('Review').length },
+              { label: 'Interview', value: byStage('Interview').length },
+              { label: 'Selected', value: byStage('Selected').length },
+            ].map((s) => (
+              <div key={s.label} className="card" style={{ padding: '10px 14px', minWidth: 110 }}>
+                <div style={{ fontSize: 20, fontWeight: 800 }}>{s.value}</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by role or company"
+            aria-label="Search your tracker"
+            style={{ padding: '10px 12px', border: '1px solid #e2e8f0', borderRadius: 10, fontSize: 13, maxWidth: 360 }}
+          />
+
           <section className="card" style={{ padding: 20 }}>
             <h2 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 12px' }}>Interested, not yet applied ({interests.length})</h2>
             {interests.length === 0 ? (
               <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>No roles waiting. Target a vacancy to track it here.</div>
             ) : (
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {interests.map((i) => (
+                {shownInterests.map((i) => (
                   <li key={i.target_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px' }}>
                     <div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700 }}>{i.vacancy_title}</div>
+                      <Link href={`/candidate/vacancies/${i.vacancy_id}`} style={{ fontSize: 13.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}>{i.vacancy_title}</Link>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{i.company_name || 'Company'}{i.location ? ` · ${i.location}` : ''}</div>
                     </div>
                     <span style={pill('')}>{i.target_status === 'PREPARING' ? 'Preparing' : 'Targeted'}</span>
@@ -122,10 +152,10 @@ export default function CandidateTrackerPage() {
               <section key={stage.key} className="card" style={{ padding: 20 }}>
                 <h2 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 12px' }}>{stage.label} ({rows.length})</h2>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {rows.map((a) => (
+                  {rows.filter((a) => matches(a.vacancy_title, a.company_name)).map((a) => (
                     <li key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px' }}>
                       <div>
-                        <div style={{ fontSize: 13.5, fontWeight: 700 }}>{a.vacancy_title}</div>
+                        <Link href={`/candidate/vacancies/${a.vacancy_id}`} style={{ fontSize: 13.5, fontWeight: 700, color: 'inherit', textDecoration: 'none' }}>{a.vacancy_title}</Link>
                         <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                           {a.company_name || 'Company'} · applied {new Date(a.created_at).toLocaleDateString()}
                         </div>
