@@ -332,6 +332,8 @@ export default function RecruiterCandidateReviewPage() {
                           <ExternalLink size={12} /> View
                         </a>
                       )}
+                      {!isApproved && !isRejected && (
+                        <>
                       <button
                         onClick={() => handleEvidenceReview(ev.id, 'APPROVED')}
                         disabled={reviewingEvidenceId === ev.id}
@@ -348,6 +350,8 @@ export default function RecruiterCandidateReviewPage() {
                       >
                         <X size={12} /> Reject
                       </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
