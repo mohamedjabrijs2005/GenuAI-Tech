@@ -136,7 +136,12 @@ router.post(
       location,
       phone,
       role: requestedRole,
+      termsAccepted,
     } = req.body;
+
+    if (termsAccepted !== true) {
+      return res.status(400).json({ error: 'You must accept the Terms of Service and Privacy Policy to create an account.' });
+    }
 
     let client;
     try {
@@ -194,6 +199,13 @@ router.post(
         [normalizedEmail, passwordHash, firstName, lastName, userRole, hashedVerificationToken, verificationExpires]
       );
       const user = userResult.rows[0];
+
+      // Record the Terms and Privacy Policy agreement (DPDP evidence of consent)
+      await client.query(
+        `INSERT INTO consent_records (user_id, consent_type, granted, policy_version, ip_address, user_agent)
+         VALUES ($1, 'terms_privacy', TRUE, '1.0', $2, $3)`,
+        [user.id, req.ip || null, (req.headers['user-agent'] || '').slice(0, 500) || null]
+      );
 
       let companyData = null;
 
