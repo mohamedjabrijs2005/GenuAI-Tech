@@ -18,7 +18,7 @@ function levelOf(row) {
 const NEXT_STEP = {
   verified: null,
   assessed: 'Submit evidence to move this skill to verified.',
-  claimed: 'Take the assessment for this skill to move it to assessed.',
+  claimed: 'Add evidence to prove this skill.',
   unconfirmed: 'Confirm this skill if you have it, so it counts toward matches.',
 };
 
