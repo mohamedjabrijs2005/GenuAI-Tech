@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ListChecks } from 'lucide-react';
+import Link from 'next/link';
 import api from '@/lib/api';
 
 type Item = { skill: string; level: 'verified' | 'assessed' | 'claimed' | 'unconfirmed'; count: number; nextStep: string | null };
@@ -58,7 +59,8 @@ export default function SkillLedgerPanel() {
         <ListChecks size={17} style={{ color: '#0f766e' }} /> Skill ledger
       </h2>
       <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', margin: '0 0 14px' }}>
-        What you have proven, what is still a claim, and the next step for each skill.
+        What you have proven, what is still a claim, and the next step for each skill.{' '}
+        {summary && items.length > 0 && <strong>{summary.verified} of {items.length} verified.</strong>}
       </p>
 
       {summary && (
@@ -97,7 +99,14 @@ export default function SkillLedgerPanel() {
                   {i.skill}
                   {i.count > 1 && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginLeft: 6 }}>listed {i.count}×</span>}
                 </div>
-                {i.nextStep && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{i.nextStep}</div>}
+                {i.nextStep && (
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {i.nextStep}
+                    {i.level === 'claimed' && (
+                      <> <Link href="/candidate/assessment" style={{ fontWeight: 700, color: '#1d4ed8' }}>Start →</Link></>
+                    )}
+                  </div>
+                )}
               </div>
               <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, whiteSpace: 'nowrap', background: COLOR[i.level].bg, color: COLOR[i.level].fg }}>
                 {LABEL[i.level]}

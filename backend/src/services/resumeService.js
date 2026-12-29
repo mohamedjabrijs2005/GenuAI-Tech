@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { extractSkillSectionItems } = require('../config/resumeSkillSections');
+const { lookupSkillKey } = require('./skillLibraryService');
 const { extractPhone, extractLinks, extractSummary, extractLanguages, toEmploymentEntries, buildEducationEntries } = require('../config/resumeProfileFields');
 const path = require('path');
 const pool = require('../database/pool');
@@ -250,7 +251,15 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
 
     // Insert every parsed skill ONLY as unconfirmed `claimed` (`source = 'resume'`, NEVER assessed/verified)
     const claimRows = [];
-    for (const skillName of skills) {
+    // One claim per canonical skill: two spellings of the same skill become one row.
+    const seenSkillKeys = new Set();
+    const uniqueSkills = skills.filter((s) => {
+      const key = lookupSkillKey(s) || String(s).toLowerCase().trim();
+      if (seenSkillKeys.has(key)) return false;
+      seenSkillKeys.add(key);
+      return true;
+    });
+    for (const skillName of uniqueSkills) {
       const existing = await client.query(
         `SELECT id, skill_name, source, confirmed_by_candidate, withdrawn_at
          FROM skill_claims
