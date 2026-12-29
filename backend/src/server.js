@@ -162,6 +162,15 @@ app.get('/api/health', async (req, res) => {
     migrationCount,
     timestamp: new Date().toISOString(),
     realtimeConnections: realtime.getStats().totalConnections,
+    // Which email path the server will use. Shows only yes/no, never the values.
+    emailTransport: require('./services/gmailApi').isConfigured() ? 'gmail_api' : 'smtp',
+    gmailVariables: {
+      GMAIL_API_CLIENT_ID: Boolean(process.env.GMAIL_API_CLIENT_ID),
+      GMAIL_API_CLIENT_SECRET: Boolean(process.env.GMAIL_API_CLIENT_SECRET),
+      GMAIL_API_REFRESH_TOKEN: Boolean(process.env.GMAIL_API_REFRESH_TOKEN),
+      EMAIL_FROM: Boolean(process.env.EMAIL_FROM),
+    },
+    jobAlertEmails: process.env.JOB_ALERT_EMAILS === 'true',
     commit: process.env.RENDER_GIT_COMMIT || 'dev',
   });
 });
