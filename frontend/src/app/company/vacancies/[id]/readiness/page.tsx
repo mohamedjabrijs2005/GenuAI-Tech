@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import RequirementCalibrator from '@/components/features/RequirementCalibrator';
 import {
   ArrowLeft,
   Target,
@@ -785,6 +786,7 @@ export default function RoleReadinessFunnelPage() {
           ))}
         </div>
       </div>
+      <RequirementCalibrator vacancyId={vacancyId} />
     </div>
   );
 }
