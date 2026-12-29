@@ -1,3 +1,4 @@
+const { canMove, allowedNext, normalizeState } = require('../config/decisionFlow');
 const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
@@ -493,6 +494,19 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
 
     const rejection = validateRejection({ decision, reasons: req.body?.rejectionReasons });
     if (!rejection.ok) return res.status(400).json({ error: rejection.error });
+
+    // Refuse decisions that do not follow the current stage (for example Hire before Offer).
+    const cur = await pool.query(
+      `SELECT recruiter_decision FROM targets WHERE vacancy_id = $1 AND company_id = $2 AND id = $3`,
+      [vacancyId, companyId, targetId]
+    );
+    if (cur.rowCount > 0 && !canMove(cur.rows[0].recruiter_decision, decision)) {
+      return res.status(409).json({
+        error: `Cannot move from ${normalizeState(cur.rows[0].recruiter_decision).replace(/_/g, ' ')} to ${String(decision).replace(/_/g, ' ')}.`,
+        code: 'INVALID_DECISION_TRANSITION',
+        allowed: allowedNext(cur.rows[0].recruiter_decision),
+      });
+    }
 
     // Verify target belongs to this company's vacancy
     const tRes = await pool.query(
