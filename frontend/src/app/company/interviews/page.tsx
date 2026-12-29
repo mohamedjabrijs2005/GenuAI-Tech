@@ -5,6 +5,7 @@ import { Calendar, Mic, CheckCircle2, Clock, User, AlertCircle, RefreshCw, Video
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import InterviewScorecard from '@/components/features/InterviewScorecard';
+import InterviewReschedule from '@/components/features/InterviewReschedule';
 
 interface Interview {
   id: string;
@@ -12,6 +13,7 @@ interface Interview {
   vacancy_title?: string;
   interviewer_name?: string;
   interview_date?: string;
+  scheduled_at?: string;
   status?: string;
   type?: string;
   notes?: string;
@@ -28,6 +30,7 @@ export default function InterviewsPage() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<'all' | 'scheduled' | 'completed'>('all');
   const [openScorecardId, setOpenScorecardId] = useState<string | null>(null);
+  const [openRescheduleId, setOpenRescheduleId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true); setError('');
@@ -112,6 +115,25 @@ export default function InterviewsPage() {
                   >
                     {openScorecardId === i.id ? 'Hide scorecard' : 'Scorecard'}
                   </button>
+                  {i.status !== 'Cancelled' && i.status !== 'Completed' && (
+                    <button
+                      type="button"
+                      onClick={() => setOpenRescheduleId(openRescheduleId === i.id ? null : i.id)}
+                      style={{ marginTop: 8, marginLeft: 12, fontSize: 12, fontWeight: 600, color: '#334155', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                    >
+                      {openRescheduleId === i.id ? 'Close reschedule' : 'Reschedule'}
+                    </button>
+                  )}
+                  {openRescheduleId === i.id && (
+                    <InterviewReschedule
+                      interviewId={i.id}
+                      currentIso={i.scheduled_at || i.interview_date}
+                      onMoved={iso => {
+                        setInterviews(prev => prev.map(x => x.id === i.id ? { ...x, scheduled_at: iso, interview_date: iso } : x));
+                        setOpenRescheduleId(null);
+                      }}
+                    />
+                  )}
                   {openScorecardId === i.id && <InterviewScorecard interviewId={i.id} />}
                 </div>
                 <span style={{

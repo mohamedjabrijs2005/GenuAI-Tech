@@ -114,6 +114,52 @@ router.patch('/:id/cancel', async (req, res) => {
   }
 });
 
+const { validateReschedule } = require('../config/rescheduleRules');
+const { logAudit } = require('../services/auditService');
+
+// PATCH /api/interviews/:id/reschedule — move a scheduled interview to a new time
+router.patch('/:id/reschedule', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { id } = req.params;
+    const current = await pool.query(
+      `SELECT id, status, scheduled_at, duration_mins FROM interviews WHERE id = $1 AND company_id = $2`,
+      [id, companyId]
+    );
+    if (current.rowCount === 0) return res.status(404).json({ error: 'Interview not found' });
+    const row = current.rows[0];
+
+    const checked = validateReschedule({
+      scheduledAt: req.body?.scheduledAt,
+      durationMins: req.body?.durationMins,
+      currentStatus: row.status,
+    });
+    if (!checked.ok) return res.status(400).json({ error: checked.errors.join('; ') });
+
+    const duration = req.body?.durationMins != null ? Number(req.body.durationMins) : row.duration_mins;
+    const updated = await pool.query(
+      `UPDATE interviews SET scheduled_at = $1, duration_mins = $2, updated_at = NOW()
+       WHERE id = $3 AND company_id = $4 RETURNING *`,
+      [checked.scheduledAt, duration, id, companyId]
+    );
+
+    await logAudit(pool, {
+      companyId,
+      user: req.user,
+      actorRole: 'RECRUITER',
+      action: 'interview_rescheduled',
+      entityType: 'interview',
+      entityId: id,
+      details: { from: row.scheduled_at, to: checked.scheduledAt, durationMins: duration },
+    });
+
+    return res.json({ interview: updated.rows[0] });
+  } catch (err) {
+    console.error('Reschedule interview error:', err);
+    return res.status(500).json({ error: 'Could not reschedule the interview' });
+  }
+});
+
 const { CRITERIA, RECOMMENDATIONS, validateScorecard, computeOverall } = require('../config/scorecard');
 
 // GET /api/interviews/:id/scorecard — the rubric, plus this interviewer's own scorecard
