@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Calendar, Mic, CheckCircle2, Clock, User, AlertCircle, RefreshCw, Video, MapPin, FileText } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
+import InterviewScorecard from '@/components/features/InterviewScorecard';
 
 interface Interview {
   id: string;
@@ -26,6 +27,7 @@ export default function InterviewsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState<'all' | 'scheduled' | 'completed'>('all');
+  const [openScorecardId, setOpenScorecardId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true); setError('');
@@ -103,6 +105,14 @@ export default function InterviewsPage() {
                     {i.type && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} />{i.type}</span>}
                   </div>
                   {i.notes && <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, marginBottom: 0 }}>{i.notes}</p>}
+                  <button
+                    type="button"
+                    onClick={() => setOpenScorecardId(openScorecardId === i.id ? null : i.id)}
+                    style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: '#0f766e', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                  >
+                    {openScorecardId === i.id ? 'Hide scorecard' : 'Scorecard'}
+                  </button>
+                  {openScorecardId === i.id && <InterviewScorecard interviewId={i.id} />}
                 </div>
                 <span style={{
                   padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
