@@ -1047,5 +1047,19 @@ router.get('/consent-summary', async (req, res) => {
   }
 });
 
+const { findPossibleDuplicates } = require('../services/duplicateCandidates');
+
+// GET /api/admin/duplicate-candidates — read-only review list. Nothing is merged automatically.
+router.get('/duplicate-candidates', async (req, res) => {
+  try {
+    const r = await pool.query(`SELECT id, first_name, last_name, email, phone FROM candidates`);
+    const groups = findPossibleDuplicates(r.rows);
+    return res.json({ groups, total: groups.length });
+  } catch (err) {
+    console.error('Duplicate candidates error:', err);
+    return res.status(500).json({ error: 'Could not load duplicate review' });
+  }
+});
+
 module.exports = router;
 
