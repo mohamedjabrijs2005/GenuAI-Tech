@@ -16,6 +16,7 @@ const {
 const { evaluateTargetQuota } = require('../services/targetQuotaPolicy');
 const { recommendRoles } = require('../services/roleRecommendationService');
 const { evaluateAlert, ALERT_THRESHOLD } = require('../config/jobAlerts');
+const { buildLedger } = require('../config/skillLedger');
 const { lookupSkillKey } = require('../services/skillLibraryService');
 const PROOF_RANK = { claimed: 1, assessed: 2, verified: 3 };
 const router = express.Router();
@@ -761,6 +762,22 @@ router.post('/alert-inbox/read', authenticate, requireCandidate, async (req, res
   } catch (err) {
     console.error('Mark alerts read error:', err);
     return res.status(500).json({ error: 'Could not update your alerts' });
+  }
+});
+
+// GET /api/candidate-portal/skill-ledger — each skill with its proof level and the next step
+router.get('/skill-ledger', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT skill_name, verification_status, confirmed_by_candidate
+         FROM skill_claims
+        WHERE candidate_id = $1 AND withdrawn_at IS NULL`,
+      [req.candidateId]
+    );
+    return res.json(buildLedger(result.rows));
+  } catch (err) {
+    console.error('Skill ledger error:', err);
+    return res.status(500).json({ error: 'Could not load your skill ledger' });
   }
 });
 
