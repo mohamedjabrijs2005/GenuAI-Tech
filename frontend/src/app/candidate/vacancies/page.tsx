@@ -192,8 +192,8 @@ export default function CandidateVacanciesPage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: isTargeted ? '1px solid rgba(212, 175, 55, 0.4)' : isInterested ? '1px solid #fde68a' : '1px solid var(--border)',
-                  background: isTargeted ? '#fffdf7' : isInterested ? '#fefce8' : '#ffffff',
+                  border: isTargeted ? '1px solid rgba(212, 175, 55, 0.4)' : isInterested ? '1px solid #e2e8f0' : '1px solid var(--border)',
+                  background: isTargeted ? '#fffdf7' : isInterested ? '#f8fafc' : '#ffffff',
                 }}
               >
                 <div>
@@ -218,7 +218,7 @@ export default function CandidateVacanciesPage() {
                           padding: '2px 8px',
                           borderRadius: 99,
                           background: 'rgba(212, 175, 55, 0.2)',
-                          color: '#854d0e',
+                          color: '#334155',
                           display: 'flex',
                           alignItems: 'center',
                           gap: 4,
@@ -234,9 +234,9 @@ export default function CandidateVacanciesPage() {
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: 99,
-                          background: '#fef3c7',
+                          background: '#f1f5f9',
                           color: '#b45309',
-                          border: '1px solid #fde68a',
+                          border: '1px solid #e2e8f0',
                           display: 'flex',
                           alignItems: 'center',
                           gap: 4,

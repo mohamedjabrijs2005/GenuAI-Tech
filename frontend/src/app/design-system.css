@@ -1,0 +1,104 @@
+/* Design system: one accent, one radius, one spacing scale, consistent alignment.
+   Loaded after globals.css so these rules win for shared classes. */
+
+:root {
+  --ds-accent: #0f766e;
+  --ds-accent-soft: #f0fdfa;
+  --ds-text: #0f172a;
+  --ds-text-2: #475569;
+  --ds-text-3: #64748b;
+  --ds-border: #e2e8f0;
+  --ds-surface: #ffffff;
+  --ds-page: #f8fafc;
+  --ds-radius: 12px;
+  --ds-radius-sm: 8px;
+}
+
+body { background: var(--ds-page); color: var(--ds-text); }
+
+/* Cards: one surface, one border, no shadow noise */
+.card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: none;
+}
+
+/* Page header: title, subtitle and actions align on one baseline */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.page-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ds-text);
+  margin: 0;
+}
+.breadcrumbs {
+  font-size: 12px;
+  color: var(--ds-text-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.breadcrumb-current { color: var(--ds-text-2); font-weight: 600; }
+
+/* Buttons: one height, one radius, one primary colour */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--ds-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: #ffffff;
+}
+.btn-ghost {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+}
+
+/* Tables: muted headers, consistent row height, numbers right-aligned by default */
+table { border-collapse: collapse; width: 100%; }
+th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-text-3);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ds-border);
+}
+td {
+  padding: 12px;
+  font-size: 13px;
+  color: var(--ds-text);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+/* Muted helper text everywhere */
+.text-muted, .muted { color: var(--ds-text-3); }

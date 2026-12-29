@@ -97,7 +97,7 @@ export default function RoleTaxonomyPage() {
           <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '13.5px' }}>
             {item.roleName}
           </div>
-          <div style={{ fontSize: '11px', color: '#854d0e', fontWeight: 600 }}>
+          <div style={{ fontSize: '11px', color: '#334155', fontWeight: 600 }}>
             Family: {item.family}
           </div>
         </div>
@@ -176,7 +176,7 @@ export default function RoleTaxonomyPage() {
                 padding: '2px 8px',
                 borderRadius: '99px',
                 background: 'rgba(212, 175, 55, 0.15)',
-                color: '#854d0e',
+                color: '#334155',
               }}
             >
               Platform Canonical Standard
@@ -190,7 +190,7 @@ export default function RoleTaxonomyPage() {
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: '#b8860b',
+              background: '#0f766e',
               color: '#ffffff',
               fontSize: '12.5px',
               fontWeight: 700,
@@ -247,7 +247,7 @@ export default function RoleTaxonomyPage() {
               style={{
                 padding: '8px 16px',
                 borderRadius: '6px',
-                background: '#b8860b',
+                background: '#0f766e',
                 color: '#ffffff',
                 fontSize: '12.5px',
                 fontWeight: 700,

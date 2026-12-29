@@ -218,8 +218,8 @@ export default function TargetPracticePage() {
                 style={{
                   padding: '3px 10px',
                   borderRadius: 99,
-                  background: '#fef3c7',
-                  border: '1px solid #fde68a',
+                  background: '#f1f5f9',
+                  border: '1px solid #e2e8f0',
                   fontSize: 11,
                   fontWeight: 700,
                   color: '#b45309',
@@ -475,8 +475,8 @@ export default function TargetPracticePage() {
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  background: submissionResults.percentage >= 70 ? '#f0fdf4' : '#fef3c7',
-                  border: submissionResults.percentage >= 70 ? '1px solid #bbf7d0' : '1px solid #fde68a',
+                  background: submissionResults.percentage >= 70 ? '#f0fdf4' : '#f1f5f9',
+                  border: submissionResults.percentage >= 70 ? '1px solid #bbf7d0' : '1px solid #e2e8f0',
                   color: submissionResults.percentage >= 70 ? '#15803d' : '#b45309',
                   fontSize: 16,
                   fontWeight: 800,
@@ -511,9 +511,9 @@ export default function TargetPracticePage() {
             <div
               style={{
                 padding: '16px 20px',
-                background: '#fffbeb',
+                background: '#f8fafc',
                 borderRadius: 10,
-                border: '1px solid #fde68a',
+                border: '1px solid #e2e8f0',
                 marginBottom: 24,
               }}
             >
@@ -529,7 +529,7 @@ export default function TargetPracticePage() {
                       fontWeight: 600,
                       padding: '4px 10px',
                       borderRadius: 6,
-                      background: '#fef3c7',
+                      background: '#f1f5f9',
                       color: '#b45309',
                       border: '1px solid #fcd34d',
                     }}

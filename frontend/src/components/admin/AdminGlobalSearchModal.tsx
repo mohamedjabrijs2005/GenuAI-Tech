@@ -149,7 +149,7 @@ export function AdminGlobalSearchModal() {
             flexShrink: 0,
           }}
         >
-          <Search size={18} style={{ color: '#b8860b', flexShrink: 0 }} />
+          <Search size={18} style={{ color: '#0f766e', flexShrink: 0 }} />
           <input
             type="text"
             autoFocus
@@ -218,7 +218,7 @@ export function AdminGlobalSearchModal() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#b8860b',
+                        color: '#0f766e',
                       }}
                     >
                       <Icon size={16} />
@@ -228,7 +228,7 @@ export function AdminGlobalSearchModal() {
                         {res.title}
                       </div>
                       <div style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                        <span style={{ fontWeight: 600, color: '#854d0e' }}>{res.type}</span> • {res.subtitle}
+                        <span style={{ fontWeight: 600, color: '#334155' }}>{res.type}</span> • {res.subtitle}
                       </div>
                     </div>
                   </div>

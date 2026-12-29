@@ -333,7 +333,7 @@ export default function TargetOfficialAssessmentPage() {
                 style={{
                   padding: '4px 12px',
                   borderRadius: 99,
-                  background: activeSession ? '#fef3c7' : '#f1f5f9',
+                  background: activeSession ? '#f1f5f9' : '#f1f5f9',
                   color: activeSession ? '#b45309' : '#475569',
                   fontSize: 12,
                   fontWeight: 700,

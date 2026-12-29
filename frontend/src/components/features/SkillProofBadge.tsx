@@ -22,9 +22,9 @@ export function getProofBadgeConfig(item: SkillProofItem) {
   if (level === 'needs_mapping' || status === 'needs_mapping') {
     return {
       label: 'Needs mapping',
-      bg: '#fffbeb',
+      bg: '#f8fafc',
       color: '#92400e',
-      border: '#fde68a',
+      border: '#e2e8f0',
       icon: Clock,
     };
   }
@@ -59,9 +59,9 @@ export function getProofBadgeConfig(item: SkillProofItem) {
   if (level === 'claimed') {
     return {
       label: 'Claimed',
-      bg: '#fef3c7',
+      bg: '#f1f5f9',
       color: '#b45309',
-      border: '#fde68a',
+      border: '#e2e8f0',
       icon: Clock,
     };
   }

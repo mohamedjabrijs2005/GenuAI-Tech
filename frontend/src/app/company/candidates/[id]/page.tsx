@@ -216,7 +216,7 @@ export default function CandidateDetailPage() {
             {[
               { label: 'Verified', value: profileSummary.verified, color: '#047857', bg: '#ecfdf5', border: '#a7f3d0', icon: ShieldCheck },
               { label: 'Assessed', value: profileSummary.assessed, color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe', icon: CheckCircle2 },
-              { label: 'Claimed', value: profileSummary.claimed, color: '#b45309', bg: '#fffbeb', border: '#fde68a', icon: Clock },
+              { label: 'Claimed', value: profileSummary.claimed, color: '#b45309', bg: '#f8fafc', border: '#e2e8f0', icon: Clock },
               { label: 'Rejected', value: profileSummary.rejected, color: '#be123c', bg: '#fff1f2', border: '#fecdd3', icon: XCircle },
               { label: 'Needs Verification', value: needsVerification.length, color: '#475569', bg: '#f8fafc', border: '#cbd5e1', icon: AlertCircle },
             ].map((stat) => {
@@ -317,7 +317,7 @@ export default function CandidateDetailPage() {
 
                           {/* Review signals (never accusations) */}
                           {(ev.integritySignals || []).length > 0 && (
-                            <div style={{ fontSize: 11.5, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 6, padding: '5px 8px' }}>
+                            <div style={{ fontSize: 11.5, color: '#92400e', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 6, padding: '5px 8px' }}>
                               Review signal: {ev.integritySignals!.map((sig) => sig.message).join(' ')}
                             </div>
                           )}

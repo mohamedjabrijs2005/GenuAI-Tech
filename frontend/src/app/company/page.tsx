@@ -203,10 +203,10 @@ export default function DashboardPage() {
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           padding: '4px 12px', borderRadius: '999px', fontSize: 12, fontWeight: 700,
-          background: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.25)',
+          background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
           whiteSpace: 'nowrap', flexShrink: 0,
         }}>
-          <AlertCircle size={14} style={{ color: '#d97706' }} />
+          <AlertCircle size={14} style={{ color: '#b45309' }} />
           Action Required
         </span>
       );
@@ -228,10 +228,10 @@ export default function DashboardPage() {
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: 6,
         padding: '4px 12px', borderRadius: '999px', fontSize: 12, fontWeight: 700,
-        background: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.25)',
+        background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
         whiteSpace: 'nowrap', flexShrink: 0,
       }}>
-        <Clock size={14} style={{ color: '#d97706' }} />
+        <Clock size={14} style={{ color: '#b45309' }} />
         Pending Verification
       </span>
     );
@@ -308,7 +308,7 @@ export default function DashboardPage() {
             {actionItems.length > 0 && (
               <span style={{
                 fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: '99px',
-                background: '#fef3c7', color: '#b45309',
+                background: '#f1f5f9', color: '#b45309',
               }}>
                 {actionItems.length}
               </span>
@@ -335,13 +335,13 @@ export default function DashboardPage() {
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
                   padding: '12px 16px',
-                  background: item.type === 'warning' ? '#fffbeb' : '#f0f9ff',
+                  background: item.type === 'warning' ? '#f8fafc' : '#f0f9ff',
                   borderRadius: '8px',
-                  border: `1px solid ${item.type === 'warning' ? '#fde68a' : '#bae6fd'}`,
+                  border: `1px solid ${item.type === 'warning' ? '#e2e8f0' : '#bae6fd'}`,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <AlertCircle size={16} style={{ color: item.type === 'warning' ? '#d97706' : '#0284c7', flexShrink: 0 }} />
+                  <AlertCircle size={16} style={{ color: item.type === 'warning' ? '#b45309' : '#0284c7', flexShrink: 0 }} />
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>{item.title}</div>
                     <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{item.desc}</div>
@@ -377,7 +377,7 @@ export default function DashboardPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>Published Vacancies</span>
-              <div style={{ padding: 6, borderRadius: 8, background: '#fef3c7', color: '#b45309' }}>
+              <div style={{ padding: 6, borderRadius: 8, background: '#f1f5f9', color: '#b45309' }}>
                 <Briefcase size={16} />
               </div>
             </div>
@@ -675,7 +675,7 @@ export default function DashboardPage() {
                   }}
                 >
                   <div style={{
-                    width: 8, height: 8, borderRadius: '50%', background: '#b8860b',
+                    width: 8, height: 8, borderRadius: '50%', background: '#0f766e',
                     marginTop: 5, flexShrink: 0,
                   }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -728,7 +728,7 @@ export default function DashboardPage() {
 
           <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Active departments: {departments.length}</span>
-            <Link href="/company/departments" style={{ fontSize: 12, fontWeight: 600, color: '#b8860b', textDecoration: 'none' }}>
+            <Link href="/company/departments" style={{ fontSize: 12, fontWeight: 600, color: '#0f766e', textDecoration: 'none' }}>
               Manage Departments &rarr;
             </Link>
           </div>

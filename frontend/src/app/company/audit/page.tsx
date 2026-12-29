@@ -121,8 +121,8 @@ export default function AuditTrailPage() {
 
       {/* Preview Notice */}
       <div style={{
-        background: '#fffbeb',
-        border: '1px solid #fde68a',
+        background: '#f8fafc',
+        border: '1px solid #e2e8f0',
         borderRadius: 8,
         padding: '10px 16px',
         marginBottom: 20,

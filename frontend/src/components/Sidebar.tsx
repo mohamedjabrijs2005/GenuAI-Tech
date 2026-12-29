@@ -118,10 +118,10 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
-          background: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.25)',
+          background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
           flexShrink: 0,
         }}>
-          <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#d97706' }} />
+          <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#b45309' }} />
           Action Req.
         </span>
       );
@@ -143,10 +143,10 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: 4,
         fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
-        background: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.25)',
+        background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
         flexShrink: 0,
       }}>
-        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#d97706' }} />
+        <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#b45309' }} />
         Pending
       </span>
     );
@@ -218,7 +218,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
                   aria-current={active ? 'page' : undefined}
                   style={item.comingSoon ? { opacity: 0.7 } : undefined}
                 >
-                  <Icon size={16} style={{ color: active ? '#a16207' : undefined }} />
+                  <Icon size={16} style={{ color: active ? '#334155' : undefined }} />
                   <span>{item.label}</span>
                   {item.comingSoon && (
                     <span style={{
@@ -235,7 +235,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
                       Soon
                     </span>
                   )}
-                  {active && !item.comingSoon && <ChevronRight size={13} style={{ marginLeft: 'auto', color: '#a16207' }} />}
+                  {active && !item.comingSoon && <ChevronRight size={13} style={{ marginLeft: 'auto', color: '#334155' }} />}
                 </Link>
               );
             })}

@@ -37,7 +37,7 @@ import { CandidateSkillClaimsPanel } from '@/components/features/CandidateSkillC
 function statusBadge(status: string) {
   const map: Record<string, { bg: string; color: string; label: string }> = {
     COMPLETED:    { bg: '#dcfce7', color: '#166534', label: 'Completed' },
-    IN_PROGRESS:  { bg: '#fef3c7', color: '#b45309', label: 'In Progress' },
+    IN_PROGRESS:  { bg: '#f1f5f9', color: '#b45309', label: 'In Progress' },
     NOT_STARTED:  { bg: '#f1f5f9', color: '#475569', label: 'Not Started' },
     SUBMITTED:    { bg: '#eff6ff', color: '#1e40af', label: 'Submitted' },
     APPROVED:     { bg: '#dcfce7', color: '#166534', label: 'Approved' },
@@ -55,13 +55,13 @@ function statusBadge(status: string) {
 
 function reqStatusIcon(status: string) {
   if (status === 'COMPLETED') return <CheckCircle2 size={18} color="#16a34a" />;
-  if (status === 'IN_PROGRESS') return <Clock size={18} color="#d97706" />;
+  if (status === 'IN_PROGRESS') return <Clock size={18} color="#b45309" />;
   return <Circle size={18} color="#cbd5e1" />;
 }
 
 function coverageColor(pct: number) {
   if (pct >= 75) return '#16a34a';
-  if (pct >= 40) return '#d97706';
+  if (pct >= 40) return '#b45309';
   return '#ef4444';
 }
 
@@ -170,7 +170,7 @@ export default function TargetWorkspacePage() {
         <div className="flex-mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#fef3c7', border: '1px solid #fde68a', fontSize: 11, fontWeight: 700, color: '#b45309', textTransform: 'uppercase' }}>
+              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f1f5f9', border: '1px solid #e2e8f0', fontSize: 11, fontWeight: 700, color: '#b45309', textTransform: 'uppercase' }}>
                 Target Workspace
               </span>
               <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f1f5f9', border: '1px solid var(--border)', fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)' }}>
@@ -207,7 +207,7 @@ export default function TargetWorkspacePage() {
         {nextAction && (
           <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Zap size={16} color="#d97706" />
+              <Zap size={16} color="#b45309" />
               <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Next Best Action</span>
             </div>
             <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -258,7 +258,7 @@ export default function TargetWorkspacePage() {
           </h2>
           <div style={{ display: 'flex', gap: 12, fontSize: 12, color: '#64748b' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} color="#16a34a" /> {summary?.completed || 0} Done</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} color="#d97706" /> {summary?.inProgress || 0} In Progress</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} color="#b45309" /> {summary?.inProgress || 0} In Progress</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Circle size={12} color="#cbd5e1" /> {summary?.notStarted || 0} Not Started</span>
           </div>
         </div>
@@ -272,8 +272,8 @@ export default function TargetWorkspacePage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {reqList.map((req, idx) => {
               const isExpanded = expandedReq === req.id;
-              const borderColor = req.status === 'COMPLETED' ? '#bbf7d0' : req.status === 'IN_PROGRESS' ? '#fde68a' : '#e2e8f0';
-              const bg = req.status === 'COMPLETED' ? '#f0fdf4' : req.status === 'IN_PROGRESS' ? '#fffbeb' : '#ffffff';
+              const borderColor = req.status === 'COMPLETED' ? '#bbf7d0' : req.status === 'IN_PROGRESS' ? '#e2e8f0' : '#e2e8f0';
+              const bg = req.status === 'COMPLETED' ? '#f0fdf4' : req.status === 'IN_PROGRESS' ? '#f8fafc' : '#ffffff';
 
               return (
                 <div
@@ -322,7 +322,7 @@ export default function TargetWorkspacePage() {
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
                         {/* Learn */}
                         <div style={{ padding: '12px 14px', borderRadius: 8, background: '#fafaf9', border: '1px solid var(--border)' }}>
-                          <div style={{ fontSize: 11, fontWeight: 800, color: '#d97706', textTransform: 'uppercase', marginBottom: 4 }}>📚 Learn</div>
+                          <div style={{ fontSize: 11, fontWeight: 800, color: '#b45309', textTransform: 'uppercase', marginBottom: 4 }}>📚 Learn</div>
                           {statusBadge(req.learn.status)}
                           <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
                             {req.learn.status === 'N/A' ? 'No resources' : `${req.learn.completed}/${req.learn.total} resources`}
@@ -385,7 +385,7 @@ export default function TargetWorkspacePage() {
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
           {[
-            { href: `/candidate/targets/${targetId}/learn`, icon: <BookOpen size={18} />, color: 'rgba(212,175,55,0.15)', iconColor: '#854d0e', title: 'Target-Based Learn', desc: 'Curated resources by requirement' },
+            { href: `/candidate/targets/${targetId}/learn`, icon: <BookOpen size={18} />, color: 'rgba(212,175,55,0.15)', iconColor: '#334155', title: 'Target-Based Learn', desc: 'Curated resources by requirement' },
             { href: `/candidate/targets/${targetId}/practice`, icon: <ClipboardCheck size={18} />, color: 'rgba(16,185,129,0.1)', iconColor: '#10b981', title: 'Practice Sandbox', desc: 'Self-check exercises, private results' },
             { href: `/candidate/targets/${targetId}/assessment`, icon: <BadgeCheck size={18} />, color: 'rgba(139,92,246,0.1)', iconColor: '#8b5cf6', title: 'Official Assessment', desc: 'Company-graded evaluation session' },
             { href: `/candidate/targets/${targetId}/evidence`, icon: <FileCheck size={18} />, color: 'rgba(234,88,12,0.1)', iconColor: '#ea580c', title: 'Evidence Locker', desc: 'Submit work samples & credentials' },

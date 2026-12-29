@@ -106,7 +106,7 @@ const FUNNEL_STAGES = [
     label: 'Practice Completed',
     sublabel: 'Candidates who submitted practice assessments',
     icon: Cpu,
-    color: '#d97706',
+    color: '#b45309',
     bg: 'rgba(217,119,6,0.1)',
     border: 'rgba(217,119,6,0.3)',
   },
@@ -584,7 +584,7 @@ export default function RoleReadinessFunnelPage() {
                 </div>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 15, color: '#92400e' }}>Ready Candidates</div>
-                  <div style={{ fontSize: 12, color: '#a16207' }}>All candidates with a Target for this vacancy</div>
+                  <div style={{ fontSize: 12, color: '#334155' }}>All candidates with a Target for this vacancy</div>
                 </div>
               </div>
               <span style={{ padding: '4px 14px', borderRadius: 99, background: '#0f766e', color: '#fff', fontSize: 13, fontWeight: 800 }}>
@@ -640,7 +640,7 @@ export default function RoleReadinessFunnelPage() {
                       const decisionColors: Record<string, { bg: string; color: string }> = {
                         SHORTLISTED: { bg: '#f0fdf4', color: '#166534' },
                         INTERVIEW_SCHEDULED: { bg: '#eff6ff', color: '#1e40af' },
-                        HIRED: { bg: '#fef3c7', color: '#b45309' },
+                        HIRED: { bg: '#f1f5f9', color: '#b45309' },
                         REJECTED: { bg: '#fef2f2', color: '#b91c1c' },
                         PENDING_REVIEW: { bg: '#f8fafc', color: '#64748b' },
                       };
@@ -656,9 +656,9 @@ export default function RoleReadinessFunnelPage() {
                           <td style={{ padding: '12px 14px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               <div style={{ height: 5, width: 56, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden' }}>
-                                <div style={{ height: '100%', width: `${Math.min(100, c.coverage_pct)}%`, background: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#d97706' : '#ef4444', borderRadius: 99 }} />
+                                <div style={{ height: '100%', width: `${Math.min(100, c.coverage_pct)}%`, background: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444', borderRadius: 99 }} />
                               </div>
-                              <span style={{ fontSize: 13, fontWeight: 800, color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#d97706' : '#ef4444' }}>{Math.round(c.coverage_pct)}%</span>
+                              <span style={{ fontSize: 13, fontWeight: 800, color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444' }}>{Math.round(c.coverage_pct)}%</span>
                             </div>
                           </td>
                           <td style={{ padding: '12px 14px' }}>

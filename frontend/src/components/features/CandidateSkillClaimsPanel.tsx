@@ -190,7 +190,7 @@ export function CandidateSkillClaimsPanel({
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)' }}>{req.name}</span>
                     {req.importance && (
-                      <span style={{ fontSize: 10.5, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: String(req.importance).toUpperCase().includes('PREF') ? '#fef3c7' : '#fee2e2', color: String(req.importance).toUpperCase().includes('PREF') ? '#92400e' : '#991b1b' }}>
+                      <span style={{ fontSize: 10.5, fontWeight: 700, padding: '1px 6px', borderRadius: 4, background: String(req.importance).toUpperCase().includes('PREF') ? '#f1f5f9' : '#fee2e2', color: String(req.importance).toUpperCase().includes('PREF') ? '#92400e' : '#991b1b' }}>
                         {req.importance}
                       </span>
                     )}
@@ -273,8 +273,8 @@ export function CandidateSkillClaimsPanel({
                 gap: 8,
                 padding: '6px 10px',
                 borderRadius: 8,
-                border: `1px solid ${c.confirmed_by_candidate ? '#99f6e4' : '#fde68a'}`,
-                background: c.confirmed_by_candidate ? '#f0fdfa' : '#fffbeb',
+                border: `1px solid ${c.confirmed_by_candidate ? '#99f6e4' : '#e2e8f0'}`,
+                background: c.confirmed_by_candidate ? '#f0fdfa' : '#f8fafc',
                 fontSize: 12.5,
               }}
             >
@@ -284,7 +284,7 @@ export function CandidateSkillClaimsPanel({
                   type="button"
                   onClick={() => handleConfirm(c.id)}
                   disabled={busy}
-                  style={{ padding: '2px 8px', borderRadius: 5, background: '#854d0e', color: '#ffffff', border: 'none', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '2px 8px', borderRadius: 5, background: '#334155', color: '#ffffff', border: 'none', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
                 >
                   Confirm
                 </button>

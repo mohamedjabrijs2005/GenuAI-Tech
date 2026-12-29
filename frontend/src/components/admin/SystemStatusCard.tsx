@@ -23,7 +23,7 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
       case 'Operational':
         return <CheckCircle2 size={15} style={{ color: '#059669' }} />;
       case 'Degraded':
-        return <AlertTriangle size={15} style={{ color: '#d97706' }} />;
+        return <AlertTriangle size={15} style={{ color: '#b45309' }} />;
       case 'Incident':
         return <XCircle size={15} style={{ color: '#dc2626' }} />;
     }
@@ -34,7 +34,7 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
       case 'Operational':
         return { bg: '#ecfdf5', color: '#065f46', border: '#a7f3d0' };
       case 'Degraded':
-        return { bg: '#fffbeb', color: '#92400e', border: '#fde68a' };
+        return { bg: '#f8fafc', color: '#92400e', border: '#e2e8f0' };
       case 'Incident':
         return { bg: '#fef2f2', color: '#991b1b', border: '#fecaca' };
     }
@@ -60,7 +60,7 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Activity size={16} style={{ color: '#b8860b' }} />
+          <Activity size={16} style={{ color: '#0f766e' }} />
           <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
             {title}
           </h3>

@@ -228,7 +228,7 @@ export default function EvidencePage() {
         <>
           {!isLoading && candidates.length === 0 && (
             <div className="card" style={{ padding: '48px 32px', textAlign: 'center' }}>
-              <ShieldCheck size={32} style={{ color: '#b8860b', margin: '0 auto 12px' }} />
+              <ShieldCheck size={32} style={{ color: '#0f766e', margin: '0 auto 12px' }} />
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
                 No Candidate Evidence Yet
               </h2>
@@ -281,7 +281,7 @@ export default function EvidencePage() {
                   {[
                     { label: 'Verified', value: summary.verified, color: '#059669' },
                     { label: 'Assessed', value: summary.assessed, color: '#2563eb' },
-                    { label: 'Claimed', value: summary.claimed, color: '#d97706' },
+                    { label: 'Claimed', value: summary.claimed, color: '#b45309' },
                     { label: 'Rejected', value: summary.rejected, color: '#dc2626' },
                     { label: 'Not Assessed', value: summary.notAssessed, color: '#64748b' },
                   ].map((item) => (

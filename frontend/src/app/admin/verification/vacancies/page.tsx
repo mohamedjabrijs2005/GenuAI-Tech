@@ -305,7 +305,7 @@ export default function VacancyModerationPage() {
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '12.5px' }}>
                       {vac.companyName}
                     </div>
-                    <div style={{ fontSize: '11px', color: vac.companyVerificationStatus === 'APPROVED' ? '#059669' : '#d97706' }}>
+                    <div style={{ fontSize: '11px', color: vac.companyVerificationStatus === 'APPROVED' ? '#059669' : '#b45309' }}>
                       Company: {vac.companyVerificationStatus || 'Unverified'}
                     </div>
                   </td>
@@ -433,7 +433,7 @@ export default function VacancyModerationPage() {
                   Defined Requirements ({vacancyDetails?.requirements?.length || 0})
                 </h4>
                 {(!vacancyDetails?.requirements || vacancyDetails.requirements.length === 0) ? (
-                  <div style={{ padding: '14px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e', fontSize: '12.5px' }}>
+                  <div style={{ padding: '14px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', color: '#92400e', fontSize: '12.5px' }}>
                     Warning: No requirements attached to this vacancy yet.
                   </div>
                 ) : (
@@ -463,7 +463,7 @@ export default function VacancyModerationPage() {
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: '4px',
-                            background: req.req_type === 'Required' ? '#fef3c7' : '#f1f5f9',
+                            background: req.req_type === 'Required' ? '#f1f5f9' : '#f1f5f9',
                             color: req.req_type === 'Required' ? '#92400e' : '#475569',
                           }}
                         >
@@ -512,7 +512,7 @@ export default function VacancyModerationPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenAction(selectedVacancy, 'PAUSED')}
-                      style={{ padding: '6px 12px', borderRadius: '6px', background: '#fffbeb', color: '#d97706', border: '1px solid #fde68a', fontSize: '12.5px', fontWeight: 700 }}
+                      style={{ padding: '6px 12px', borderRadius: '6px', background: '#f8fafc', color: '#b45309', border: '1px solid #e2e8f0', fontSize: '12.5px', fontWeight: 700 }}
                     >
                       Pause Vacancy
                     </button>

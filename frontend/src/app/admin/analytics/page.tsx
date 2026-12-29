@@ -161,7 +161,7 @@ export default function PlatformAnalyticsPage() {
         type="bar"
         data={chartData}
         totalLabel="Funnel Stages"
-        color="#b8860b"
+        color="#0f766e"
       />
 
       <div>

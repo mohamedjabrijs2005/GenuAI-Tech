@@ -181,7 +181,7 @@ export default function CandidateOnboardingPage() {
             <div className="sidebar-logo-text gold-gradient-text" style={{ fontSize: 22, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.3px' }}>
               GenuAI Technologies
             </div>
-            <span style={{ fontSize: 10, color: '#854d0e', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
+            <span style={{ fontSize: 10, color: '#334155', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
               Candidate Progressive Profiling
             </span>
           </Link>
@@ -228,7 +228,7 @@ export default function CandidateOnboardingPage() {
                   {s.label}
                 </span>
               </div>
-              {idx < 2 && <div style={{ width: 28, height: 2, background: step > s.num ? '#b8860b' : '#e2e8f0' }} />}
+              {idx < 2 && <div style={{ width: 28, height: 2, background: step > s.num ? '#0f766e' : '#e2e8f0' }} />}
             </React.Fragment>
           ))}
         </div>
@@ -283,7 +283,7 @@ export default function CandidateOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Current Location / City
                   </label>
                   <input
@@ -296,7 +296,7 @@ export default function CandidateOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Phone Number (Optional)
                   </label>
                   <input
@@ -377,7 +377,7 @@ export default function CandidateOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <GraduationCap size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <GraduationCap size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Highest Degree / Field of Study (Optional)
                   </label>
                   <input
@@ -413,7 +413,7 @@ export default function CandidateOnboardingPage() {
 
               <div style={{ marginBottom: 24 }}>
                 <label style={labelStyle}>
-                  <Briefcase size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                  <Briefcase size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                   Experience Summary (Optional)
                 </label>
                 <textarea
@@ -486,7 +486,7 @@ export default function CandidateOnboardingPage() {
               {/* Skills Section */}
               <div style={{ marginBottom: 20 }}>
                 <label style={labelStyle}>
-                  <Code size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                  <Code size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                   Technical & Domain Skills (Optional)
                 </label>
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -584,7 +584,7 @@ export default function CandidateOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     GitHub Profile (Optional)
                   </label>
                   <input
@@ -597,7 +597,7 @@ export default function CandidateOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <Link2 size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Link2 size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     LinkedIn Profile (Optional)
                   </label>
                   <input
@@ -612,7 +612,7 @@ export default function CandidateOnboardingPage() {
 
               <div style={{ marginBottom: 18 }}>
                 <label style={labelStyle}>
-                  <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                  <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                   Portfolio / Personal Website (Optional)
                 </label>
                 <input
@@ -627,7 +627,7 @@ export default function CandidateOnboardingPage() {
               {/* Resume Document URL */}
               <div style={{ marginBottom: 20 }}>
                 <label style={labelStyle}>
-                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                   Resume Document URL (Optional)
                 </label>
                 <input
@@ -680,7 +680,7 @@ export default function CandidateOnboardingPage() {
                     style={{
                       padding: '11px 24px',
                       borderRadius: 9,
-                      background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+                      background: '#f8fafc',
                       color: '#ffffff',
                       fontSize: 13.5,
                       fontWeight: 800,

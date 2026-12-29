@@ -17,8 +17,8 @@ const STATUS_STYLE: Record<string, { bg: string; color: string }> = {
   APPROVED:      { bg: '#dcfce7', color: '#166534' },
   ACCEPTED:      { bg: '#dcfce7', color: '#166534' },
   SUBMITTED:     { bg: '#eff6ff', color: '#1e40af' },
-  PENDING_REVIEW:{ bg: '#fef3c7', color: '#b45309' },
-  UNDER_REVIEW:  { bg: '#fef3c7', color: '#b45309' },
+  PENDING_REVIEW:{ bg: '#f1f5f9', color: '#b45309' },
+  UNDER_REVIEW:  { bg: '#f1f5f9', color: '#b45309' },
   REJECTED:      { bg: '#fef2f2', color: '#b91c1c' },
   WITHDRAWN:     { bg: '#f1f5f9', color: '#94a3b8' },
 };

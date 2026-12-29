@@ -265,7 +265,7 @@ export default function CandidateProfilePage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, maxWidth: 1000, margin: '0 auto' }}>
       {loading && (
-        <div role="status" style={{ fontSize: 12.5, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 14px' }}>
+        <div role="status" style={{ fontSize: 12.5, color: '#92400e', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 14px' }}>
           Loading your profile… The first visit after a quiet period can take up to a minute while the server wakes up.
         </div>
       )}
@@ -352,7 +352,7 @@ export default function CandidateProfilePage() {
                 style={{
                   height: '100%',
                   width: `${completionPct}%`,
-                  background: 'linear-gradient(90deg, #b8860b, #d4af37)',
+                  background: '#f8fafc',
                   borderRadius: 99,
                   transition: 'width 0.5s ease',
                 }}

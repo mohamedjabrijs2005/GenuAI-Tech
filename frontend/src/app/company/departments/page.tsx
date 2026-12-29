@@ -95,7 +95,7 @@ function DepartmentModal({
               width: 36, height: 36, borderRadius: 9,
               background: 'linear-gradient(135deg, rgba(212,175,55,0.18), rgba(184,134,11,0.1))',
               border: '1px solid rgba(212,175,55,0.3)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#854d0e',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#334155',
             }}>
               <FolderOpen size={17} />
             </div>
@@ -593,7 +593,7 @@ function DepartmentsPageInner() {
                         : '#f1f5f9',
                       border: `1px solid ${dept.is_active ? 'rgba(212,175,55,0.3)' : '#e2e8f0'}`,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: dept.is_active ? '#854d0e' : '#94a3b8',
+                      color: dept.is_active ? '#334155' : '#94a3b8',
                       marginTop: 2,
                     }}>
                       <FolderOpen size={18} />
@@ -669,7 +669,7 @@ function DepartmentsPageInner() {
             gap: 12,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Briefcase size={18} style={{ color: '#b8860b', flexShrink: 0 }} />
+              <Briefcase size={18} style={{ color: '#0f766e', flexShrink: 0 }} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>
                   Role Master & Organisational Profiles

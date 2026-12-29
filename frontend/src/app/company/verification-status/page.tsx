@@ -57,7 +57,7 @@ export default function VerificationStatusPage() {
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Platform Governance
             </span>
             <span style={{ color: 'var(--border)' }}>&middot;</span>
@@ -124,7 +124,7 @@ export default function VerificationStatusPage() {
             width: 52,
             height: 52,
             borderRadius: 12,
-            background: isApproved ? '#dcfce7' : isChangesRequested ? '#fef2f2' : '#fef3c7',
+            background: isApproved ? '#dcfce7' : isChangesRequested ? '#fef2f2' : '#f1f5f9',
             color: isApproved ? '#059669' : isChangesRequested ? '#b91c1c' : '#b45309',
             display: 'flex',
             alignItems: 'center',
@@ -146,7 +146,7 @@ export default function VerificationStatusPage() {
                 borderRadius: 99,
                 fontSize: 11.5,
                 fontWeight: 800,
-                background: isApproved ? '#dcfce7' : isChangesRequested ? '#fee2e2' : '#fef3c7',
+                background: isApproved ? '#dcfce7' : isChangesRequested ? '#fee2e2' : '#f1f5f9',
                 color: isApproved ? '#059669' : isChangesRequested ? '#991b1b' : '#92400e',
               }}>
                 {rawStatus.replace(/_/g, ' ')}
@@ -219,7 +219,7 @@ export default function VerificationStatusPage() {
           padding: '24px',
         }}>
           <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Building2 size={17} style={{ color: '#b8860b' }} />
+            <Building2 size={17} style={{ color: '#0f766e' }} />
             Workspace Capabilities
           </h3>
 
@@ -256,7 +256,7 @@ export default function VerificationStatusPage() {
           padding: '24px',
         }}>
           <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileText size={17} style={{ color: '#b8860b' }} />
+            <FileText size={17} style={{ color: '#0f766e' }} />
             Submitted Dossier
           </h3>
 

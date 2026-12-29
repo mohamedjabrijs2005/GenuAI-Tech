@@ -186,7 +186,7 @@ export default function CompanyOnboardingPage() {
             <div className="sidebar-logo-text gold-gradient-text" style={{ fontSize: 22, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.3px' }}>
               GenuAI Technologies
             </div>
-            <span style={{ fontSize: 10, color: '#854d0e', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
+            <span style={{ fontSize: 10, color: '#334155', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
               Enterprise Compliance Setup
             </span>
           </Link>
@@ -233,7 +233,7 @@ export default function CompanyOnboardingPage() {
                   {s.label}
                 </span>
               </div>
-              {idx < 2 && <div style={{ width: 36, height: 2, background: step > s.num ? '#b8860b' : '#e2e8f0' }} />}
+              {idx < 2 && <div style={{ width: 36, height: 2, background: step > s.num ? '#0f766e' : '#e2e8f0' }} />}
             </React.Fragment>
           ))}
         </div>
@@ -252,7 +252,7 @@ export default function CompanyOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Building2 size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Building2 size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Workspace Display Name *
                   </label>
                   <input
@@ -304,7 +304,7 @@ export default function CompanyOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Corporate Website
                   </label>
                   <input
@@ -317,7 +317,7 @@ export default function CompanyOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Headquarters / Office Location *
                   </label>
                   <input
@@ -333,7 +333,7 @@ export default function CompanyOnboardingPage() {
 
               <div style={{ marginBottom: 24 }}>
                 <label style={labelStyle}>
-                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                   Company Description
                 </label>
                 <textarea
@@ -414,7 +414,7 @@ export default function CompanyOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Mail size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Mail size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Official Work Email *
                   </label>
                   <input
@@ -428,7 +428,7 @@ export default function CompanyOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
+                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
                     Contact Phone Number
                   </label>
                   <input
@@ -454,7 +454,7 @@ export default function CompanyOnboardingPage() {
                     type="checkbox"
                     checked={form.isAuthorizedRepresentative}
                     onChange={e => set('isAuthorizedRepresentative', e.target.checked)}
-                    style={{ marginTop: 3, accentColor: '#b8860b' }}
+                    style={{ marginTop: 3, accentColor: '#0f766e' }}
                   />
                   <div style={{ fontSize: 13, color: '#1e293b', lineHeight: 1.5 }}>
                     <strong style={{ color: '#0f172a' }}>Authorization Confirmation:</strong> I confirm that I am authorized to represent <strong>{form.companyName || 'this company'}</strong>, publish vacancies, evaluate candidate work samples, and conduct recruitment processes on GenuAI.
@@ -581,8 +581,8 @@ export default function CompanyOnboardingPage() {
                 display: 'flex',
                 gap: 10,
               }}>
-                <Sparkles size={18} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: 12.5, color: '#854d0e', lineHeight: 1.5 }}>
+                <Sparkles size={18} style={{ color: '#0f766e', flexShrink: 0, marginTop: 2 }} />
+                <div style={{ fontSize: 12.5, color: '#334155', lineHeight: 1.5 }}>
                   <strong>Next Step: Submitting to Admin Review:</strong> Your organization will be submitted for platform verification. You will be routed immediately to your company workspace to prepare vacancies, rubrics, and departments.
                 </div>
               </div>
@@ -609,7 +609,7 @@ export default function CompanyOnboardingPage() {
                   style={{
                     padding: '12px 28px',
                     borderRadius: 9,
-                    background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+                    background: '#f8fafc',
                     color: '#ffffff',
                     fontSize: 14,
                     fontWeight: 800,

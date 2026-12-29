@@ -55,7 +55,7 @@ export default function TrustPage() {
 
             <section>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Shield size={18} style={{ color: '#b8860b' }} />
+                <Shield size={18} style={{ color: '#0f766e' }} />
                 2. Company Verification & Vacancy Moderation
               </h2>
               <p>
@@ -75,7 +75,7 @@ export default function TrustPage() {
 
             <section>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <FileCheck size={18} style={{ color: '#854d0e' }} />
+                <FileCheck size={18} style={{ color: '#334155' }} />
                 4. File Integrity & Evidence Limitations
               </h2>
               <p>
@@ -85,7 +85,7 @@ export default function TrustPage() {
 
             <section>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Cpu size={18} style={{ color: '#d97706' }} />
+                <Cpu size={18} style={{ color: '#b45309' }} />
                 5. Assessment Integrity & Monitoring Signals
               </h2>
               <p>

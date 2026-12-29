@@ -209,7 +209,7 @@ export default function IntelligencePage() {
                               style={{
                                 width: `${coveragePercent}%`,
                                 height: '100%',
-                                background: coveragePercent >= 80 ? '#059669' : '#d97706',
+                                background: coveragePercent >= 80 ? '#059669' : '#b45309',
                                 borderRadius: 4,
                               }}
                             />

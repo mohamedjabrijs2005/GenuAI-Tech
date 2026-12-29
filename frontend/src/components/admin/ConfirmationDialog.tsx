@@ -60,11 +60,11 @@ export function ConfirmationDialog({
       case 'danger':
         return { background: '#dc2626', color: '#ffffff', hover: '#b91c1c' };
       case 'warning':
-        return { background: '#d97706', color: '#ffffff', hover: '#b45309' };
+        return { background: '#b45309', color: '#ffffff', hover: '#b45309' };
       case 'success':
         return { background: '#059669', color: '#ffffff', hover: '#047857' };
       default:
-        return { background: '#b8860b', color: '#ffffff', hover: '#92400e' };
+        return { background: '#0f766e', color: '#ffffff', hover: '#92400e' };
     }
   };
 
@@ -118,7 +118,7 @@ export function ConfirmationDialog({
                   variant === 'danger'
                     ? '#fee2e2'
                     : variant === 'warning'
-                    ? '#fef3c7'
+                    ? '#f1f5f9'
                     : variant === 'success'
                     ? '#ecfdf5'
                     : 'rgba(212, 175, 55, 0.15)',
@@ -126,10 +126,10 @@ export function ConfirmationDialog({
                   variant === 'danger'
                     ? '#dc2626'
                     : variant === 'warning'
-                    ? '#d97706'
+                    ? '#b45309'
                     : variant === 'success'
                     ? '#059669'
-                    : '#b8860b',
+                    : '#0f766e',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

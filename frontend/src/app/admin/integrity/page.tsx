@@ -355,7 +355,7 @@ export default function PlatformIntegrityPage() {
             </div>
 
             {selectedSignal.reviewNote && (
-              <div style={{ padding: '12px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', color: '#92400e' }}>
+              <div style={{ padding: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', color: '#92400e' }}>
                 <strong style={{ display: 'block', fontSize: '12px', marginBottom: '2px' }}>Reviewer Note:</strong>
                 {selectedSignal.reviewNote}
               </div>

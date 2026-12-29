@@ -201,7 +201,7 @@ export function CandidateSkillProfilePanel() {
         {[
           { label: 'Verified', value: summary.verified, color: '#047857', bg: '#ecfdf5', border: '#a7f3d0', icon: ShieldCheck },
           { label: 'Assessed', value: summary.assessed, color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe', icon: CheckCircle2 },
-          { label: 'Claimed', value: summary.claimed, color: '#b45309', bg: '#fffbeb', border: '#fde68a', icon: Clock },
+          { label: 'Claimed', value: summary.claimed, color: '#b45309', bg: '#f8fafc', border: '#e2e8f0', icon: Clock },
           { label: 'Rejected', value: summary.rejected, color: '#be123c', bg: '#fff1f2', border: '#fecdd3', icon: XCircle },
           { label: 'Not Assessed', value: summary.notAssessed, color: '#475569', bg: '#f8fafc', border: '#cbd5e1', icon: AlertCircle },
         ].map((stat) => {
@@ -568,7 +568,7 @@ export function CandidateSkillProfilePanel() {
 
                 {/* Open Appeals Notice */}
                 {skill.openAppeals.length > 0 && (
-                  <div style={{ fontSize: 12, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', padding: '8px 12px', borderRadius: 8 }}>
+                  <div style={{ fontSize: 12, color: '#92400e', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '8px 12px', borderRadius: 8 }}>
                     <strong>Appeal submitted:</strong> Status is {formatLabel(skill.openAppeals[0].status)}. A reviewer will reconsider your explanation.
                   </div>
                 )}

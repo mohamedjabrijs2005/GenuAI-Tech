@@ -41,8 +41,8 @@ const PLANS = [
     key: 'growth',
     name: 'Company Growth',
     badge: 'Growing teams',
-    badgeColor: '#854d0e',
-    badgeBg: '#fef3c7',
+    badgeColor: '#334155',
+    badgeBg: '#f1f5f9',
     monthlyPrice: '₹14,999',
     annualPrice: '₹1,43,988',
     monthlyNote: '/month',
@@ -173,7 +173,7 @@ export default function CompanySubscriptionPage() {
         </div>
         <Link href="/contact" style={{
           padding: '10px 20px', borderRadius: 8,
-          background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+          background: '#f8fafc',
           color: '#fff', fontSize: 13, fontWeight: 800, textDecoration: 'none',
           display: 'inline-flex', alignItems: 'center', gap: 6,
         }}>
@@ -199,7 +199,7 @@ export default function CompanySubscriptionPage() {
               }}
             >
               {b === 'monthly' ? 'Monthly Billing' : 'Annual Billing'}
-              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#d4af37' : '#b8860b', fontWeight: 800 }}>Save ~17%</span>}
+              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#d4af37' : '#0f766e', fontWeight: 800 }}>Save ~17%</span>}
             </button>
           ))}
         </div>
@@ -210,7 +210,7 @@ export default function CompanySubscriptionPage() {
         {PLANS.map(plan => (
           <div key={plan.key} style={{
             background: '#ffffff', borderRadius: 14,
-            border: plan.recommended ? '2px solid #b8860b' : '1px solid #e2e8f0',
+            border: plan.recommended ? '2px solid #0f766e' : '1px solid #e2e8f0',
             padding: '24px 20px', display: 'flex', flexDirection: 'column',
             justifyContent: 'space-between',
             boxShadow: plan.recommended ? '0 6px 24px rgba(184,134,11,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
@@ -219,7 +219,7 @@ export default function CompanySubscriptionPage() {
             {plan.recommended && (
               <div style={{
                 position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+                background: '#f8fafc',
                 color: '#fff', fontSize: 11, fontWeight: 800,
                 padding: '3px 14px', borderRadius: 99, whiteSpace: 'nowrap',
                 display: 'flex', alignItems: 'center', gap: 4,
@@ -238,7 +238,7 @@ export default function CompanySubscriptionPage() {
 
               <h3 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', marginBottom: 8 }}>{plan.name}</h3>
 
-              <div style={{ fontSize: plan.monthlyPrice === 'Custom' ? 22 : 28, fontWeight: 900, color: plan.recommended ? '#854d0e' : '#0f172a', marginBottom: 2 }}>
+              <div style={{ fontSize: plan.monthlyPrice === 'Custom' ? 22 : 28, fontWeight: 900, color: plan.recommended ? '#334155' : '#0f172a', marginBottom: 2 }}>
                 {billing === 'monthly' ? plan.monthlyPrice : plan.annualPrice}
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#64748b', marginLeft: 4 }}>
                   {billing === 'monthly' ? plan.monthlyNote : plan.annualNote}
@@ -250,7 +250,7 @@ export default function CompanySubscriptionPage() {
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 14, marginBottom: 16 }}>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {plan.features.map((f, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#b8860b' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#0f766e' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
                       {!f.startsWith('Everything') && <Check size={14} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} />}
                       <span>{f}</span>
                     </li>
@@ -261,7 +261,7 @@ export default function CompanySubscriptionPage() {
 
             <Link href={plan.ctaHref} style={{
               width: '100%', padding: '11px', borderRadius: 8, textAlign: 'center',
-              background: plan.recommended ? 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)' : '#f1f5f9',
+              background: plan.recommended ? '#f8fafc' : '#f1f5f9',
               color: plan.recommended ? '#fff' : '#0f172a',
               border: plan.recommended ? 'none' : '1px solid #cbd5e1',
               fontSize: 13, fontWeight: 800, textDecoration: 'none',
@@ -275,7 +275,7 @@ export default function CompanySubscriptionPage() {
 
       {/* Assessment Services */}
       <div style={{ background: '#ffffff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '24px 28px', marginBottom: 28 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 800, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Add-On Service</div>
+        <div style={{ fontSize: 11.5, fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>Add-On Service</div>
         <h2 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', marginBottom: 8 }}>Assessment Services</h2>
         <p style={{ fontSize: 13.5, color: '#64748b', marginBottom: 20 }}>Per-candidate assessment services billed separately from your plan.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
@@ -286,7 +286,7 @@ export default function CompanySubscriptionPage() {
           ].map(a => (
             <div key={a.name} style={{ background: '#fafaf9', borderRadius: 10, border: '1px solid #e2e8f0', padding: 18 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', marginBottom: 4 }}>{a.name}</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#b8860b', marginBottom: 12 }}>{a.price}</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#0f766e', marginBottom: 12 }}>{a.price}</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {a.features.map(f => (
                   <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#475569' }}>
@@ -313,7 +313,7 @@ export default function CompanySubscriptionPage() {
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>{a.name}</div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{a.desc}</div>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: '#b8860b' }}>{a.price}</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#0f766e' }}>{a.price}</div>
             </div>
           ))}
         </div>
@@ -321,7 +321,7 @@ export default function CompanySubscriptionPage() {
           <Link href="/contact" style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
             padding: '10px 18px', borderRadius: 8,
-            background: 'linear-gradient(135deg, #b8860b 0%, #d4af37 100%)',
+            background: '#f8fafc',
             color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none',
           }}>
             Discuss Add-ons with Our Team <ArrowRight size={14} />

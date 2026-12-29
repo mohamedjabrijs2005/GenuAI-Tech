@@ -326,7 +326,7 @@ export default function VacancyDetailPage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 4 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 4 }}>
               Recruitment Transparency Workflow
             </div>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>
@@ -347,7 +347,7 @@ export default function VacancyDetailPage() {
             ) : (
               <span style={{
                 padding: '4px 12px', borderRadius: 99,
-                background: '#fef3c7', border: '1px solid #fde68a',
+                background: '#f1f5f9', border: '1px solid #e2e8f0',
                 fontSize: 11.5, fontWeight: 700, color: '#92400e',
                 display: 'inline-flex', alignItems: 'center', gap: 6,
               }}>
@@ -402,7 +402,7 @@ export default function VacancyDetailPage() {
               style={{
                 padding: '12px 14px',
                 borderRadius: 10,
-                border: s.done ? '1px solid #a7f3d0' : s.active ? '1px solid #fde68a' : '1px solid #f1f5f9',
+                border: s.done ? '1px solid #a7f3d0' : s.active ? '1px solid #e2e8f0' : '1px solid #f1f5f9',
                 background: s.done ? '#f0fdf4' : s.active ? '#fffdf7' : '#f8fafc',
               }}
             >
@@ -410,14 +410,14 @@ export default function VacancyDetailPage() {
                 <span
                   style={{
                     width: 22, height: 22, borderRadius: '50%',
-                    background: s.done ? '#059669' : s.active ? '#b8860b' : '#94a3b8',
+                    background: s.done ? '#059669' : s.active ? '#0f766e' : '#94a3b8',
                     color: '#ffffff', fontSize: 11, fontWeight: 800,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                 >
                   {s.done ? '✓' : s.step}
                 </span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: s.done ? '#065f46' : s.active ? '#854d0e' : '#475569' }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: s.done ? '#065f46' : s.active ? '#334155' : '#475569' }}>
                   {s.title}
                 </span>
               </div>
@@ -507,8 +507,8 @@ export default function VacancyDetailPage() {
               style={{
                 fontSize: 12,
                 fontWeight: 800,
-                color: '#854d0e',
-                background: '#fef3c7',
+                color: '#334155',
+                background: '#f1f5f9',
                 padding: '4px 10px',
                 borderRadius: 6,
                 display: 'inline-block',
@@ -533,7 +533,7 @@ export default function VacancyDetailPage() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{req.name}</div>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', background: '#fef3c7', padding: '1px 6px', borderRadius: 4 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#334155', background: '#f1f5f9', padding: '1px 6px', borderRadius: 4 }}>
                       Preferred
                     </span>
                   </div>

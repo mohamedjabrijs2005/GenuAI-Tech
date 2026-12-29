@@ -117,7 +117,7 @@ function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => 
         <div
           style={{
             height: '100%',
-            background: '#d97706',
+            background: '#b45309',
             borderRadius: 99,
             width: `${(current / 5) * 100}%`,
             transition: 'width 0.3s ease',
@@ -143,8 +143,8 @@ function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => 
                 borderRadius: 99,
                 fontSize: 12.5,
                 fontWeight: 700,
-                border: active ? '2px solid #d97706' : '1px solid #e2e8f0',
-                background: active ? '#fffbeb' : done ? '#f1f5f9' : '#ffffff',
+                border: active ? '2px solid #b45309' : '1px solid #e2e8f0',
+                background: active ? '#f8fafc' : done ? '#f1f5f9' : '#ffffff',
                 color: active ? '#92400e' : done ? '#334155' : '#94a3b8',
                 cursor: done ? 'pointer' : 'default',
               }}
@@ -160,7 +160,7 @@ function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => 
                   fontSize: 10.5,
                   fontWeight: 800,
                   flexShrink: 0,
-                  background: active ? '#d97706' : done ? '#059669' : '#e2e8f0',
+                  background: active ? '#b45309' : done ? '#059669' : '#e2e8f0',
                   color: active || done ? '#ffffff' : '#64748b',
                 }}
               >

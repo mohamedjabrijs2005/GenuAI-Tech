@@ -60,14 +60,14 @@ export function EvidenceAuditModal({ isOpen, onClose, record }: EvidenceAuditMod
           style={{
             padding: '12px 16px',
             borderRadius: '8px',
-            background: '#fffbeb',
-            border: '1px solid #fde68a',
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '12px',
           }}
         >
-          <Lock size={18} style={{ color: '#d97706', marginTop: '2px', flexShrink: 0 }} />
+          <Lock size={18} style={{ color: '#b45309', marginTop: '2px', flexShrink: 0 }} />
           <div style={{ fontSize: '12.5px', color: '#92400e', lineHeight: 1.5 }}>
             <span style={{ fontWeight: 700 }}>Mandatory Governance Audit Gate:</span> Candidate assessment evidence is protected under GenuAI Privacy & Trust standards. Unlocking raw evidence records requires a valid investigation reason and writes an append-only entry to the platform audit log.
           </div>
@@ -105,7 +105,7 @@ export function EvidenceAuditModal({ isOpen, onClose, record }: EvidenceAuditMod
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
               Target Requirement
             </div>
-            <div style={{ fontSize: '13px', fontWeight: 600, color: '#b8860b' }}>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e' }}>
               {record.requirementName}
             </div>
           </div>
@@ -166,7 +166,7 @@ export function EvidenceAuditModal({ isOpen, onClose, record }: EvidenceAuditMod
               style={{
                 padding: '10px 16px',
                 borderRadius: '8px',
-                background: '#b8860b',
+                background: '#0f766e',
                 color: '#ffffff',
                 fontSize: '13px',
                 fontWeight: 700,

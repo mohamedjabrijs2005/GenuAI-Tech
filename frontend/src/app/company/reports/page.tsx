@@ -197,7 +197,7 @@ export default function ReportsPage() {
                 {pipelineItems.map((p, i) => (
                   <div key={p.status} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ width: 90, fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{p.status}</div>
-                    <Bar value={p.count} max={maxPipelineCount} color={['#4059aa','#2563eb','#7c3aed','#059669','#d97706','#16a34a'][i]} />
+                    <Bar value={p.count} max={maxPipelineCount} color={['#4059aa','#2563eb','#7c3aed','#059669','#b45309','#16a34a'][i]} />
                     <div style={{ width: 32, fontSize: 13, fontWeight: 700, textAlign: 'right', color: 'var(--text-primary)' }}>{p.count}</div>
                   </div>
                 ))}
@@ -248,7 +248,7 @@ export default function ReportsPage() {
                 <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
                   {[
                     { label: 'Supporting', value: ev.supporting, color: '#059669' },
-                    { label: 'Limited', value: ev.limited, color: '#d97706' },
+                    { label: 'Limited', value: ev.limited, color: '#b45309' },
                     { label: 'Gaps', value: ev.gap, color: '#dc2626' },
                   ].map(item => (
                     <div key={item.label} style={{ padding: '8px 4px', borderRadius: 8, background: 'var(--surface-container-low)' }}>

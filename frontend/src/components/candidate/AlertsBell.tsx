@@ -171,7 +171,7 @@ export default function AlertsBell() {
                   <Link
                     href={`/candidate/vacancies/${a.vacancy_id}`}
                     onClick={() => setOpen(false)}
-                    style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '10px 14px', textDecoration: 'none', color: 'inherit', background: a.read_at ? '#fff' : '#fffbeb', borderBottom: '1px solid #f8fafc' }}
+                    style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '10px 14px', textDecoration: 'none', color: 'inherit', background: a.read_at ? '#fff' : '#f8fafc', borderBottom: '1px solid #f8fafc' }}
                   >
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: a.read_at ? 600 : 800, color: '#0f172a' }}>{a.title}</div>

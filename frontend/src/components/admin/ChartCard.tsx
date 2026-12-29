@@ -24,7 +24,7 @@ export function ChartCard({
   subtitle,
   type = 'area',
   data,
-  color = '#b8860b',
+  color = '#0f766e',
   height = 180,
   totalLabel,
   badge,

@@ -102,9 +102,9 @@ export function StatusBadge({ status, variant, size = 'sm', showDot = true }: St
       case 'degraded':
       case 'warning' as any:
         return {
-          bg: '#fffbeb',
+          bg: '#f8fafc',
           text: '#92400e',
-          border: '#fde68a',
+          border: '#e2e8f0',
           dot: '#f59e0b',
         };
       case 'rejected':
