@@ -261,6 +261,7 @@ export default function AuthPage() {
                 idToken: response.credential,
                 requestedRole: persona === 'company' ? 'COMPANY_OWNER' : 'CANDIDATE',
                 companyName: form.companyName || undefined,
+                termsAccepted: agreedTerms,
               });
               if (res.data?.user) {
                 try {
