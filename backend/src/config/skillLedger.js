@@ -22,16 +22,35 @@ const NEXT_STEP = {
   unconfirmed: 'Confirm this skill if you have it, so it counts toward matches.',
 };
 
+const RANK = { verified: 3, assessed: 2, claimed: 1, unconfirmed: 0 };
+
+/**
+ * Groups claims for the same skill (one row per skill, however many resume sections
+ * or uploads mentioned it) and keeps the strongest proof level.
+ * @param {Array<{skill_name:string, verification_status:string, confirmed_by_candidate:boolean, key?:string|null}>} rows
+ */
 function buildLedger(rows) {
-  const items = (rows || [])
-    .filter((r) => !String(r.verification_status || '').toUpperCase().includes('REJECTED'))
-    .map((r) => {
-      const level = levelOf(r);
-      return { skill: r.skill_name, level, nextStep: NEXT_STEP[level] };
-    })
-    .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || a.skill.localeCompare(b.skill));
+  const groups = new Map();
+  for (const r of rows || []) {
+    if (String(r.verification_status || '').toUpperCase().includes('REJECTED')) continue;
+    const name = String(r.skill_name || '').trim();
+    if (!name) continue;
+    const key = r.key || name.toLowerCase();
+    const level = levelOf(r);
+    const g = groups.get(key);
+    if (!g) {
+      groups.set(key, { skill: name, level, count: 1 });
+    } else {
+      g.count += 1;
+      if (RANK[level] > RANK[g.level]) g.level = level;
+    }
+  }
+  const items = [...groups.values()]
+    .map((g) => ({ skill: g.skill, level: g.level, count: g.count, nextStep: NEXT_STEP[g.level] }))
+    .sort((a, b) => RANK[b.level] - RANK[a.level] || a.skill.localeCompare(b.skill));
   const summary = Object.fromEntries(LEVELS.map((l) => [l, items.filter((i) => i.level === l).length]));
-  return { items, summary };
+  const processed = items.reduce((n, i) => n + i.count, 0);
+  return { items, summary, duplicatesMerged: processed - items.length };
 }
 
 module.exports = { buildLedger, levelOf, LEVELS };

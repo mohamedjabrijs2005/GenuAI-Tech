@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { ListChecks } from 'lucide-react';
 import api from '@/lib/api';
 
-type Item = { skill: string; level: 'verified' | 'assessed' | 'claimed' | 'unconfirmed'; nextStep: string | null };
+type Item = { skill: string; level: 'verified' | 'assessed' | 'claimed' | 'unconfirmed'; count: number; nextStep: string | null };
 type Summary = Record<Item['level'], number>;
 
 const LABEL: Record<Item['level'], string> = {
@@ -26,6 +26,8 @@ export default function SkillLedgerPanel() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<Item['level'] | 'all'>('all');
+  const shown = filter === 'all' ? items : items.filter((i) => i.level === filter);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,16 +71,32 @@ export default function SkillLedgerPanel() {
         </div>
       )}
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+        {(['all', ...(Object.keys(LABEL) as Item['level'][])] as const).map((f) => (
+          <button
+            key={f}
+            type="button"
+            onClick={() => setFilter(f)}
+            style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, border: '1px solid #e2e8f0', background: filter === f ? '#0f172a' : '#fff', color: filter === f ? '#fff' : '#334155', cursor: 'pointer' }}
+          >
+            {f === 'all' ? 'All' : LABEL[f]}
+          </button>
+        ))}
+      </div>
+
       {loading ? (
         <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Loading your skills…</div>
       ) : items.length === 0 ? (
         <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>No skills yet. Upload a resume and confirm the skills you have.</div>
       ) : (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {items.map((i) => (
+          {shown.map((i) => (
             <li key={i.skill} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', border: '1px solid #e2e8f0', borderRadius: 10, padding: '10px 12px' }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)' }}>{i.skill}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)' }}>
+                  {i.skill}
+                  {i.count > 1 && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', marginLeft: 6 }}>listed {i.count}×</span>}
+                </div>
                 {i.nextStep && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{i.nextStep}</div>}
               </div>
               <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, whiteSpace: 'nowrap', background: COLOR[i.level].bg, color: COLOR[i.level].fg }}>
