@@ -1026,5 +1026,26 @@ router.patch('/privacy-requests/:id', async (req, res) => {
   }
 });
 
+
+// GET /api/admin/consent-summary — consent records by type, plus the latest 50 (no IP or agent shown)
+router.get('/consent-summary', async (req, res) => {
+  try {
+    const counts = await pool.query(
+      `SELECT consent_type, COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE granted AND revoked_at IS NULL)::int AS active
+         FROM consent_records GROUP BY consent_type ORDER BY consent_type`
+    );
+    const recent = await pool.query(
+      `SELECT cr.consent_type, cr.granted, cr.policy_version, cr.granted_at, cr.revoked_at, u.email
+         FROM consent_records cr JOIN users u ON u.id = cr.user_id
+        ORDER BY cr.granted_at DESC LIMIT 50`
+    );
+    return res.json({ counts: counts.rows, recent: recent.rows });
+  } catch (err) {
+    console.error('Consent summary error:', err);
+    return res.status(500).json({ error: 'Could not load consent records' });
+  }
+});
+
 module.exports = router;
 

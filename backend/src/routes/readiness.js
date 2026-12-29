@@ -758,4 +758,53 @@ router.post('/:vacancyId/candidates/:targetId/evidence/:evidenceId/review', asyn
   }
 });
 
+
+const { calibrate } = require('../services/requirementCalibrator');
+
+// GET /api/company/vacancies/:vacancyId/calibration — which Required skills block the interested pool
+router.get('/:vacancyId/calibration', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { vacancyId } = req.params;
+    if (!/^[0-9a-f-]{36}$/i.test(vacancyId)) return res.status(404).json({ error: 'Vacancy not found' });
+
+    const role = await pool.query('SELECT id FROM company_roles WHERE id = $1 AND company_id = $2', [vacancyId, companyId]);
+    if (role.rowCount === 0) return res.status(404).json({ error: 'Vacancy not found or access denied' });
+
+    const reqs = await pool.query(
+      `SELECT id, name, skill_key, req_type FROM requirements WHERE role_id = $1 AND company_id = $2`,
+      [vacancyId, companyId]
+    );
+    const pool_ = await pool.query(
+      `SELECT DISTINCT candidate_id FROM targets WHERE vacancy_id = $1 AND company_id = $2
+         AND UPPER(COALESCE(status,'')) NOT IN ('WITHDRAWN','CLOSED')`,
+      [vacancyId, companyId]
+    );
+    const candidateIds = pool_.rows.map(r => r.candidate_id);
+
+    const keys = candidateIds.length === 0 ? { rows: [] } : await pool.query(
+      `SELECT sc.candidate_id, COALESCE(sk.skill_key, al.skill_key) AS skill_key
+         FROM skill_claims sc
+         LEFT JOIN skills sk ON LOWER(sk.display_name) = LOWER(sc.skill_name)
+         LEFT JOIN skill_aliases al ON LOWER(al.alias) = LOWER(sc.skill_name)
+        WHERE sc.candidate_id = ANY($1::uuid[]) AND sc.confirmed_by_candidate = TRUE AND sc.withdrawn_at IS NULL`,
+      [candidateIds]
+    );
+    const candidateSkillKeys = new Map();
+    for (const row of keys.rows) {
+      if (!row.skill_key) continue;
+      if (!candidateSkillKeys.has(row.candidate_id)) candidateSkillKeys.set(row.candidate_id, new Set());
+      candidateSkillKeys.get(row.candidate_id).add(row.skill_key);
+    }
+
+    return res.json({
+      poolSize: candidateIds.length,
+      requirements: calibrate({ requirements: reqs.rows, candidateIds, candidateSkillKeys }),
+    });
+  } catch (err) {
+    console.error('Calibration error:', err);
+    return res.status(500).json({ error: 'Could not load calibration' });
+  }
+});
+
 module.exports = router;
