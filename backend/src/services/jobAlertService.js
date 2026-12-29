@@ -55,8 +55,8 @@ async function notifyMatchingCandidatesForVacancy(vacancyId) {
     );
     if (inserted.rowCount === 0) continue;
     // Email the candidate too. Failures are logged and never block the alert.
-    pool.query(`SELECT email, first_name FROM candidates WHERE id = $1`, [candidateId])
-      .then((r) => r.rows[0] && sendJobAlertEmail({
+    pool.query(`SELECT email, first_name, job_alert_email FROM candidates WHERE id = $1`, [candidateId])
+      .then((r) => r.rows[0] && r.rows[0].job_alert_email && sendJobAlertEmail({
         to: r.rows[0].email,
         name: r.rows[0].first_name,
         title: vac.title,

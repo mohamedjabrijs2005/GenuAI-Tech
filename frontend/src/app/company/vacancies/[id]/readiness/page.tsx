@@ -53,6 +53,7 @@ interface ReadinessFunnelResponse {
 interface ReadyCandidate {
   candidate_id: string;
   first_name: string;
+  candidate_label?: string;
   last_name: string;
   email: string;
   target_id: string;
@@ -649,7 +650,7 @@ export default function RoleReadinessFunnelPage() {
                           onMouseEnter={e => { e.currentTarget.style.background = '#fafafa'; }}
                           onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
                           <td style={{ padding: '12px 14px' }}>
-                            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{c.first_name} {c.last_name}</div>
+                            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{c.first_name || c.last_name ? `${c.first_name || ''} ${c.last_name || ''}`.trim() : (c.candidate_label || 'Candidate')}</div>
                             <div style={{ fontSize: 11, color: '#94a3b8' }}>{c.email}</div>
                           </td>
                           <td style={{ padding: '12px 14px' }}>
