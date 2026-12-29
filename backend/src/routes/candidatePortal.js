@@ -2958,5 +2958,78 @@ router.get('/privacy-export', authenticate, requireCandidate, async (req, res) =
   }
 });
 
+const { newShareToken, hashShareToken, buildPublicPassport } = require('../config/passport');
+
+// GET /api/candidate-portal/passport — is a share link active
+router.get('/passport', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const r = await pool.query(
+      `SELECT created_at, rotated_at, revoked_at FROM candidate_passports WHERE candidate_id = $1`,
+      [req.candidateId]
+    );
+    const row = r.rows[0];
+    return res.json({ active: Boolean(row && !row.revoked_at), createdAt: row?.created_at || null });
+  } catch (err) {
+    console.error('Passport status error:', err);
+    return res.status(500).json({ error: 'Could not load your skill passport' });
+  }
+});
+
+// POST /api/candidate-portal/passport — create or replace the share link. The token is returned once.
+router.post('/passport', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const token = newShareToken();
+    await pool.query(
+      `INSERT INTO candidate_passports (candidate_id, token_hash)
+       VALUES ($1, $2)
+       ON CONFLICT (candidate_id)
+       DO UPDATE SET token_hash = EXCLUDED.token_hash, revoked_at = NULL, rotated_at = NOW()`,
+      [req.candidateId, hashShareToken(token)]
+    );
+    return res.status(201).json({ token, path: `/passport/${token}` });
+  } catch (err) {
+    console.error('Passport create error:', err);
+    return res.status(500).json({ error: 'Could not create your skill passport link' });
+  }
+});
+
+// DELETE /api/candidate-portal/passport — revoke the link immediately
+router.delete('/passport', authenticate, requireCandidate, async (req, res) => {
+  try {
+    await pool.query(`UPDATE candidate_passports SET revoked_at = NOW() WHERE candidate_id = $1`, [req.candidateId]);
+    return res.json({ active: false });
+  } catch (err) {
+    console.error('Passport revoke error:', err);
+    return res.status(500).json({ error: 'Could not revoke the link' });
+  }
+});
+
+// GET /api/candidate-portal/public-passport/:token — no login; proven skills only, no contact details
+router.get('/public-passport/:token', async (req, res) => {
+  try {
+    const token = String(req.params.token || '');
+    if (!/^[A-Za-z0-9_-]{20,80}$/.test(token)) return res.status(404).json({ error: 'Passport not found' });
+    const r = await pool.query(
+      `SELECT cp.candidate_id, c.first_name, c.last_name
+         FROM candidate_passports cp JOIN candidates c ON c.id = cp.candidate_id
+        WHERE cp.token_hash = $1 AND cp.revoked_at IS NULL`,
+      [hashShareToken(token)]
+    );
+    if (r.rowCount === 0) return res.status(404).json({ error: 'Passport not found or the link was revoked' });
+    const row = r.rows[0];
+    const ledgerRows = await pool.query(
+      `SELECT skill_name, verification_status, confirmed_by_candidate FROM skill_claims
+        WHERE candidate_id = $1 AND withdrawn_at IS NULL`,
+      [row.candidate_id]
+    );
+    const ledger = buildLedger(ledgerRows.rows.map(x => ({ ...x, key: lookupSkillKey(x.skill_name) || null })));
+    res.set('Cache-Control', 'no-store');
+    return res.json(buildPublicPassport({ firstName: row.first_name, lastName: row.last_name, ledger }));
+  } catch (err) {
+    console.error('Public passport error:', err);
+    return res.status(500).json({ error: 'Could not load this passport' });
+  }
+});
+
 module.exports = router;
 
