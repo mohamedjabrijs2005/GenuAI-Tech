@@ -136,7 +136,12 @@ router.post(
       location,
       phone,
       role: requestedRole,
+      termsAccepted,
     } = req.body;
+
+    if (termsAccepted !== true) {
+      return res.status(400).json({ error: 'You must accept the Terms of Service and Privacy Policy to create an account.' });
+    }
 
     let client;
     try {
@@ -194,6 +199,13 @@ router.post(
         [normalizedEmail, passwordHash, firstName, lastName, userRole, hashedVerificationToken, verificationExpires]
       );
       const user = userResult.rows[0];
+
+      // Record the Terms and Privacy Policy agreement (DPDP evidence of consent)
+      await client.query(
+        `INSERT INTO consent_records (user_id, consent_type, granted, policy_version, ip_address, user_agent)
+         VALUES ($1, 'terms_privacy', TRUE, '1.0', $2, $3)`,
+        [user.id, req.ip || null, (req.headers['user-agent'] || '').slice(0, 500) || null]
+      );
 
       let companyData = null;
 
@@ -898,6 +910,9 @@ async function resolveOrCreateGoogleUser({ googleId, email, firstName, lastName,
     } else {
       // 3. New user creation
       isNewUser = true;
+      if (req.body?.termsAccepted !== true) {
+        return res.status(400).json({ error: 'Please tick the Terms of Service and Privacy Policy box to create your account with Google.' });
+      }
       const normalizedRole = (requestedRole || 'CANDIDATE').toUpperCase();
       let targetRole = 'CANDIDATE';
       if (normalizedRole === 'COMPANY' || normalizedRole === 'COMPANY_OWNER') targetRole = 'COMPANY_OWNER';
@@ -913,6 +928,11 @@ async function resolveOrCreateGoogleUser({ googleId, email, firstName, lastName,
           [normalizedEmail, firstName || 'Google', lastName || 'User', targetRole, googleId]
         );
         user = insertUser.rows[0];
+        await client.query(
+          `INSERT INTO consent_records (user_id, consent_type, granted, policy_version, ip_address, user_agent)
+           VALUES ($1, 'terms_privacy', TRUE, '1.0', $2, $3)`,
+          [user.id, req.ip || null, (req.headers['user-agent'] || '').slice(0, 500) || null]
+        );
 
         // Seed default notification preferences
         try {
@@ -1224,6 +1244,9 @@ router.post('/google', loginLimiter, async (req, res) => {
         user.email_verified = true;
       } else {
       // New user creation
+      if (req.body?.termsAccepted !== true) {
+        return res.status(400).json({ error: 'Please tick the Terms of Service and Privacy Policy box to create your account with Google.' });
+      }
       const isCandidate = requestedRole === 'CANDIDATE' || !companyName || companyName === 'Candidate Workspace';
       const userRole = isCandidate ? 'CANDIDATE' : 'COMPANY_OWNER';
       const safeRole = ['CANDIDATE', 'COMPANY_OWNER'].includes(userRole) ? userRole : 'CANDIDATE';
@@ -1238,6 +1261,11 @@ router.post('/google', loginLimiter, async (req, res) => {
           [normalizedEmail, firstName, lastName, safeRole, googleId]
         );
         user = insertUser.rows[0];
+        await client.query(
+          `INSERT INTO consent_records (user_id, consent_type, granted, policy_version, ip_address, user_agent)
+           VALUES ($1, 'terms_privacy', TRUE, '1.0', $2, $3)`,
+          [user.id, req.ip || null, (req.headers['user-agent'] || '').slice(0, 500) || null]
+        );
 
         if (safeRole === 'COMPANY_OWNER') {
           const compResult = await client.query(
