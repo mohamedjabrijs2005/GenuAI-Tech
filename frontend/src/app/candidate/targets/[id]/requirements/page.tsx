@@ -189,7 +189,7 @@ export default function RequirementWorkspacePage() {
               className="card"
               style={{
                 padding: '22px 24px',
-                borderLeft: isRequired ? '4px solid #ef4444' : '4px solid #d4af37',
+                borderLeft: isRequired ? '4px solid #ef4444' : '4px solid #0f766e',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 10 }}>

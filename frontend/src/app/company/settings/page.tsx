@@ -318,7 +318,7 @@ export default function SettingsPage() {
                               <div
                                 style={{
                                   width: 32, height: 32, borderRadius: '50%',
-                                  background: '#f8fafc', border: '1px solid rgba(212,175,55,0.4)',
+                                  background: '#f8fafc', border: '1px solid rgba(15,118,110,0.4)',
                                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                                   fontSize: 11, fontWeight: 700, color: '#334155',
                                 }}
@@ -406,7 +406,7 @@ export default function SettingsPage() {
                   aria-label={`Toggle ${n.label}`}
                   style={{
                     width: 40, height: 22, borderRadius: 99,
-                    background: n.enabled ? '#d4af37' : 'var(--surface-3)',
+                    background: n.enabled ? '#0f766e' : 'var(--surface-3)',
                     border: 'none', cursor: 'pointer', position: 'relative', flexShrink: 0,
                     transition: 'background var(--t)',
                   }}

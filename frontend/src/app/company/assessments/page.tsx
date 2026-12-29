@@ -307,8 +307,8 @@ export default function AssessmentsPage() {
           style={{
             padding: '8px 18px',
             borderRadius: '8px',
-            border: activeTab === 'grading' ? '1px solid #d4af37' : '1px solid var(--border)',
-            background: activeTab === 'grading' ? 'rgba(212, 175, 55, 0.12)' : '#ffffff',
+            border: activeTab === 'grading' ? '1px solid #0f766e' : '1px solid var(--border)',
+            background: activeTab === 'grading' ? 'rgba(15,118,110, 0.12)' : '#ffffff',
             color: activeTab === 'grading' ? '#334155' : 'var(--text-secondary)',
             fontWeight: 700,
             fontSize: 13,
@@ -340,8 +340,8 @@ export default function AssessmentsPage() {
           style={{
             padding: '8px 18px',
             borderRadius: '8px',
-            border: activeTab === 'modules' ? '1px solid #d4af37' : '1px solid var(--border)',
-            background: activeTab === 'modules' ? 'rgba(212, 175, 55, 0.12)' : '#ffffff',
+            border: activeTab === 'modules' ? '1px solid #0f766e' : '1px solid var(--border)',
+            background: activeTab === 'modules' ? 'rgba(15,118,110, 0.12)' : '#ffffff',
             color: activeTab === 'modules' ? '#334155' : 'var(--text-secondary)',
             fontWeight: 700,
             fontSize: 13,

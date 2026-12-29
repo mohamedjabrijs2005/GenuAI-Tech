@@ -264,7 +264,7 @@ export default function AssessmentGovernancePage() {
               </div>
             </div>
 
-            <div style={{ padding: '12px', background: 'rgba(212, 175, 55, 0.08)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', color: '#334155', fontSize: '12px' }}>
+            <div style={{ padding: '12px', background: 'rgba(15,118,110, 0.08)', border: '1px solid rgba(15,118,110, 0.3)', borderRadius: '6px', color: '#334155', fontSize: '12px' }}>
               <strong>Governance Protocol Notice:</strong> Assessments verify technical structure and requirement alignment. Assessment score alone does not guarantee or certify candidate ability.
             </div>
           </div>

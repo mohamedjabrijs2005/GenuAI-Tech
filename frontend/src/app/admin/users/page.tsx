@@ -201,9 +201,9 @@ export default function PlatformUsersPage() {
                         fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: '4px',
-                        background: u.userType === 'GenuAI Admin' ? 'rgba(212, 175, 55, 0.15)' : '#f1f5f9',
+                        background: u.userType === 'GenuAI Admin' ? 'rgba(15,118,110, 0.15)' : '#f1f5f9',
                         color: u.userType === 'GenuAI Admin' ? '#334155' : '#334155',
-                        border: `1px solid ${u.userType === 'GenuAI Admin' ? 'rgba(212, 175, 55, 0.35)' : '#cbd5e1'}`,
+                        border: `1px solid ${u.userType === 'GenuAI Admin' ? 'rgba(15,118,110, 0.35)' : '#cbd5e1'}`,
                       }}
                     >
                       {u.role || u.userType}

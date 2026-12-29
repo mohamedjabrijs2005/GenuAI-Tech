@@ -92,8 +92,8 @@ const FUNNEL_STAGES = [
     sublabel: 'Candidates who submitted practice assessments',
     icon: Cpu,
     color: '#b45309',
-    bg: 'rgba(217,119,6,0.08)',
-    border: 'rgba(217,119,6,0.25)',
+    bg: 'rgba(180,83,9,0.08)',
+    border: 'rgba(180,83,9,0.25)',
   },
   {
     key: 'assessmentSubmitted' as keyof FunnelData,
@@ -119,7 +119,7 @@ const FUNNEL_STAGES = [
     sublabel: 'Candidates meeting minimum coverage (≥60%)',
     icon: UserCheck,
     color: '#0f766e',
-    bg: 'rgba(184,134,11,0.08)',
+    bg: 'rgba(15,118,110,0.08)',
     border: 'rgba(15,118,110,0.25)',
   },
   {
@@ -145,9 +145,9 @@ const FUNNEL_STAGES = [
     label: 'Hired',
     sublabel: 'Candidates selected for the role',
     icon: Zap,
-    color: '#d4af37',
-    bg: 'rgba(212,175,55,0.1)',
-    border: 'rgba(212,175,55,0.35)',
+    color: '#0f766e',
+    bg: 'rgba(15,118,110,0.1)',
+    border: 'rgba(15,118,110,0.35)',
   },
 ];
 
@@ -346,7 +346,7 @@ export default function RoleReadinessPage() {
         }}>
           <div style={{
             width: 56, height: 56, borderRadius: 12,
-            background: 'rgba(184,134,11,0.1)', color: '#0f766e',
+            background: 'rgba(15,118,110,0.1)', color: '#0f766e',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             margin: '0 auto 16px',
           }}>
@@ -640,7 +640,7 @@ export default function RoleReadinessPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{
                       width: 34, height: 34, borderRadius: 8,
-                      background: 'rgba(184,134,11,0.15)',
+                      background: 'rgba(15,118,110,0.15)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}>
                       <UserCheck size={16} style={{ color: '#0f766e' }} />

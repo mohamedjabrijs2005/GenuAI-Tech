@@ -107,8 +107,8 @@ const FUNNEL_STAGES = [
     sublabel: 'Candidates who submitted practice assessments',
     icon: Cpu,
     color: '#b45309',
-    bg: 'rgba(217,119,6,0.1)',
-    border: 'rgba(217,119,6,0.3)',
+    bg: 'rgba(180,83,9,0.1)',
+    border: 'rgba(180,83,9,0.3)',
   },
   {
     key: 'assessmentSubmitted' as keyof FunnelData,
@@ -134,7 +134,7 @@ const FUNNEL_STAGES = [
     sublabel: 'Candidates meeting ≥60% requirement coverage',
     icon: BarChart3,
     color: '#0f766e',
-    bg: 'rgba(184,134,11,0.1)',
+    bg: 'rgba(15,118,110,0.1)',
     border: 'rgba(15,118,110,0.25)',
   },
   {
@@ -160,9 +160,9 @@ const FUNNEL_STAGES = [
     label: 'Hired',
     sublabel: 'Candidates selected for the role',
     icon: Zap,
-    color: '#d4af37',
-    bg: 'rgba(212,175,55,0.1)',
-    border: 'rgba(212,175,55,0.35)',
+    color: '#0f766e',
+    bg: 'rgba(15,118,110,0.1)',
+    border: 'rgba(15,118,110,0.35)',
   },
 ];
 
@@ -579,7 +579,7 @@ export default function RoleReadinessFunnelPage() {
               gap: 12,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(184,134,11,0.15)', border: '1px solid rgba(15,118,110,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(15,118,110,0.15)', border: '1px solid rgba(15,118,110,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <UserCheck size={18} style={{ color: '#0f766e' }} />
                 </div>
                 <div>

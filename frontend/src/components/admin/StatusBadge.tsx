@@ -105,7 +105,7 @@ export function StatusBadge({ status, variant, size = 'sm', showDot = true }: St
           bg: '#f8fafc',
           text: '#92400e',
           border: '#e2e8f0',
-          dot: '#f59e0b',
+          dot: '#b45309',
         };
       case 'rejected':
       case 'suspended':

@@ -259,7 +259,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
             padding: '12px 16px',
             borderRadius: 8,
             background: '#f8fafc',
-            border: '1px solid #f59e0b',
+            border: '1px solid #b45309',
             color: '#92400e',
             fontSize: 13,
             display: 'flex',

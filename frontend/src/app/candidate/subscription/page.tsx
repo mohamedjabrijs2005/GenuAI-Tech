@@ -219,7 +219,7 @@ export default function CandidateSubscriptionPage() {
               }}
             >
               {b === 'monthly' ? 'Monthly' : 'Annual'}
-              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#d4af37' : '#0f766e', fontWeight: 800 }}>Best value</span>}
+              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#0f766e' : '#0f766e', fontWeight: 800 }}>Best value</span>}
             </button>
           ))}
         </div>
@@ -233,7 +233,7 @@ export default function CandidateSubscriptionPage() {
             border: plan.recommended ? '2px solid #0f766e' : '1px solid #e2e8f0',
             padding: '24px 20px', display: 'flex', flexDirection: 'column',
             justifyContent: 'space-between', position: 'relative',
-            boxShadow: plan.recommended ? '0 6px 24px rgba(184,134,11,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
+            boxShadow: plan.recommended ? '0 6px 24px rgba(15,118,110,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
           }}>
             {plan.recommended && (
               <div style={{

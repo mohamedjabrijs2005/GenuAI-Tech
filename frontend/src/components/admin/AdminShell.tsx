@@ -91,8 +91,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             style={{
               padding: '14px 16px',
               borderRadius: '8px',
-              background: 'rgba(212, 175, 55, 0.08)',
-              border: '1px solid rgba(212, 175, 55, 0.3)',
+              background: 'rgba(15,118,110, 0.08)',
+              border: '1px solid rgba(15,118,110, 0.3)',
               color: '#334155',
               display: 'flex',
               gap: '12px',

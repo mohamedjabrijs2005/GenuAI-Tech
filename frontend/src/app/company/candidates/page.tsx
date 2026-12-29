@@ -105,7 +105,7 @@ export default function CandidatesPage() {
                 onClick={() => setStageFilter(isSelected ? 'All' : s)}
                 style={{
                   background: isSelected ? '#f8fafc' : count > 0 ? '#ffffff' : '#f8fafc',
-                  border: isSelected ? '2px solid #d4af37' : count > 0 ? '1px solid var(--border-strong)' : '1px solid var(--border)',
+                  border: isSelected ? '2px solid #0f766e' : count > 0 ? '1px solid var(--border-strong)' : '1px solid var(--border)',
                   borderRadius: 'var(--r-md)',
                   padding: '14px 12px',
                   textAlign: 'center',

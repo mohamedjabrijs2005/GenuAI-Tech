@@ -163,7 +163,7 @@ export function DataTable<T extends Record<string, any>>({
                     style={{
                       borderBottom: '1px solid #f1f5f9',
                       cursor: onRowClick ? 'pointer' : 'default',
-                      background: isSelected ? 'rgba(212, 175, 55, 0.08)' : 'transparent',
+                      background: isSelected ? 'rgba(15,118,110, 0.08)' : 'transparent',
                       transition: 'background 0.1s ease',
                     }}
                     className={onRowClick ? 'hover:bg-amber-50/40' : ''}
@@ -209,10 +209,10 @@ export function DataTable<T extends Record<string, any>>({
                 key={id}
                 onClick={() => onRowClick && onRowClick(item)}
                 style={{
-                  border: isSelected ? '1.5px solid #d4af37' : '1px solid var(--border)',
+                  border: isSelected ? '1.5px solid #0f766e' : '1px solid var(--border)',
                   borderRadius: '10px',
                   padding: '14px',
-                  background: isSelected ? 'rgba(212, 175, 55, 0.08)' : '#ffffff',
+                  background: isSelected ? 'rgba(15,118,110, 0.08)' : '#ffffff',
                   cursor: onRowClick ? 'pointer' : 'default',
                   display: 'flex',
                   flexDirection: 'column',

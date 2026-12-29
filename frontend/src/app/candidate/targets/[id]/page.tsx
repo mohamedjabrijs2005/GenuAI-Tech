@@ -385,7 +385,7 @@ export default function TargetWorkspacePage() {
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
           {[
-            { href: `/candidate/targets/${targetId}/learn`, icon: <BookOpen size={18} />, color: 'rgba(212,175,55,0.15)', iconColor: '#334155', title: 'Target-Based Learn', desc: 'Curated resources by requirement' },
+            { href: `/candidate/targets/${targetId}/learn`, icon: <BookOpen size={18} />, color: 'rgba(15,118,110,0.15)', iconColor: '#334155', title: 'Target-Based Learn', desc: 'Curated resources by requirement' },
             { href: `/candidate/targets/${targetId}/practice`, icon: <ClipboardCheck size={18} />, color: 'rgba(16,185,129,0.1)', iconColor: '#10b981', title: 'Practice Sandbox', desc: 'Self-check exercises, private results' },
             { href: `/candidate/targets/${targetId}/assessment`, icon: <BadgeCheck size={18} />, color: 'rgba(139,92,246,0.1)', iconColor: '#8b5cf6', title: 'Official Assessment', desc: 'Company-graded evaluation session' },
             { href: `/candidate/targets/${targetId}/evidence`, icon: <FileCheck size={18} />, color: 'rgba(234,88,12,0.1)', iconColor: '#ea580c', title: 'Evidence Locker', desc: 'Submit work samples & credentials' },

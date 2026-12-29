@@ -167,7 +167,7 @@ export default function CompanySubscriptionPage() {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16,
       }}>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#d4af37', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Current Plan</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Current Plan</div>
           <div style={{ fontSize: 18, fontWeight: 900, color: '#ffffff' }}>Company Starter</div>
           <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 2 }}>Billing: Monthly — Renews next cycle</div>
         </div>
@@ -199,7 +199,7 @@ export default function CompanySubscriptionPage() {
               }}
             >
               {b === 'monthly' ? 'Monthly Billing' : 'Annual Billing'}
-              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#d4af37' : '#0f766e', fontWeight: 800 }}>Save ~17%</span>}
+              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#0f766e' : '#0f766e', fontWeight: 800 }}>Save ~17%</span>}
             </button>
           ))}
         </div>
@@ -213,7 +213,7 @@ export default function CompanySubscriptionPage() {
             border: plan.recommended ? '2px solid #0f766e' : '1px solid #e2e8f0',
             padding: '24px 20px', display: 'flex', flexDirection: 'column',
             justifyContent: 'space-between',
-            boxShadow: plan.recommended ? '0 6px 24px rgba(184,134,11,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
+            boxShadow: plan.recommended ? '0 6px 24px rgba(15,118,110,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
             position: 'relative',
           }}>
             {plan.recommended && (

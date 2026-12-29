@@ -121,7 +121,7 @@ export function ConfirmationDialog({
                     ? '#f1f5f9'
                     : variant === 'success'
                     ? '#ecfdf5'
-                    : 'rgba(212, 175, 55, 0.15)',
+                    : 'rgba(15,118,110, 0.15)',
                 color:
                   variant === 'danger'
                     ? '#dc2626'

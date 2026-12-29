@@ -243,7 +243,7 @@ export default function ReportsPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
                   <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
                   <DonutRing pct={Math.round((Number(ev.supporting) / Number(ev.total_evidence)) * 100)} color="#2563eb" label="Supporting" />
-                  <DonutRing pct={Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100)} color="#d4af37" label="No Gaps" />
+                  <DonutRing pct={Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100)} color="#0f766e" label="No Gaps" />
                 </div>
                 <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
                   {[
@@ -316,7 +316,7 @@ export default function ReportsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: 24 }}>
               <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
               <DonutRing pct={Math.round((Number(ev.supporting) / (Number(ev.total_evidence) || 1)) * 100)} color="#2563eb" label="Supporting" />
-              <DonutRing pct={Math.round((1 - Number(ev.gap) / (Number(ev.total_evidence) || 1)) * 100)} color="#d4af37" label="No Gaps" />
+              <DonutRing pct={Math.round((1 - Number(ev.gap) / (Number(ev.total_evidence) || 1)) * 100)} color="#0f766e" label="No Gaps" />
               <div style={{ display: 'flex', gap: 16, fontSize: 13 }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontWeight: 800, fontSize: 20, color: 'var(--success)' }}>{ev.supporting}</div>

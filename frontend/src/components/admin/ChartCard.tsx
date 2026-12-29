@@ -80,7 +80,7 @@ export function ChartCard({
                   fontWeight: 700,
                   padding: '2px 8px',
                   borderRadius: '99px',
-                  background: 'rgba(212, 175, 55, 0.12)',
+                  background: 'rgba(15,118,110, 0.12)',
                   color: '#92400e',
                 }}
               >

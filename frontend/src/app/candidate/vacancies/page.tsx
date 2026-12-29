@@ -192,7 +192,7 @@ export default function CandidateVacanciesPage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: isTargeted ? '1px solid rgba(212, 175, 55, 0.4)' : isInterested ? '1px solid #e2e8f0' : '1px solid var(--border)',
+                  border: isTargeted ? '1px solid rgba(15,118,110, 0.4)' : isInterested ? '1px solid #e2e8f0' : '1px solid var(--border)',
                   background: isTargeted ? '#fffdf7' : isInterested ? '#f8fafc' : '#ffffff',
                 }}
               >
@@ -217,7 +217,7 @@ export default function CandidateVacanciesPage() {
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: 99,
-                          background: 'rgba(212, 175, 55, 0.2)',
+                          background: 'rgba(15,118,110, 0.2)',
                           color: '#334155',
                           display: 'flex',
                           alignItems: 'center',

@@ -72,8 +72,8 @@ export default function RegisterAccountSelectPage() {
               gap: 6,
               padding: '4px 12px',
               borderRadius: 99,
-              background: 'rgba(184, 134, 11, 0.08)',
-              border: '1px solid rgba(184, 134, 11, 0.25)',
+              background: 'rgba(15,118,110, 0.08)',
+              border: '1px solid rgba(15,118,110, 0.25)',
               color: '#334155',
               fontSize: 12,
               fontWeight: 700,
@@ -129,7 +129,7 @@ export default function RegisterAccountSelectPage() {
                     width: 48,
                     height: 48,
                     borderRadius: 12,
-                    background: 'linear-gradient(135deg, rgba(184, 134, 11, 0.1) 0%, rgba(212, 175, 55, 0.2) 100%)',
+                    background: 'linear-gradient(135deg, rgba(15,118,110, 0.1) 0%, rgba(15,118,110, 0.2) 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -188,7 +188,7 @@ export default function RegisterAccountSelectPage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
+                  boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
                 }}
               >
                 <span>Join as Candidate</span>

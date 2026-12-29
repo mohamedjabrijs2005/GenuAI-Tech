@@ -689,7 +689,7 @@ export default function CandidateOnboardingPage() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8,
-                      boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
+                      boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
                     }}
                   >
                     <span>{saving ? 'Completing...' : 'Finish & Go to Workspace'}</span>
