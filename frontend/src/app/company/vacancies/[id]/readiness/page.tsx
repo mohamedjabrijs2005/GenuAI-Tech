@@ -133,9 +133,9 @@ const FUNNEL_STAGES = [
     label: 'Coverage Qualified',
     sublabel: 'Candidates meeting ≥60% requirement coverage',
     icon: BarChart3,
-    color: '#b8860b',
+    color: '#0f766e',
     bg: 'rgba(184,134,11,0.1)',
-    border: 'rgba(184,134,11,0.3)',
+    border: 'rgba(15,118,110,0.25)',
   },
   {
     key: 'shortlisted' as keyof FunnelData,
@@ -245,7 +245,7 @@ export default function RoleReadinessFunnelPage() {
         <div style={{
           width: 44, height: 44, borderRadius: '50%',
           border: '3px solid #e2e8f0',
-          borderTopColor: '#b8860b',
+          borderTopColor: '#0f766e',
           animation: 'spin 0.8s linear infinite',
         }} />
         <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Loading Role Readiness Funnel…</p>
@@ -345,17 +345,16 @@ export default function RoleReadinessFunnelPage() {
         <div style={{ flex: '1 1 320px', minWidth: 260 }}>
           <div style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            fontSize: 11.5, fontWeight: 700, color: '#b8860b',
+            fontSize: 11.5, fontWeight: 700, color: '#64748b',
             textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 6,
           }}>
-            <Zap size={13} style={{ color: '#b8860b' }} />
-            Recruiter Screening Efficiency
+            Screening summary
           </div>
           <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.35, letterSpacing: '-0.2px' }}>
-            Recruiter reviews only the <span style={{ color: '#059669', background: 'rgba(5,150,105,0.08)', padding: '1px 6px', borderRadius: 4 }}>{funnelData.coverageQualified} candidates meeting coverage</span>, not all {funnelData.targetsCreated}.
+            {funnelData.coverageQualified} of {funnelData.targetsCreated} candidates meet the coverage threshold.
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.5 }}>
-            Candidates demonstrate capability through structured preparation and verifiable evidence before recruiter review.
+            Candidates are ranked by verified evidence against this role's required skills.
           </div>
         </div>
 
@@ -363,22 +362,22 @@ export default function RoleReadinessFunnelPage() {
           display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center',
         }}>
           {[
-            { label: 'Targets Created', val: funnelData.targetsCreated, badgeBg: '#eff6ff', badgeColor: '#1d4ed8', border: '#bfdbfe' },
-            { label: 'Assessment Ready', val: funnelData.assessmentSubmitted, badgeBg: '#f0fdf4', badgeColor: '#15803d', border: '#bbf7d0' },
-            { label: 'Coverage Qualified', val: funnelData.coverageQualified, badgeBg: '#fefce8', badgeColor: '#a16207', border: '#fef08a' },
-            { label: 'Hired', val: funnelData.hired, badgeBg: '#faf5ff', badgeColor: '#7e22ce', border: '#e9d5ff' },
-          ].map(({ label, val, badgeBg, badgeColor, border }) => (
+            { label: 'Targets created', val: funnelData.targetsCreated },
+            { label: 'Assessment ready', val: funnelData.assessmentSubmitted },
+            { label: 'Coverage qualified', val: funnelData.coverageQualified },
+            { label: 'Hired', val: funnelData.hired },
+          ].map(({ label, val }) => (
             <div key={label} style={{
-              background: badgeBg,
-              border: `1px solid ${border}`,
+              background: '#ffffff',
+              border: '1px solid #e2e8f0',
               borderRadius: 10,
               padding: '12px 18px',
               textAlign: 'center',
-              minWidth: 105,
+              minWidth: 120,
               flex: '1 1 auto',
             }}>
-              <div style={{ fontSize: 24, fontWeight: 900, color: badgeColor, lineHeight: 1 }}>{val}</div>
-              <div style={{ fontSize: 11, color: '#475569', marginTop: 4, fontWeight: 600 }}>{label}</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: '#0f766e', lineHeight: 1 }}>{val}</div>
+              <div style={{ fontSize: 12, color: '#64748b', marginTop: 6, fontWeight: 500 }}>{label}</div>
             </div>
           ))}
         </div>
@@ -401,7 +400,7 @@ export default function RoleReadinessFunnelPage() {
             alignItems: 'center',
             gap: 10,
           }}>
-            <TrendingDown size={18} style={{ color: '#b8860b' }} />
+            <TrendingDown size={18} style={{ color: '#0f766e' }} />
             <span style={{ fontWeight: 800, fontSize: 15, color: 'var(--text-primary)' }}>
               Candidate Pipeline Funnel
             </span>
@@ -572,7 +571,7 @@ export default function RoleReadinessFunnelPage() {
             <div style={{
               padding: '18px 24px',
               borderBottom: '1px solid var(--border)',
-              background: 'linear-gradient(135deg, #fffbeb, #fef3c7)',
+              background: '#f8fafc',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -580,15 +579,15 @@ export default function RoleReadinessFunnelPage() {
               gap: 12,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(184,134,11,0.15)', border: '1px solid rgba(184,134,11,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <UserCheck size={18} style={{ color: '#b8860b' }} />
+                <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(184,134,11,0.15)', border: '1px solid rgba(15,118,110,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <UserCheck size={18} style={{ color: '#0f766e' }} />
                 </div>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 15, color: '#92400e' }}>Ready Candidates</div>
                   <div style={{ fontSize: 12, color: '#a16207' }}>All candidates with a Target for this vacancy</div>
                 </div>
               </div>
-              <span style={{ padding: '4px 14px', borderRadius: 99, background: '#b8860b', color: '#fff', fontSize: 13, fontWeight: 800 }}>
+              <span style={{ padding: '4px 14px', borderRadius: 99, background: '#0f766e', color: '#fff', fontSize: 13, fontWeight: 800 }}>
                 {candidatesLoading ? '…' : `${readyCandidates.length} candidate${readyCandidates.length !== 1 ? 's' : ''}`}
               </span>
             </div>
@@ -724,68 +723,6 @@ export default function RoleReadinessFunnelPage() {
       {/* ── Pilot Feedback ──────────────────────────────────────── */}
       <PilotFeedbackCard vacancyId={vacancyId} />
 
-      {/* ── Business Value Explainer ─────────────────────────────── */}
-      <div style={{
-        background: '#fff',
-        border: '1px solid var(--border)',
-        borderRadius: 14,
-        padding: '24px 28px',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-      }}>
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 10,
-          marginBottom: 16,
-        }}>
-          <div style={{
-            width: 36, height: 36, borderRadius: 9,
-            background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.25)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <BarChart3 size={17} style={{ color: '#6366f1' }} />
-          </div>
-          <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--text-primary)' }}>
-            Why this funnel matters
-          </div>
-        </div>
-
-        <div className="value-explainer-grid" style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-          gap: 14,
-        }}>
-          {[
-            {
-              title: 'Without GenuAI',
-              desc: 'You receive 500+ resumes with no way to know who prepared for the role. Every candidate looks the same.',
-              color: '#ef4444',
-              bg: '#fef2f2',
-              border: '#fecaca',
-            },
-            {
-              title: 'With GenuAI',
-              desc: `You see exactly ${funnelData.coverageQualified} candidates who proved capability through preparation, assessment, and evidence.`,
-              color: '#059669',
-              bg: '#f0fdf4',
-              border: '#a7f3d0',
-            },
-            {
-              title: 'Recruiter Time Saved',
-              desc: `Instead of screening ${funnelData.targetsCreated} candidates, your recruiter focuses on ${funnelData.coverageQualified} evidence-backed candidates.`,
-              color: '#b8860b',
-              bg: '#fffbeb',
-              border: '#fde68a',
-            },
-          ].map(({ title, desc, color, bg, border }) => (
-            <div key={title} style={{
-              background: bg, border: `1px solid ${border}`,
-              borderRadius: 10, padding: '16px 18px',
-            }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color, marginBottom: 6 }}>{title}</div>
-              <div style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.6 }}>{desc}</div>
-            </div>
-          ))}
-        </div>
-      </div>
       <RequirementCalibrator vacancyId={vacancyId} />
     </div>
   );
