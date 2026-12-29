@@ -10,6 +10,7 @@ import {
   Calendar, Check, X, Send, AlertTriangle, Sparkles, MessageSquare
 } from 'lucide-react';
 import api from '@/lib/api';
+import { allowedNext } from '@/lib/decisionFlow';
 import toast from 'react-hot-toast';
 
 export default function RecruiterCandidateReviewPage() {
@@ -103,6 +104,7 @@ export default function RecruiterCandidateReviewPage() {
   const { candidate, target, vacancy, coverage, requirements, evidence, assessment, practice } = data;
   const educationList = Array.isArray(candidate.education) ? candidate.education : [];
   const currentDecision = target.recruiter_decision || target.target_status || 'PENDING_REVIEW';
+  const nextDecisions = allowedNext(currentDecision);
 
   const decisionBadges: Record<string, { bg: string; color: string }> = {
     SHORTLISTED: { bg: '#f0fdf4', color: '#166534' },
@@ -386,68 +388,68 @@ export default function RecruiterCandidateReviewPage() {
 
         {/* Action Decision Buttons */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <button
+          {nextDecisions.includes('SHORTLISTED') && (<button
             onClick={() => handleDecision('SHORTLISTED')}
             disabled={deciding}
             className="btn btn-gold"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             <CheckCircle2 size={14} /> Shortlist
-          </button>
+          </button>)}
 
-          <button
+          {nextDecisions.includes('REQUEST_MORE_EVIDENCE') && (<button
             onClick={() => handleDecision('REQUEST_MORE_EVIDENCE')}
             disabled={deciding}
             className="btn btn-secondary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             Request More Evidence
-          </button>
+          </button>)}
 
-          <button
+          {nextDecisions.includes('INTERVIEW_SCHEDULED') && (<button
             onClick={() => handleDecision('INTERVIEW_SCHEDULED')}
             disabled={deciding}
             className="btn btn-secondary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             Schedule Interview
-          </button>
+          </button>)}
 
-          <button
+          {nextDecisions.includes('INTERVIEWED') && (<button
             onClick={() => handleDecision('INTERVIEWED')}
             disabled={deciding}
             className="btn btn-secondary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             Mark Interviewed
-          </button>
+          </button>)}
 
-          <button
+          {nextDecisions.includes('OFFERED') && (<button
             onClick={() => handleDecision('OFFERED')}
             disabled={deciding}
             className="btn btn-secondary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             Offer
-          </button>
+          </button>)}
 
-          <button
+          {nextDecisions.includes('HIRED') && (<button
             onClick={() => handleDecision('HIRED')}
             disabled={deciding}
             className="btn btn-gold"
             style={{ background: '#16a34a', borderColor: '#16a34a', color: '#fff', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             Hire
-          </button>
+          </button>)}
 
-          <button
+          {nextDecisions.includes('REJECTED') && (<button
             onClick={() => handleDecision('REJECTED')}
             disabled={deciding}
             className="btn btn-secondary"
             style={{ color: '#ef4444', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}
           >
             <X size={14} /> Reject
-          </button>
+          </button>)}
         </div>
       </div>
     </div>
