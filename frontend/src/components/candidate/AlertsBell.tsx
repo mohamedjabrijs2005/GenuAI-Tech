@@ -18,11 +18,19 @@ type Alert = {
 export default function AlertsBell() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [unread, setUnread] = useState(0);
+  const [notifUnread, setNotifUnread] = useState(0);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => {
+    api
+      .get('/candidate-portal/notifications')
+      .then((res) => {
+        const list = res.data?.notifications || [];
+        setNotifUnread(list.filter((n: { is_read?: boolean }) => !n.is_read).length);
+      })
+      .catch(() => {});
     api
       .get('/candidate-portal/alert-inbox')
       .then((res) => {
@@ -87,7 +95,7 @@ export default function AlertsBell() {
         }}
       >
         <BellRing size={15} style={{ color: '#b45309' }} />
-        {unread > 0 && (
+        {unread + notifUnread > 0 && (
           <span
             style={{
               position: 'absolute',
@@ -106,7 +114,7 @@ export default function AlertsBell() {
               justifyContent: 'center',
             }}
           >
-            {unread > 9 ? '9+' : unread}
+            {unread + notifUnread > 9 ? '9+' : unread + notifUnread}
           </span>
         )}
       </button>
@@ -166,6 +174,13 @@ export default function AlertsBell() {
               ))}
             </ul>
           )}
+          <Link
+            href="/candidate/notifications"
+            onClick={() => setOpen(false)}
+            style={{ display: 'block', padding: '10px 14px', fontSize: 12.5, fontWeight: 700, color: '#1d4ed8', textDecoration: 'none', borderTop: '1px solid #f1f5f9' }}
+          >
+            All notifications{notifUnread > 0 ? ` (${notifUnread} new)` : ''} →
+          </Link>
         </div>
       )}
     </div>

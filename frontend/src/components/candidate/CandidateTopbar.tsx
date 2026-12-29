@@ -212,50 +212,7 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
 
         <AlertsBell />
 
-        {/* Notifications Icon Button */}
-        <Link
-          href="/candidate/notifications"
-          style={{
-            position: 'relative',
-            width: 32,
-            height: 32,
-            borderRadius: '50%',
-            background: '#ffffff',
-            border: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#475569',
-            textDecoration: 'none',
-            flexShrink: 0,
-          }}
-          title="Candidate Notifications"
-          aria-label="Notifications"
-        >
-          <Bell size={15} />
-          {unreadNotifsCount > 0 && (
-            <span
-              style={{
-                position: 'absolute',
-                top: -2,
-                right: -2,
-                width: 16,
-                height: 16,
-                borderRadius: '50%',
-                background: '#ef4444',
-                color: '#fff',
-                fontSize: 9.5,
-                fontWeight: 800,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: '2px solid #ffffff',
-              }}
-            >
-              {unreadNotifsCount}
-            </span>
-          )}
-        </Link>
+        {/* Single bell: job alerts and notifications, see AlertsBell */}
 
         {/* Candidate role badge */}
         <span
