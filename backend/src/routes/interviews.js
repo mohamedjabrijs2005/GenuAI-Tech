@@ -114,4 +114,51 @@ router.patch('/:id/cancel', async (req, res) => {
   }
 });
 
+const { CRITERIA, RECOMMENDATIONS, validateScorecard, computeOverall } = require('../config/scorecard');
+
+// GET /api/interviews/:id/scorecard — the rubric, plus this interviewer's own scorecard
+router.get('/:id/scorecard', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { id } = req.params;
+    const own = await pool.query(
+      `SELECT s.scores, s.overall, s.recommendation, s.notes, s.submitted_at
+         FROM interview_scorecards s
+         JOIN interviews i ON i.id = s.interview_id
+        WHERE s.interview_id = $1 AND s.interviewer_id = $2 AND i.company_id = $3`,
+      [id, req.user.id, companyId]
+    );
+    return res.json({ criteria: CRITERIA, recommendations: RECOMMENDATIONS, scorecard: own.rows[0] || null });
+  } catch (err) {
+    console.error('Get scorecard error:', err);
+    return res.status(500).json({ error: 'Could not load the scorecard' });
+  }
+});
+
+// POST /api/interviews/:id/scorecard — save or update this interviewer's scorecard
+router.post('/:id/scorecard', async (req, res) => {
+  const checked = validateScorecard(req.body);
+  if (!checked.ok) return res.status(400).json({ error: checked.errors.join('; ') });
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { id } = req.params;
+    const owned = await pool.query(`SELECT id FROM interviews WHERE id = $1 AND company_id = $2`, [id, companyId]);
+    if (owned.rowCount === 0) return res.status(404).json({ error: 'Interview not found' });
+    const overall = computeOverall(checked.value.scores);
+    await pool.query(
+      `INSERT INTO interview_scorecards (interview_id, interviewer_id, scores, overall, recommendation, notes)
+       VALUES ($1, $2, $3::jsonb, $4, $5, $6)
+       ON CONFLICT (interview_id, interviewer_id)
+       DO UPDATE SET scores = EXCLUDED.scores, overall = EXCLUDED.overall,
+                     recommendation = EXCLUDED.recommendation, notes = EXCLUDED.notes,
+                     submitted_at = NOW()`,
+      [id, req.user.id, JSON.stringify(checked.value.scores), overall, checked.value.recommendation, checked.value.notes]
+    );
+    return res.json({ overall, recommendation: checked.value.recommendation });
+  } catch (err) {
+    console.error('Save scorecard error:', err);
+    return res.status(500).json({ error: 'Could not save the scorecard' });
+  }
+});
+
 module.exports = router;
