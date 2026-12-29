@@ -774,7 +774,8 @@ router.get('/skill-ledger', authenticate, requireCandidate, async (req, res) => 
         WHERE candidate_id = $1 AND withdrawn_at IS NULL`,
       [req.candidateId]
     );
-    return res.json(buildLedger(result.rows));
+    const rows = result.rows.map((r) => ({ ...r, key: lookupSkillKey(r.skill_name) || null }));
+    return res.json(buildLedger(rows));
   } catch (err) {
     console.error('Skill ledger error:', err);
     return res.status(500).json({ error: 'Could not load your skill ledger' });
