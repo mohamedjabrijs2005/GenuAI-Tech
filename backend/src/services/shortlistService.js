@@ -8,17 +8,20 @@ const { createCandidateNotification } = require('./notificationService');
 const FIT_ORDER = { strong: 0, promising: 1, partial: 2, not_ready: 3 };
 
 const OUTCOME_TO_APP_STATUS = {
+  shortlisted: 'Review',
   rejected: 'Rejected',
   offered: 'Selected',
   joined: 'Selected',
   on_hold: 'Decision',
 };
 
+// One decision vocabulary for the whole product (targets.recruiter_decision).
 const OUTCOME_TO_TARGET_DECISION = {
+  shortlisted: 'SHORTLISTED',
   rejected: 'REJECTED',
   offered: 'OFFERED',
   joined: 'HIRED',
-  on_hold: 'PENDING_REVIEW',
+  on_hold: 'ON_HOLD',
 };
 
 async function getExplainableShortlist(vacancyId, companyId, filters = {}) {
