@@ -118,7 +118,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
-          background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
+          background: 'rgba(180,83,9, 0.1)', color: '#b45309', border: '1px solid rgba(180,83,9, 0.25)',
           flexShrink: 0,
         }}>
           <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#b45309' }} />
@@ -143,7 +143,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: 4,
         fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
-        background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
+        background: 'rgba(180,83,9, 0.1)', color: '#b45309', border: '1px solid rgba(180,83,9, 0.25)',
         flexShrink: 0,
       }}>
         <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#b45309' }} />
@@ -263,7 +263,7 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
               height: 32,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#d4af37',
+              color: '#0f766e',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

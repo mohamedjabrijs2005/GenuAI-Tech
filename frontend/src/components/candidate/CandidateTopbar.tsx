@@ -152,7 +152,7 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
         {(() => {
           const isLive = realtimeStatus === 'connected';
           const isReconnecting = realtimeStatus === 'connecting' || realtimeStatus === 'reconnecting';
-          const dotColor = isLive ? '#10b981' : isReconnecting ? '#f59e0b' : '#94a3b8';
+          const dotColor = isLive ? '#10b981' : isReconnecting ? '#b45309' : '#94a3b8';
           const textColor = isLive ? '#059669' : isReconnecting ? '#b45309' : '#64748b';
           const label = isLive ? 'Live' : isReconnecting ? 'Syncing…' : 'Offline';
           return (
@@ -193,8 +193,8 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
               display: 'flex',
               alignItems: 'center',
               gap: 5,
-              background: 'rgba(212, 175, 55, 0.1)',
-              border: '1px solid rgba(212, 175, 55, 0.3)',
+              background: 'rgba(15,118,110, 0.1)',
+              border: '1px solid rgba(15,118,110, 0.3)',
               borderRadius: '99px',
               padding: '4px 10px',
               fontSize: '11px',
@@ -205,7 +205,7 @@ export function CandidateTopbar({ onToggleMobileSidebar }: CandidateTopbarProps)
             }}
             title="View Profile Completion Checklist"
           >
-            <CheckCircle2 size={13} style={{ color: '#d4af37' }} />
+            <CheckCircle2 size={13} style={{ color: '#0f766e' }} />
             <span>Profile: {profileCompletion}%</span>
           </Link>
         )}

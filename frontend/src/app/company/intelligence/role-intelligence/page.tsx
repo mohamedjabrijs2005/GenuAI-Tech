@@ -303,7 +303,7 @@ export default function RoleIntelligencePage() {
                 background: '#f8fafc',
                 borderRadius: 'var(--r-md)',
                 border: '1px solid var(--border)',
-                borderLeft: area.priority === 'High' ? '4px solid #00236f' : '4px solid #d4af37',
+                borderLeft: area.priority === 'High' ? '4px solid #00236f' : '4px solid #0f766e',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',

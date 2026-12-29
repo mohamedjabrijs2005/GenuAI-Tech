@@ -563,7 +563,7 @@ export default function CandidateDashboardPage() {
                     ? { bg: 'var(--surface-container-low)', color: 'var(--text-muted)', border: 'var(--border)' }
                     : t.target_status === 'INTERVIEW'
                     ? { bg: '#dbeafe', color: '#1d4ed8', border: '#bfdbfe' }
-                    : { bg: 'var(--brand-subtle)', color: 'var(--primary)', border: 'rgba(212,175,55,0.3)' };
+                    : { bg: 'var(--brand-subtle)', color: 'var(--primary)', border: 'rgba(15,118,110,0.3)' };
 
                   return (
                     <tr key={t.target_id} style={{ opacity: isWithdrawn ? 0.6 : 1 }}>

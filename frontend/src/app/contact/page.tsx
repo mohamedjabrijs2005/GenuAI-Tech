@@ -133,7 +133,7 @@ export default function ContactPage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 8,
-                  boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
+                  boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
                 }}
               >
                 <Send size={16} />

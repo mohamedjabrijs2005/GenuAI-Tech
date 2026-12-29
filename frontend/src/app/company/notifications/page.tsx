@@ -44,16 +44,16 @@ const NOTIF_ICON: Record<string, React.ReactNode> = {
   assessment_completed: <CheckCircle2 size={16} style={{ color: '#059669' }} />,
   integrity_flag: <AlertTriangle size={16} style={{ color: '#b45309' }} />,
   interview_scheduled: <Calendar size={16} style={{ color: '#7c3aed' }} />,
-  vacancy_verified: <Shield size={16} style={{ color: '#d4af37' }} />,
+  vacancy_verified: <Shield size={16} style={{ color: '#0f766e' }} />,
   evidence_gap: <FileCheck size={16} style={{ color: '#dc2626' }} />,
 };
 
 const NOTIF_BG: Record<string, string> = {
   candidate_applied: 'rgba(37,99,235,0.08)',
   assessment_completed: 'rgba(5,150,105,0.08)',
-  integrity_flag: 'rgba(217,119,6,0.1)',
+  integrity_flag: 'rgba(180,83,9,0.1)',
   interview_scheduled: 'rgba(124,58,237,0.08)',
-  vacancy_verified: 'rgba(212,175,55,0.1)',
+  vacancy_verified: 'rgba(15,118,110,0.1)',
   evidence_gap: 'rgba(220,38,38,0.08)',
 };
 

@@ -573,8 +573,8 @@ export default function CompanyOnboardingPage() {
 
               {/* Notice of Admin Review */}
               <div style={{
-                background: 'rgba(184, 134, 11, 0.06)',
-                border: '1px solid rgba(184, 134, 11, 0.25)',
+                background: 'rgba(15,118,110, 0.06)',
+                border: '1px solid rgba(15,118,110, 0.25)',
                 borderRadius: 10,
                 padding: '14px 16px',
                 marginBottom: 24,
@@ -618,7 +618,7 @@ export default function CompanyOnboardingPage() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
+                    boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
                   }}
                 >
                   <span>{saving ? 'Submitting...' : 'Submit to Admin Review & Open Dashboard'}</span>

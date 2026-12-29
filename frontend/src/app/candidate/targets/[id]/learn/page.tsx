@@ -420,8 +420,8 @@ export default function TargetLearnPage() {
                             </span>
                             <span style={{ fontSize: 11.5, color: '#64748b' }}>{res.source}</span>
                             {res.isBookmarked && (
-                              <span style={{ fontSize: 11, color: '#eab308', display: 'flex', alignItems: 'center', gap: 2 }}>
-                                <Bookmark size={11} fill="#eab308" /> Bookmarked
+                              <span style={{ fontSize: 11, color: '#b45309', display: 'flex', alignItems: 'center', gap: 2 }}>
+                                <Bookmark size={11} fill="#b45309" /> Bookmarked
                               </span>
                             )}
                           </div>
@@ -511,10 +511,10 @@ export default function TargetLearnPage() {
                             disabled={isUpdating}
                             onClick={() => handleAction(res.id, 'BOOKMARK')}
                             className="btn btn-secondary"
-                            style={{ padding: '6px 9px', color: res.isBookmarked ? '#eab308' : '#64748b' }}
+                            style={{ padding: '6px 9px', color: res.isBookmarked ? '#b45309' : '#64748b' }}
                             title={res.isBookmarked ? 'Remove Bookmark' : 'Bookmark Resource'}
                           >
-                            <Bookmark size={14} fill={res.isBookmarked ? '#eab308' : 'none'} />
+                            <Bookmark size={14} fill={res.isBookmarked ? '#b45309' : 'none'} />
                           </button>
                         </div>
                       </div>

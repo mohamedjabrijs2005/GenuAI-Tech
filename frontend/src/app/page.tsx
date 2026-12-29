@@ -65,7 +65,7 @@ export default function HomePage() {
     {
       tag: 'For Companies',
       tagColor: '#0f766e',
-      tagBg: 'rgba(212,175,55,0.12)',
+      tagBg: 'rgba(15,118,110,0.12)',
       name: 'Starter',
       price: 'On Request',
       cycle: 'Early Access',
@@ -125,7 +125,7 @@ export default function HomePage() {
         alignItems: 'center',
         background: scrolled ? 'rgba(255, 255, 255, 0.95)' : 'transparent',
         backdropFilter: scrolled ? 'blur(16px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(212, 175, 55, 0.16)' : 'none',
+        borderBottom: scrolled ? '1px solid rgba(15,118,110, 0.16)' : 'none',
         boxShadow: scrolled ? '0 4px 20px rgba(0, 0, 0, 0.04)' : 'none',
         transition: 'all 0.3s ease',
       }}>
@@ -179,7 +179,7 @@ export default function HomePage() {
                   transition: 'color 0.2s',
                   textShadow: scrolled ? 'none' : '0 1px 4px rgba(0,0,0,0.4)',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#d4af37')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#0f766e')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = navLinkColor)}
               >
                 {label}
@@ -220,7 +220,7 @@ export default function HomePage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                boxShadow: '0 2px 10px rgba(184,134,11,0.35)',
+                boxShadow: '0 2px 10px rgba(15,118,110,0.35)',
               }}
             >
               Get Started <ArrowRight size={13} />
@@ -333,8 +333,8 @@ export default function HomePage() {
               marginBottom: 26,
               padding: '7px 18px',
               borderRadius: 99,
-              background: 'rgba(212, 175, 55, 0.2)',
-              border: '1px solid rgba(212, 175, 55, 0.5)',
+              background: 'rgba(15,118,110, 0.2)',
+              border: '1px solid rgba(15,118,110, 0.5)',
               color: '#e2e8f0',
               fontSize: 12.5,
               fontWeight: 700,
@@ -393,7 +393,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 4px 20px rgba(184,134,11,0.45)',
+                  boxShadow: '0 4px 20px rgba(15,118,110,0.45)',
                   transition: 'transform 0.2s, box-shadow 0.2s',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
@@ -503,14 +503,14 @@ export default function HomePage() {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.boxShadow = '0 10px 28px rgba(184,134,11,0.12)';
+                  e.currentTarget.style.boxShadow = '0 10px 28px rgba(15,118,110,0.12)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.03)';
                 }}
               >
-                <div style={{ fontSize: 32, fontWeight: 900, color: 'rgba(184,134,11,0.22)', marginBottom: 12, letterSpacing: '-1px' }}>
+                <div style={{ fontSize: 32, fontWeight: 900, color: 'rgba(15,118,110,0.22)', marginBottom: 12, letterSpacing: '-1px' }}>
                   {s.num}
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>{s.title}</h3>
@@ -566,7 +566,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 3px 14px rgba(184,134,11,0.28)',
+                  boxShadow: '0 3px 14px rgba(15,118,110,0.28)',
                 }}
               >
                 Candidate Workspace <ArrowRight size={15} />
@@ -592,7 +592,7 @@ export default function HomePage() {
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444', opacity: 0.8 }} />
-                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#f59e0b', opacity: 0.8 }} />
+                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b45309', opacity: 0.8 }} />
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#10b981', opacity: 0.8 }} />
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8 }}>
                     Candidate Workspace · Target Review
@@ -642,7 +642,7 @@ export default function HomePage() {
                     <span style={{ color: '#059669' }}>3 of 3 Requirements Supported</span>
                   </div>
                   <div style={{ height: 6, width: '100%', background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
-                    <div style={{ width: '100%', height: '100%', background: 'linear-gradient(90deg, #d4af37, #10b981)', borderRadius: 99 }} />
+                    <div style={{ width: '100%', height: '100%', background: '#0f766e', borderRadius: 99 }} />
                   </div>
                 </div>
 
@@ -688,8 +688,8 @@ export default function HomePage() {
                   marginTop: 18,
                   padding: '10px 14px',
                   borderRadius: 10,
-                  background: 'rgba(212,175,55,0.08)',
-                  border: '1px solid rgba(212,175,55,0.22)',
+                  background: 'rgba(15,118,110,0.08)',
+                  border: '1px solid rgba(15,118,110,0.22)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
@@ -734,7 +734,7 @@ export default function HomePage() {
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444', opacity: 0.8 }} />
-                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#f59e0b', opacity: 0.8 }} />
+                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b45309', opacity: 0.8 }} />
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#10b981', opacity: 0.8 }} />
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8 }}>
                     Recruiter Decision Portal · Your Company
@@ -877,7 +877,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 3px 14px rgba(184,134,11,0.28)',
+                  boxShadow: '0 3px 14px rgba(15,118,110,0.28)',
                 }}
               >
                 Company Workspace <ArrowRight size={15} />
@@ -907,10 +907,10 @@ export default function HomePage() {
                   key={i}
                   style={{
                     borderRadius: 20,
-                    border: plan.highlight ? '2px solid #d4af37' : '1px solid #ece9e0',
+                    border: plan.highlight ? '2px solid #0f766e' : '1px solid #ece9e0',
                     padding: '34px 28px',
                     background: plan.highlight ? 'linear-gradient(180deg, #ffffff 0%, #fdfcf9 100%)' : '#ffffff',
-                    boxShadow: plan.highlight ? '0 12px 36px rgba(184,134,11,0.15)' : '0 2px 10px rgba(0,0,0,0.03)',
+                    boxShadow: plan.highlight ? '0 12px 36px rgba(15,118,110,0.15)' : '0 2px 10px rgba(0,0,0,0.03)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -985,7 +985,7 @@ export default function HomePage() {
                       background: plan.highlight ? '#f8fafc' : '#f8fafc',
                       color: plan.highlight ? '#ffffff' : '#334155',
                       border: plan.highlight ? 'none' : '1px solid #e2e8f0',
-                      boxShadow: plan.highlight ? '0 4px 16px rgba(184,134,11,0.32)' : 'none',
+                      boxShadow: plan.highlight ? '0 4px 16px rgba(15,118,110,0.32)' : 'none',
                     }}
                   >
                     {plan.cta}
@@ -1083,7 +1083,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 4px 18px rgba(184,134,11,0.4)',
+                  boxShadow: '0 4px 18px rgba(15,118,110,0.4)',
                 }}
               >
                 Join as Candidate <ArrowRight size={15} />
@@ -1126,7 +1126,7 @@ export default function HomePage() {
             >
               GenuAI Technologies
             </span>
-            <span style={{ fontSize: 10, color: 'rgba(212,175,55,0.8)', fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginBottom: 14 }}>
+            <span style={{ fontSize: 10, color: 'rgba(15,118,110,0.8)', fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginBottom: 14 }}>
               Recruitment Intelligence
             </span>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, margin: 0 }}>

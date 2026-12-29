@@ -31,9 +31,9 @@ export function KPICard({
   const getHighlightBorder = () => {
     switch (highlight) {
       case 'gold':
-        return '1px solid rgba(212, 175, 55, 0.4)';
+        return '1px solid rgba(15,118,110, 0.4)';
       case 'warning':
-        return '1px solid rgba(245, 158, 11, 0.4)';
+        return '1px solid rgba(180,83,9, 0.4)';
       case 'danger':
         return '1px solid rgba(239, 68, 68, 0.4)';
       case 'success':
@@ -61,7 +61,7 @@ export function KPICard({
   const getIconBg = () => {
     switch (highlight) {
       case 'gold':
-        return 'rgba(212, 175, 55, 0.12)';
+        return 'rgba(15,118,110, 0.12)';
       case 'warning':
         return '#f8fafc';
       case 'danger':

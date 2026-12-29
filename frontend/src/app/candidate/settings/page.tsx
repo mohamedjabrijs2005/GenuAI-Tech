@@ -115,7 +115,7 @@ export default function CandidateSettingsPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: 'rgba(212, 175, 55, 0.12)',
+                background: 'rgba(15,118,110, 0.12)',
                 fontSize: 11,
                 fontWeight: 700,
                 color: '#92400e',

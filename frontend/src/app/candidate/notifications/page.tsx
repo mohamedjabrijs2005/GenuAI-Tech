@@ -137,7 +137,7 @@ export default function CandidateNotificationsPage() {
                   padding: '16px 18px',
                   borderRadius: 8,
                   background: n.is_read ? '#fafaf9' : '#fffdf7',
-                  border: n.is_read ? '1px solid var(--border)' : '1px solid rgba(212, 175, 55, 0.4)',
+                  border: n.is_read ? '1px solid var(--border)' : '1px solid rgba(15,118,110, 0.4)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'flex-start',
@@ -152,7 +152,7 @@ export default function CandidateNotificationsPage() {
                           width: 8,
                           height: 8,
                           borderRadius: '50%',
-                          background: '#d4af37',
+                          background: '#0f766e',
                           display: 'inline-block',
                         }}
                       />

@@ -103,7 +103,7 @@ export default function AssessmentTaxonomyPage() {
             fontWeight: 700,
             padding: '2px 8px',
             borderRadius: '4px',
-            background: 'rgba(212, 175, 55, 0.15)',
+            background: 'rgba(15,118,110, 0.15)',
             color: '#334155',
           }}
         >
@@ -151,7 +151,7 @@ export default function AssessmentTaxonomyPage() {
                 fontWeight: 700,
                 padding: '2px 8px',
                 borderRadius: '99px',
-                background: 'rgba(212, 175, 55, 0.15)',
+                background: 'rgba(15,118,110, 0.15)',
                 color: '#334155',
               }}
             >
@@ -174,7 +174,7 @@ export default function AssessmentTaxonomyPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 2px 6px rgba(184, 134, 11, 0.25)',
+              boxShadow: '0 2px 6px rgba(15,118,110, 0.25)',
             }}
           >
             <Plus size={15} /> Add Assessment Track

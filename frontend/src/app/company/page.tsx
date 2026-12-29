@@ -203,7 +203,7 @@ export default function DashboardPage() {
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           padding: '4px 12px', borderRadius: '999px', fontSize: 12, fontWeight: 700,
-          background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
+          background: 'rgba(180,83,9, 0.1)', color: '#b45309', border: '1px solid rgba(180,83,9, 0.25)',
           whiteSpace: 'nowrap', flexShrink: 0,
         }}>
           <AlertCircle size={14} style={{ color: '#b45309' }} />
@@ -228,7 +228,7 @@ export default function DashboardPage() {
       <span style={{
         display: 'inline-flex', alignItems: 'center', gap: 6,
         padding: '4px 12px', borderRadius: '999px', fontSize: 12, fontWeight: 700,
-        background: 'rgba(217, 119, 6, 0.1)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.25)',
+        background: 'rgba(180,83,9, 0.1)', color: '#b45309', border: '1px solid rgba(180,83,9, 0.25)',
         whiteSpace: 'nowrap', flexShrink: 0,
       }}>
         <Clock size={14} style={{ color: '#b45309' }} />

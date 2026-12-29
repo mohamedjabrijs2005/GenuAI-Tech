@@ -115,7 +115,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
     switch (color) {
       case 'danger':  return { bg: '#fee2e2', text: '#991b1b', border: '#fecaca' };
       case 'warning': return { bg: '#f1f5f9', text: '#92400e', border: '#e2e8f0' };
-      case 'gold':    return { bg: 'rgba(212, 175, 55, 0.15)', text: '#334155', border: 'rgba(212, 175, 55, 0.4)' };
+      case 'gold':    return { bg: 'rgba(15,118,110, 0.15)', text: '#334155', border: 'rgba(15,118,110, 0.4)' };
       default:        return { bg: '#f1f5f9', text: '#475569', border: '#e2e8f0' };
     }
   };
@@ -197,7 +197,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
             WORKSPACE
           </span>
           <span className="gold-badge" style={{ fontSize: 9.5, padding: '1px 6px', flexShrink: 0 }}>
-            <span className="badge-dot" style={{ background: '#d4af37', width: 5, height: 5 }} />
+            <span className="badge-dot" style={{ background: '#0f766e', width: 5, height: 5 }} />
             Active
           </span>
         </div>
@@ -304,7 +304,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
               height: 32,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#d4af37',
+              color: '#0f766e',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

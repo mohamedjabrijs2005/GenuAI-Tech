@@ -93,8 +93,8 @@ function DepartmentModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
               width: 36, height: 36, borderRadius: 9,
-              background: 'linear-gradient(135deg, rgba(212,175,55,0.18), rgba(184,134,11,0.1))',
-              border: '1px solid rgba(212,175,55,0.3)',
+              background: 'linear-gradient(135deg, rgba(15,118,110,0.18), rgba(15,118,110,0.1))',
+              border: '1px solid rgba(15,118,110,0.3)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#334155',
             }}>
               <FolderOpen size={17} />
@@ -589,9 +589,9 @@ function DepartmentsPageInner() {
                     <div style={{
                       width: 40, height: 40, borderRadius: 10, flexShrink: 0,
                       background: dept.is_active
-                        ? 'linear-gradient(135deg, rgba(212,175,55,0.18), rgba(184,134,11,0.08))'
+                        ? 'linear-gradient(135deg, rgba(15,118,110,0.18), rgba(15,118,110,0.08))'
                         : '#f1f5f9',
-                      border: `1px solid ${dept.is_active ? 'rgba(212,175,55,0.3)' : '#e2e8f0'}`,
+                      border: `1px solid ${dept.is_active ? 'rgba(15,118,110,0.3)' : '#e2e8f0'}`,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       color: dept.is_active ? '#334155' : '#94a3b8',
                       marginTop: 2,
@@ -657,8 +657,8 @@ function DepartmentsPageInner() {
       {activeTab === 'roles' && (
         <>
           <div style={{
-            background: 'linear-gradient(135deg, rgba(212,175,55,0.08), rgba(184,134,11,0.03))',
-            border: '1px solid rgba(212,175,55,0.25)',
+            background: 'linear-gradient(135deg, rgba(15,118,110,0.08), rgba(15,118,110,0.03))',
+            border: '1px solid rgba(15,118,110,0.25)',
             borderRadius: 10,
             padding: '14px 18px',
             marginBottom: 20,
