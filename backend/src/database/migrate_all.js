@@ -56,7 +56,8 @@ const MIGRATIONS = [
   { version: 'v49', file: 'migrate_v49.js' },
   { version: 'v50', file: 'migrate_v50.js' },
   { version: 'v51', file: 'migrate_v51.js' },
-  { version: 'v52', file: 'migrate_v52.js' }
+  { version: 'v52', file: 'migrate_v52.js' },
+  { version: 'v53', file: 'migrate_v53.js' }
 ];
 
 // Advisory lock key to serialize concurrent deployment migration runs

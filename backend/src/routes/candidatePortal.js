@@ -3031,5 +3031,31 @@ router.get('/public-passport/:token', async (req, res) => {
   }
 });
 
+const { candidateFacingReasons } = require('../config/rejectionReasons');
+
+// GET /api/candidate-portal/rejections — roles that were rejected, with the evidence reasons only
+router.get('/rejections', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const r = await pool.query(
+      `SELECT t.id, t.rejected_at, t.rejection_reasons, cr.title AS role_title
+         FROM targets t JOIN company_roles cr ON cr.id = t.vacancy_id
+        WHERE t.candidate_id = $1 AND t.recruiter_decision = 'REJECTED' AND t.rejection_reasons IS NOT NULL
+        ORDER BY t.rejected_at DESC`,
+      [req.candidateId]
+    );
+    return res.json({
+      rejections: r.rows.map(row => ({
+        targetId: row.id,
+        roleTitle: row.role_title,
+        rejectedAt: row.rejected_at,
+        reasons: candidateFacingReasons(row.rejection_reasons),
+      })),
+    });
+  } catch (err) {
+    console.error('Rejections error:', err);
+    return res.status(500).json({ error: 'Could not load rejection feedback' });
+  }
+});
+
 module.exports = router;
 

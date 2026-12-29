@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import RequirementCalibrator from '@/components/features/RequirementCalibrator';
+import RejectReasonDialog from '@/components/features/RejectReasonDialog';
 import {
   ArrowLeft,
   Target,
@@ -229,13 +230,20 @@ export default function RoleReadinessFunnelPage() {
     }
   };
 
-  const handleDecision = async (targetId: string, decision: string) => {
+  const [rejectTargetId, setRejectTargetId] = useState<string | null>(null);
+
+  const submitDecision = async (targetId: string, decision: string, rejectionReasons?: string[]) => {
     try {
-      await api.post(`/company/vacancies/${vacancyId}/candidates/${targetId}/decision`, { decision });
+      await api.post(`/company/vacancies/${vacancyId}/candidates/${targetId}/decision`, { decision, rejectionReasons });
       await handleViewReadyCandidates(activeFilter);
     } catch (err: any) {
       alert(err.response?.data?.error || 'Failed to save decision');
     }
+  };
+
+  const handleDecision = (targetId: string, decision: string) => {
+    if (decision === 'REJECTED') { setRejectTargetId(targetId); return; }
+    submitDecision(targetId, decision);
   };
 
   /* ── Loading ─────────────────────────────────────────────────── */
@@ -724,6 +732,12 @@ export default function RoleReadinessFunnelPage() {
       <PilotFeedbackCard vacancyId={vacancyId} />
 
       <RequirementCalibrator vacancyId={vacancyId} />
+      {rejectTargetId && (
+        <RejectReasonDialog
+          onCancel={() => setRejectTargetId(null)}
+          onConfirm={reasons => { const id = rejectTargetId; setRejectTargetId(null); submitDecision(id, 'REJECTED', reasons); }}
+        />
+      )}
     </div>
   );
 }
