@@ -17,6 +17,7 @@ const { evaluateTargetQuota } = require('../services/targetQuotaPolicy');
 const { recommendRoles } = require('../services/roleRecommendationService');
 const { evaluateAlert, ALERT_THRESHOLD } = require('../config/jobAlerts');
 const { buildLedger } = require('../config/skillLedger');
+const { whatWouldChange } = require('../config/whatWouldChange');
 const { lookupSkillKey } = require('../services/skillLibraryService');
 const PROOF_RANK = { claimed: 1, assessed: 2, verified: 3 };
 const router = express.Router();
@@ -779,6 +780,44 @@ router.get('/skill-ledger', authenticate, requireCandidate, async (req, res) => 
   } catch (err) {
     console.error('Skill ledger error:', err);
     return res.status(500).json({ error: 'Could not load your skill ledger' });
+  }
+});
+
+// GET /api/candidate-portal/what-would-change — the single proof that would raise each top role
+router.get('/what-would-change', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const [claimsRes, rolesRes] = await Promise.all([
+      pool.query(
+        `SELECT skill_name FROM skill_claims
+          WHERE candidate_id = $1 AND confirmed_by_candidate = TRUE AND withdrawn_at IS NULL
+            AND UPPER(verification_status) <> 'REJECTED'`,
+        [req.candidateId]
+      ),
+      pool.query(
+        `SELECT cr.id, cr.title FROM company_roles cr
+           JOIN companies c ON c.id = cr.company_id
+          WHERE cr.status = 'PUBLISHED' AND c.verification_status = 'APPROVED' AND c.suspended_at IS NULL`
+      ),
+    ]);
+    const confirmedKeys = claimsRes.rows.map((r) => lookupSkillKey(r.skill_name)).filter(Boolean);
+    const roleIds = rolesRes.rows.map((r) => r.id);
+    const reqRes = roleIds.length
+      ? await pool.query(`SELECT role_id, skill_key, importance, mapping_status FROM requirements WHERE role_id = ANY($1)`, [roleIds])
+      : { rows: [] };
+    const reqsByRole = new Map();
+    for (const r of reqRes.rows) {
+      if (!reqsByRole.has(r.role_id)) reqsByRole.set(r.role_id, []);
+      reqsByRole.get(r.role_id).push(r);
+    }
+    const results = rolesRes.rows
+      .map((role) => whatWouldChange({ title: role.title, requirements: reqsByRole.get(role.id) || [] }, confirmedKeys))
+      .filter((r) => r.suggestions.length > 0 && r.currentPct > 0)
+      .sort((a, b) => b.currentPct - a.currentPct)
+      .slice(0, 3);
+    return res.json({ roles: results });
+  } catch (err) {
+    console.error('What would change error:', err);
+    return res.status(500).json({ error: 'Could not load suggestions' });
   }
 });
 

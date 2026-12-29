@@ -30,6 +30,7 @@ import toast from 'react-hot-toast';
 import RecommendedRolesPanel from '@/components/candidate/RecommendedRolesPanel';
 import JobAlertsPanel from '@/components/candidate/JobAlertsPanel';
 import SkillLedgerPanel from '@/components/candidate/SkillLedgerPanel';
+import WhatWouldChangePanel from '@/components/candidate/WhatWouldChangePanel';
 
 interface DashboardData {
   candidate: any;
@@ -317,6 +318,7 @@ export default function CandidateDashboardPage() {
       <RecommendedRolesPanel />
       <JobAlertsPanel />
       <SkillLedgerPanel />
+      <WhatWouldChangePanel />
 
       {/* ── Action Required ── */}
       <div className="card" style={{ padding: '20px 24px' }}>
