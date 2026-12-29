@@ -355,6 +355,20 @@ router.post(
       }
 
       // Get company membership
+    // Tab check: the sign-in tab must match the account type (server-enforced).
+    const tabPersona = String(req.body?.persona || '').toLowerCase();
+    if (tabPersona) {
+      const r = String(user.role || '').toUpperCase();
+      const isCand = ['CANDIDATE', 'APPLICANT', 'USER'].includes(r);
+      const isAdmin = ['SUPER_ADMIN', 'VERIFICATION_ADMIN', 'SUPPORT_ADMIN', 'GENUAI_ADMIN'].includes(r);
+      const wrong =
+        (tabPersona === 'candidate' && !isCand && 'This is not a candidate account. Use the Company or Admin tab.') ||
+        (tabPersona === 'company' && isCand && 'This is a candidate account. Switch to the Candidate tab to sign in.') ||
+        (tabPersona === 'company' && isAdmin && 'This is an admin account. Switch to the Admin tab to sign in.') ||
+        (tabPersona === 'admin' && !isAdmin && 'This is not an admin account. Use the Candidate or Company tab.');
+      if (wrong) return res.status(403).json({ error: wrong, code: 'WRONG_TAB' });
+    }
+
       const memberResult = await pool.query(
         `SELECT cm.company_id, cm.member_role, c.name as company_name, c.verification_status, c.suspended_at, c.onboarding_submitted
          FROM company_members cm

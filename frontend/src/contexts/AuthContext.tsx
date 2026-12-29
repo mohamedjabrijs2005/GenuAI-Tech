@@ -24,7 +24,7 @@ interface AuthContextType {
   company: Company | null;
   isLoading: boolean;
   candidateOnboardingSubmitted: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, persona?: 'candidate' | 'company' | 'admin') => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   refreshAuth: () => Promise<void>;
@@ -159,10 +159,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [refreshAuth]);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, persona?: 'candidate' | 'company' | 'admin') => {
     const trimmedEmail = email.trim().toLowerCase();
 
-    const { data } = await api.post('/auth/login', { email: trimmedEmail, password });
+    const { data } = await api.post('/auth/login', { email: trimmedEmail, password, persona });
 
     if (!data?.user) {
       throw new Error('Authentication failed: No session received');
