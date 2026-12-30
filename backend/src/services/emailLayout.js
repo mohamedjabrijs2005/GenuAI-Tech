@@ -92,4 +92,18 @@ function renderEmailLayout({ subject, bodyHtml, ctaUrl, ctaLabel, reason }) {
 </html>`;
 }
 
-module.exports = { renderEmailLayout, htmlToText, escapeHtml, BRAND };
+
+/**
+ * Converts dark-theme colours used by the older templates to light-theme equivalents,
+ * so the same body reads well on the light branded layout.
+ */
+function lightenDarkBody(html) {
+  return String(html || '')
+    .replace(/color\s*:\s*#(?:fff|ffffff)\b/gi, 'color:#0f172a')
+    .replace(/color\s*:\s*#(?:f8fafc|f1f5f9|e2e8f0|cbd5e1|94a3b8|9ca3af)\b/gi, 'color:#334155')
+    .replace(/color\s*:\s*rgba\(\s*255\s*,\s*255\s*,\s*255\s*,/gi, 'color:rgba(15,23,42,')
+    .replace(/background(-color)?\s*:\s*#(?:0a0a0f|0d0d12|0b0b10|111118|16161f|1a1a24|12121a)\b/gi, 'background:transparent')
+    .replace(/background(-color)?\s*:\s*rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0?\.0\d*\s*\)/gi, 'background:transparent');
+}
+
+module.exports = { renderEmailLayout, htmlToText, escapeHtml, lightenDarkBody, BRAND };
