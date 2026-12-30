@@ -235,6 +235,9 @@ if (require.main === module || !module.parent) {
     console.log(`🚀 GenuAI API v2.0 running on http://127.0.0.1:${PORT} and http://localhost:${PORT}`);
     console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
 
+    // Start the background email worker, so queued emails (shortlists, decisions, alerts) are sent.
+    require('./services/emailWorker').startEmailWorker();
+
     if (!(process.env.DATABASE_URL || '').trim() && process.env.NODE_ENV !== 'production') {
       console.warn('ℹ️  DATABASE_URL is not configured — skipping startup migrations & schema validation.');
       console.warn('ℹ️  Set DATABASE_URL in your environment secrets (or backend/.env) and restart to connect PostgreSQL.');
