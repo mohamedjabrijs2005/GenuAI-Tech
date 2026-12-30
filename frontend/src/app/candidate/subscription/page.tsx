@@ -193,8 +193,8 @@ export default function CandidateSubscriptionPage() {
         </div>
         <Link href="/contact" style={{
           padding: '10px 20px', borderRadius: 8,
-          background: '#f8fafc',
-          color: '#fff', fontSize: 13, fontWeight: 800, textDecoration: 'none',
+          background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+          color: '#ffffff', fontSize: 13, fontWeight: 800, textDecoration: 'none',
           display: 'inline-flex', alignItems: 'center', gap: 6,
         }}>
           Explore Premium Tools <ArrowRight size={14} />
@@ -238,8 +238,8 @@ export default function CandidateSubscriptionPage() {
             {plan.recommended && (
               <div style={{
                 position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                background: '#f8fafc',
-                color: '#fff', fontSize: 11, fontWeight: 800,
+                background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+                color: '#ffffff', fontSize: 11, fontWeight: 800,
                 padding: '3px 14px', borderRadius: 99, whiteSpace: 'nowrap',
                 display: 'flex', alignItems: 'center', gap: 4,
               }}>
@@ -328,8 +328,8 @@ export default function CandidateSubscriptionPage() {
         <Link href="/contact" style={{
           display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 16,
           padding: '10px 18px', borderRadius: 8,
-          background: '#f8fafc',
-          color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none',
+          background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+          color: '#ffffff', fontSize: 13, fontWeight: 700, textDecoration: 'none',
         }}>
           Get Help Choosing <ArrowRight size={14} />
         </Link>

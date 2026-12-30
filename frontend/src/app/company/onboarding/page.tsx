@@ -609,7 +609,7 @@ export default function CompanyOnboardingPage() {
                   style={{
                     padding: '12px 28px',
                     borderRadius: 9,
-                    background: '#f8fafc',
+                    background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                     color: '#ffffff',
                     fontSize: 14,
                     fontWeight: 800,
