@@ -66,16 +66,16 @@ function renderEmailLayout({ subject, bodyHtml, ctaUrl, ctaLabel, reason }) {
 
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
-<body style="margin:0;padding:0;background:${BRAND.surface};">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${title}</title></head>
+<body bgcolor="${BRAND.surface}" style="margin:0;padding:0;background:${BRAND.surface};color:${BRAND.ink};">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;">${title}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.surface};padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${BRAND.surface}" style="background:${BRAND.surface};padding:32px 12px;">
   <tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
       <tr><td style="padding:0 4px 16px;font:700 18px/1 Arial,Helvetica,sans-serif;color:${BRAND.primary};letter-spacing:0.3px;">
         ${BRAND.name}
       </td></tr>
-      <tr><td style="background:${BRAND.card};border:1px solid ${BRAND.border};border-radius:14px;padding:32px 30px;font:16px/1.6 Arial,Helvetica,sans-serif;color:${BRAND.ink};">
+      <tr><td bgcolor="${BRAND.card}" style="background:${BRAND.card};color:${BRAND.ink};border:1px solid ${BRAND.border};border-radius:14px;padding:32px 30px;font:16px/1.6 Arial,Helvetica,sans-serif;color:${BRAND.ink};">
         <h1 style="margin:0 0 16px;font:700 22px/1.3 Arial,Helvetica,sans-serif;color:${BRAND.ink};">${title}</h1>
         <div style="font:15px/1.65 Arial,Helvetica,sans-serif;color:${BRAND.ink};">${bodyHtml || ''}</div>
         ${button}

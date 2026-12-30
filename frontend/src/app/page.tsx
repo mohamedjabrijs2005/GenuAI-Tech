@@ -215,12 +215,12 @@ export default function HomePage() {
                 color: '#fff',
                 padding: '7px 18px',
                 borderRadius: 9,
-                background: '#f8fafc',
+                background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                 textDecoration: 'none',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                boxShadow: '0 2px 10px rgba(15,118,110,0.35)',
+                boxShadow: '0 2px 10px rgba(148,106,10,0.35)',
               }}
             >
               Get Started <ArrowRight size={13} />
@@ -385,7 +385,7 @@ export default function HomePage() {
                 style={{
                   padding: '14px 34px',
                   borderRadius: 11,
-                  background: '#f8fafc',
+                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                   color: '#ffffff',
                   fontSize: 15,
                   fontWeight: 800,
@@ -393,7 +393,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 4px 20px rgba(15,118,110,0.45)',
+                  boxShadow: '0 4px 20px rgba(148,106,10,0.4)',
                   transition: 'transform 0.2s, box-shadow 0.2s',
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
