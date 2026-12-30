@@ -43,28 +43,3 @@ services:
         sync: false
       - key: ALLOW_DEVELOPMENT_SEED
         value: "false"
-
-  # 2. Frontend Web Service
-  - type: web
-    name: genuai-frontend
-    runtime: node
-    region: oregon
-    plan: free
-    rootDir: frontend
-    buildCommand: npm install --include=dev && npm run build
-    startCommand: npm start
-    envVars:
-      - key: NODE_VERSION
-        value: 20
-      - key: NODE_OPTIONS
-        value: "--max-old-space-size=460"
-      - key: NEXT_PUBLIC_API_URL
-        sync: false
-      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
-        sync: false
-      - key: BACKEND_URL
-        sync: false
-      - key: GENUAI_BACKEND_URL
-        sync: false
-      - key: NODE_ENV
-        value: production
