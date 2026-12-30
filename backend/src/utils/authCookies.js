@@ -176,9 +176,23 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * on state-changing requests authenticated via HttpOnly session cookie.
  * Requests authenticating with Authorization: Bearer are inherently immune to CSRF.
  */
+// Pre-login endpoints do not act on an existing session, so a stale cookie left in the browser
+// must not block them. Each of these creates or checks credentials itself.
+const PRE_AUTH_PATHS = new Set([
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/google',
+  '/api/auth/forgot-password',
+  '/api/auth/reset-password',
+  '/api/auth/verify-email',
+]);
+
 function createCsrfMiddleware(isOriginAllowedFn) {
   return (req, res, next) => {
     if (SAFE_METHODS.has(String(req.method || '').toUpperCase())) {
+      return next();
+    }
+    if (PRE_AUTH_PATHS.has(String(req.path || '').replace(/\/+$/, ''))) {
       return next();
     }
 
