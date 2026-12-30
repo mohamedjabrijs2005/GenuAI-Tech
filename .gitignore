@@ -48,3 +48,8 @@ GenuAI-Tech/
 
 
 screenshots/
+
+# Local patch and archive files (never commit these)
+*.patch
+*.zip
+*.tar.gz
