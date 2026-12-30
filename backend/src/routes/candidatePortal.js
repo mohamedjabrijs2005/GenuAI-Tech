@@ -3057,5 +3057,44 @@ router.get('/rejections', authenticate, requireCandidate, async (req, res) => {
   }
 });
 
+const { canRequestReconsideration } = require('../config/retakeRules');
+
+// POST /api/candidate-portal/rejections/:targetId/reconsider — ask the company to review again
+router.post('/rejections/:targetId/reconsider', authenticate, requireCandidate, async (req, res) => {
+  try {
+    const { targetId } = req.params;
+    if (!/^[0-9a-f-]{36}$/i.test(targetId)) return res.status(404).json({ error: 'Role not found' });
+    const t = await pool.query(
+      `SELECT id, recruiter_decision, rejected_at, retake_count
+         FROM targets WHERE id = $1 AND candidate_id = $2`,
+      [targetId, req.candidateId]
+    );
+    if (t.rowCount === 0) return res.status(404).json({ error: 'Role not found' });
+    const row = t.rows[0];
+    if (row.recruiter_decision !== 'REJECTED') return res.status(400).json({ error: 'This role is not rejected.' });
+
+    const ev = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM evidence WHERE target_id = $1 AND candidate_id = $2 AND created_at > $3`,
+      [targetId, req.candidateId, row.rejected_at]
+    );
+    const check = canRequestReconsideration({
+      rejectedAt: row.rejected_at,
+      newEvidenceCount: ev.rows[0].n,
+      retakeCount: row.retake_count,
+    });
+    if (!check.ok) return res.status(400).json({ error: check.error });
+
+    await pool.query(
+      `UPDATE targets SET recruiter_decision = NULL, retake_requested_at = NOW(), retake_count = retake_count + 1
+        WHERE id = $1 AND candidate_id = $2`,
+      [targetId, req.candidateId]
+    );
+    return res.json({ requested: true, message: 'Reconsideration requested. The company will review your new evidence.' });
+  } catch (err) {
+    console.error('Reconsider error:', err);
+    return res.status(500).json({ error: 'Could not request reconsideration' });
+  }
+});
+
 module.exports = router;
 
