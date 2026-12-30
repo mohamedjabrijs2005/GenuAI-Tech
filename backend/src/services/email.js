@@ -196,7 +196,9 @@ async function sendEmail({
       await pool.query(
         `UPDATE email_jobs SET status = $2, attempts = 1, last_error = $3, sent_at = CASE WHEN $2 = 'sent' THEN NOW() ELSE NULL END, updated_at = NOW() WHERE id = $1`,
         [jobId, result.success ? 'sent' : 'failed', result.success ? null : sanitizeErrorMessage(result.error)]
-      ).catch(() => { });
+      ).catch((updErr) => {
+        console.error(`📧 Could not record delivery status for email ${jobId} ("${subject}"):`, sanitizeErrorMessage(updErr.message));
+      });
     }
     if (!result.success) console.warn(`📧 Gmail API send failed for "${subject}": ${sanitizeErrorMessage(result.error)}`);
     return result.success ? { success: true, messageId: result.messageId } : { success: false, reason: 'gmail_api_failed', error: result.error };
