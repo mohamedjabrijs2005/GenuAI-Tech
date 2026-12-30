@@ -275,8 +275,8 @@ export default function HomePage() {
             style={{
               padding: '13px',
               textAlign: 'center',
-              background: '#f8fafc',
-              color: '#fff',
+              background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+              color: '#ffffff',
               borderRadius: 10,
               fontWeight: 700,
               textDecoration: 'none',
@@ -561,7 +561,7 @@ export default function HomePage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  background: '#f8fafc',
+                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                   color: '#ffffff',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -813,7 +813,7 @@ export default function HomePage() {
                         fontWeight: 700,
                         padding: '5px 12px',
                         borderRadius: 8,
-                        background: '#f8fafc',
+                        background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                         color: '#ffffff',
                       }}>
                         {cand.action}
@@ -872,7 +872,7 @@ export default function HomePage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  background: '#f8fafc',
+                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                   color: '#ffffff',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -1075,7 +1075,7 @@ export default function HomePage() {
                 style={{
                   padding: '13px 30px',
                   borderRadius: 10,
-                  background: '#f8fafc',
+                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
                   color: '#ffffff',
                   fontSize: 14.5,
                   fontWeight: 800,
