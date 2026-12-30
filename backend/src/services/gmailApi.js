@@ -7,6 +7,7 @@
  *   EMAIL_FROM (the authorised Gmail address), EMAIL_FROM_NAME (optional)
  */
 
+const { renderEmailLayout, htmlToText } = require('./emailLayout');
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SEND_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 
@@ -35,19 +36,37 @@ function base64Url(buffer) {
   return buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/** Builds an RFC 2822 message and returns it base64url-encoded, as the Gmail API expects. */
-function buildRawMessage({ from, fromName, to, toName, subject, html, text }) {
-  const body = html || text || '';
-  const contentType = html ? 'text/html; charset=UTF-8' : 'text/plain; charset=UTF-8';
+/**
+ * Builds a multipart/alternative RFC 2822 message (text + HTML), base64url-encoded for the
+ * Gmail API. The HTML is wrapped in the branded layout unless it already is.
+ */
+function buildRawMessage({ from, fromName, to, toName, subject, html, text, ctaUrl, ctaLabel, reason }) {
+  const bodyHtml = html || '';
+  const fullHtml = bodyHtml.includes('<!DOCTYPE html>')
+    ? bodyHtml
+    : renderEmailLayout({ subject, bodyHtml: bodyHtml || (text ? `<p>${text}</p>` : ''), ctaUrl, ctaLabel, reason });
+  const plain = text || htmlToText(bodyHtml || fullHtml);
+  const boundary = 'genuai-alt-' + Date.now().toString(36);
+  const b64 = (str) => Buffer.from(str, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n');
   const lines = [
     `From: ${formatAddress(from, fromName)}`,
     `To: ${formatAddress(to, toName)}`,
     `Subject: ${encodeHeader(subject)}`,
     'MIME-Version: 1.0',
-    `Content-Type: ${contentType}`,
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    Buffer.from(body, 'utf8').toString('base64').replace(/(.{76})/g, '$1\r\n'),
+    b64(plain),
+    `--${boundary}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(fullHtml),
+    `--${boundary}--`,
+    '',
   ];
   return base64Url(Buffer.from(lines.join('\r\n'), 'utf8'));
 }
@@ -73,7 +92,7 @@ async function getAccessToken() {
 }
 
 /** Sends one email through the Gmail API. Never throws; returns { success, error? }. */
-async function sendViaGmailApi({ to, toName, subject, html, text }) {
+async function sendViaGmailApi({ to, toName, subject, html, text, ctaUrl, ctaLabel, reason }) {
   try {
     const from = process.env.EMAIL_FROM || process.env.GMAIL_USER;
     const raw = buildRawMessage({
@@ -84,6 +103,9 @@ async function sendViaGmailApi({ to, toName, subject, html, text }) {
       subject,
       html,
       text,
+      ctaUrl,
+      ctaLabel,
+      reason,
     });
     const token = await getAccessToken();
     const res = await fetch(SEND_URL, {
