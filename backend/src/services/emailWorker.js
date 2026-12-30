@@ -41,6 +41,12 @@ async function processBatch() {
   if (running) return;
   running = true;
   try {
+    const stale = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM email_jobs WHERE status = 'queued' AND created_at < NOW() - INTERVAL '10 minutes'`
+    );
+    if (stale.rows[0].n > 0) {
+      console.warn(`[emailWorker] ${stale.rows[0].n} email(s) still marked queued after 10 minutes; not resent automatically (delivery unconfirmed)`);
+    }
     const { rows } = await pool.query(
       `SELECT id, recipient_email, recipient_name, subject, html_body, text_body,
               attempts, max_attempts
