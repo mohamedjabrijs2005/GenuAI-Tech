@@ -982,7 +982,7 @@ export default function HomePage() {
                       display: 'block',
                       boxSizing: 'border-box',
                       transition: 'all 0.2s',
-                      background: plan.highlight ? '#f8fafc' : '#f8fafc',
+                      background: plan.highlight ? '#0f766e' : '#f8fafc',
                       color: plan.highlight ? '#ffffff' : '#334155',
                       border: plan.highlight ? 'none' : '1px solid #e2e8f0',
                       boxShadow: plan.highlight ? '0 4px 16px rgba(15,118,110,0.32)' : 'none',
