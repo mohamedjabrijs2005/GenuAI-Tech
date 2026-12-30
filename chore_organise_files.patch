@@ -1,0 +1,80 @@
+diff --git a/backend/api/index.js b/backend/api/index.js
+deleted file mode 100644
+index 2965149..0000000
+--- a/backend/api/index.js
++++ /dev/null
+@@ -1,3 +0,0 @@
+-const app = require('../src/server');
+-
+-module.exports = app;
+diff --git a/backend/package.json b/backend/package.json
+index 0b88b24..6ff4a4d 100644
+--- a/backend/package.json
++++ b/backend/package.json
+@@ -12,8 +12,8 @@
+     "seed": "node src/database/seed_dev.js",
+     "seed:pilot": "node src/database/seed_pilot.js",
+     "verify": "node src/database/verify_schema.js",
+-    "test:core": "node --test tests/securityAndHealth.test.js tests/coreFlow.test.js tests/resumeAndRanking.test.js tests/skillLibrary.test.js tests/presetMapping.test.js tests/requirementMapping.test.js tests/checklistLockGuard.test.js tests/skillVerification.test.js tests/realtimeAndFixes.test.js tests/securityAudit.test.js",
+-    "test:unit": "node --test tests/resumeAndRanking.test.js tests/skillLibrary.test.js tests/presetMapping.test.js tests/requirementMapping.test.js tests/checklistLockGuard.test.js tests/skillVerification.test.js tests/realtimeAndFixes.test.js tests/securityAudit.test.js tests/prototypeFeatures.test.js tests/resumeReplace.test.js tests/resumeSkillSections.test.js tests/resumeEducation.test.js tests/resumeProfileFields.test.js tests/roleDedupe.test.js tests/educationEntries.test.js tests/educationReplace.test.js tests/withdrawSync.test.js tests/blindScreening.test.js tests/jobAlerts.test.js tests/jobAlertsRoute.test.js tests/jobAlertPush.test.js tests/jobAlertHistory.test.js tests/purgeTestData.test.js tests/gmailApi.test.js tests/singleDecisionSource.test.js tests/skillLedger.test.js tests/skillLedgerRoute.test.js tests/skillLedgerGrouping.test.js tests/whatWouldChange.test.js tests/fiveNext.test.js tests/scorecard.test.js tests/rescheduleRules.test.js tests/signupConsent.test.js tests/loginPersona.test.js tests/requirementCalibrator.test.js tests/dashboardRoutes.test.js tests/passport.test.js tests/duplicateCandidates.test.js tests/rejectionReasons.test.js tests/decisionFlow.test.js tests/emailWorkerStart.test.js tests/emailLayout.test.js tests/emailTemplates.test.js tests/retakeRules.test.js",
++    "test:core": "node --test tests/securityAndHealth.test.js tests/coreFlow.test.js tests/resumeAndRanking.test.js tests/skillLibrary.test.js tests/presetMapping.test.js tests/requirementMapping.test.js tests/checklistLockGuard.test.js tests/skillVerification.test.js tests/realtimeEventsAndApiContracts.test.js tests/securityAudit.test.js",
++    "test:unit": "node --test tests/resumeAndRanking.test.js tests/skillLibrary.test.js tests/presetMapping.test.js tests/requirementMapping.test.js tests/checklistLockGuard.test.js tests/skillVerification.test.js tests/realtimeEventsAndApiContracts.test.js tests/securityAudit.test.js tests/targetQuotaAndRoleRecommendation.test.js tests/resumeReplace.test.js tests/resumeSkillSections.test.js tests/resumeEducation.test.js tests/resumeProfileFields.test.js tests/roleDedupe.test.js tests/educationEntries.test.js tests/educationReplace.test.js tests/withdrawSync.test.js tests/blindScreening.test.js tests/jobAlerts.test.js tests/jobAlertsRoute.test.js tests/jobAlertPush.test.js tests/jobAlertHistory.test.js tests/purgeTestData.test.js tests/gmailApi.test.js tests/singleDecisionSource.test.js tests/skillLedger.test.js tests/skillLedgerRoute.test.js tests/skillLedgerGrouping.test.js tests/whatWouldChange.test.js tests/alertOptInAndBlindLabels.test.js tests/scorecard.test.js tests/rescheduleRules.test.js tests/signupConsent.test.js tests/loginPersona.test.js tests/requirementCalibrator.test.js tests/dashboardRoutes.test.js tests/passport.test.js tests/duplicateCandidates.test.js tests/rejectionReasons.test.js tests/decisionFlow.test.js tests/emailWorkerStart.test.js tests/emailLayout.test.js tests/emailTemplates.test.js tests/retakeRules.test.js",
+     "test:integration": "node --test tests/resumeIntegration.test.js",
+     "test:security": "node --test tests/securityAndHealth.test.js",
+     "test": "node ../scripts/test_email_and_google_oauth_suite.js"
+diff --git a/backend/tests/fiveNext.test.js b/backend/tests/alertOptInAndBlindLabels.test.js
+similarity index 100%
+rename from backend/tests/fiveNext.test.js
+rename to backend/tests/alertOptInAndBlindLabels.test.js
+diff --git a/backend/tests/realtimeAndFixes.test.js b/backend/tests/realtimeEventsAndApiContracts.test.js
+similarity index 100%
+rename from backend/tests/realtimeAndFixes.test.js
+rename to backend/tests/realtimeEventsAndApiContracts.test.js
+diff --git a/backend/tests/prototypeFeatures.test.js b/backend/tests/targetQuotaAndRoleRecommendation.test.js
+similarity index 100%
+rename from backend/tests/prototypeFeatures.test.js
+rename to backend/tests/targetQuotaAndRoleRecommendation.test.js
+diff --git a/backend/vercel.json b/backend/vercel.json
+deleted file mode 100644
+index 9a964d2..0000000
+--- a/backend/vercel.json
++++ /dev/null
+@@ -1,19 +0,0 @@
+-{
+-  "headers": [
+-    {
+-      "source": "/api/(.*)",
+-      "headers": [
+-        { "key": "Access-Control-Allow-Credentials", "value": "true" },
+-        { "key": "Access-Control-Allow-Origin", "value": "https://genuai-technologies.vercel.app" },
+-        { "key": "Access-Control-Allow-Methods", "value": "GET,OPTIONS,PATCH,DELETE,POST,PUT" },
+-        { "key": "Access-Control-Allow-Headers", "value": "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization" }
+-      ]
+-    }
+-  ],
+-  "rewrites": [
+-    {
+-      "source": "/(.*)",
+-      "destination": "/api/index.js"
+-    }
+-  ]
+-}
+diff --git a/frontend/src/components/admin/AdminSidebar.tsx b/frontend/src/components/admin/AdminSidebar.tsx
+index 2009e8d..1babf0a 100644
+--- a/frontend/src/components/admin/AdminSidebar.tsx
++++ b/frontend/src/components/admin/AdminSidebar.tsx
+@@ -96,12 +96,14 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
+       items: [
+         { label: 'Users', href: '/admin/users', icon: Users },
+         { label: 'Integrity Review', href: '/admin/integrity', icon: ShieldCheck },
++        { label: 'Duplicate Accounts', href: '/admin/duplicates', icon: Users },
+       ],
+     },
+     {
+       title: 'AUDIT & SECURITY',
+       items: [
+         { label: 'Audit Trail', href: '/admin/audit', icon: ScrollText },
++        { label: 'Consent Records', href: '/admin/consent', icon: ShieldCheck },
+       ],
+     },
+   ];

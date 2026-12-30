@@ -96,12 +96,14 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
       items: [
         { label: 'Users', href: '/admin/users', icon: Users },
         { label: 'Integrity Review', href: '/admin/integrity', icon: ShieldCheck },
+        { label: 'Duplicate Accounts', href: '/admin/duplicates', icon: Users },
       ],
     },
     {
       title: 'AUDIT & SECURITY',
       items: [
         { label: 'Audit Trail', href: '/admin/audit', icon: ScrollText },
+        { label: 'Consent Records', href: '/admin/consent', icon: ShieldCheck },
       ],
     },
   ];
