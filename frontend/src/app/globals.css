@@ -878,7 +878,7 @@ img { display: block; max-width: 100%; }
   outline: none;
   border: 1px solid transparent;
 }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled { opacity: 1; filter: saturate(0.45) brightness(0.9); cursor: not-allowed; }
 
 .btn-gold {
   background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
@@ -2052,7 +2052,7 @@ tbody tr:hover { background: #f1f5f9; }
   height: 48px;
   border-radius: 99px;
   border: none;
-  background: linear-gradient(135deg, #b8860b 0%, #d4af37 60%, #c9a227 100%);
+  background: linear-gradient(135deg, #946a0a 0%, #a87a0e 60%, #9a6f0a 100%);
   color: #ffffff;
   font-size: 14px;
   font-weight: 800;
@@ -2096,7 +2096,11 @@ tbody tr:hover { background: #f1f5f9; }
 }
 
 .auth-submit-btn:disabled {
-  opacity: 0.55;
+  opacity: 1;
+  background: #7d5c12;
+  color: #ffffff;
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 
