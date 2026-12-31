@@ -1,6 +1,8 @@
 const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
+const { candidateLabel } = require('../config/blindScreening');
+const { analyzeDecisionIntegrity } = require('../config/fairnessAudit');
 
 const router = express.Router();
 router.use(authenticate, requireCompany);
@@ -246,6 +248,95 @@ router.delete('/notifications/:id', async (req, res) => {
     return res.json({ message: 'Notification dismissed', id: result.rows[0].id });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to dismiss notification' });
+  }
+});
+
+// ============================================================
+// GET /api/reports/process-integrity — Anonymized hiring process consistency audit
+// ============================================================
+router.get('/process-integrity', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+
+    const [decisionsRes, interviewsRes, scorecardGroupsRes] = await Promise.all([
+      pool.query(
+        `SELECT t.candidate_id,
+                t.recruiter_decision AS decision,
+                t.recruiter_notes AS notes,
+                t.rejection_reasons,
+                cr.title AS vacancy_title,
+                (SELECT COUNT(*)::int FROM requirements r WHERE r.role_id = t.vacancy_id AND r.company_id = $1) AS total_reqs,
+                (SELECT COUNT(DISTINCT e.requirement_id)::int
+                   FROM evidence e
+                   JOIN applications a ON a.id = e.application_id
+                  WHERE a.candidate_id = t.candidate_id AND a.role_id = t.vacancy_id AND a.company_id = $1
+                    AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
+                    AND COALESCE(e.review_status, 'SUBMITTED') != 'WITHDRAWN'
+                    AND (e.status = 'Supporting' OR UPPER(COALESCE(e.review_status, '')) IN ('APPROVED', 'ACCEPTED'))) AS supported_reqs,
+                (SELECT COUNT(*)::int
+                   FROM evidence e
+                   JOIN applications a ON a.id = e.application_id
+                  WHERE a.candidate_id = t.candidate_id AND a.role_id = t.vacancy_id AND a.company_id = $1
+                    AND COALESCE(e.visibility, 'SHARED') != 'PRIVATE'
+                    AND UPPER(COALESCE(e.review_status, 'SUBMITTED')) IN ('SUBMITTED', 'PENDING', 'UNDER_REVIEW')) AS unreviewed_shared
+           FROM targets t
+           JOIN company_roles cr ON cr.id = t.vacancy_id
+          WHERE t.company_id = $1 AND t.recruiter_decision IS NOT NULL
+          LIMIT 250`,
+        [companyId]
+      ),
+      pool.query(
+        `SELECT i.id, i.status,
+                (SELECT COUNT(*)::int FROM interview_scorecards s WHERE s.interview_id = i.id) AS scorecard_count
+           FROM interviews i
+          WHERE i.company_id = $1
+          LIMIT 250`,
+        [companyId]
+      ).catch(() => ({ rows: [] })),
+      pool.query(
+        `SELECT i.id, a.candidate_id, cr.title AS vacancy_title,
+                ARRAY_AGG(s.overall ORDER BY s.submitted_at) AS scores
+           FROM interview_scorecards s
+           JOIN interviews i ON i.id = s.interview_id
+           JOIN applications a ON a.id = i.application_id
+           JOIN company_roles cr ON cr.id = a.role_id
+          WHERE i.company_id = $1
+          GROUP BY i.id, a.candidate_id, cr.title
+          HAVING COUNT(s.id) >= 2`,
+        [companyId]
+      ).catch(() => ({ rows: [] })),
+    ]);
+
+    const decisions = decisionsRes.rows.map((r) => {
+      const totalReqs = Number(r.total_reqs || 0);
+      const supportedReqs = Number(r.supported_reqs || 0);
+      return {
+        candidateLabel: candidateLabel(r.candidate_id),
+        vacancyTitle: r.vacancy_title,
+        decision: r.decision,
+        notes: r.notes,
+        rejectionReasons: Array.isArray(r.rejection_reasons) ? r.rejection_reasons : [],
+        coveragePct: totalReqs > 0 ? Math.round((supportedReqs / totalReqs) * 100) : null,
+        unreviewedSharedEvidenceCount: Number(r.unreviewed_shared || 0),
+      };
+    });
+
+    const interviews = interviewsRes.rows.map((r) => ({
+      id: r.id,
+      status: r.status,
+      scorecardCount: Number(r.scorecard_count || 0),
+    }));
+
+    const scorecardGroups = scorecardGroupsRes.rows.map((r) => ({
+      candidateLabel: candidateLabel(r.candidate_id),
+      vacancyTitle: r.vacancy_title,
+      scores: r.scores || [],
+    }));
+
+    return res.json(analyzeDecisionIntegrity({ decisions, interviews, scorecardGroups }));
+  } catch (err) {
+    console.error('Process integrity report error:', err);
+    return res.status(500).json({ error: 'Could not compute process integrity report' });
   }
 });
 

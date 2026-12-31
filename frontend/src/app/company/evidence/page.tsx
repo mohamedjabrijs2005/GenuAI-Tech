@@ -16,6 +16,7 @@ import {
   formatLabel,
   isSafeDisplayUrl,
 } from '@/lib/skillProof';
+import EvidenceSignalBadge from '@/components/features/EvidenceSignalBadge';
 
 interface CompanyAppealRow {
   id: string;
@@ -368,6 +369,7 @@ export default function EvidencePage() {
                                 Open shared artifact <ExternalLink size={11} />
                               </a>
                             )}
+                            <EvidenceSignalBadge evidenceId={ev.id} />
                           </div>
                         ))}
                       </div>

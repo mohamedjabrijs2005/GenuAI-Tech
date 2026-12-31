@@ -17,5 +17,5 @@ test('the preference endpoint accepts only true or false', () => {
 });
 
 test('company readiness shows a blind label when identity is hidden', () => {
-  assert.match(read('frontend/src/app/company/vacancies/[id]/readiness/page.tsx'), /c\.candidate_label \|\| 'Candidate'/);
+  assert.match(read('frontend/src/components/features/RoleReadinessConsole.tsx'), /c\.candidate_label \|\| 'Candidate'/);
 });

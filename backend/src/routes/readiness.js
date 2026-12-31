@@ -1,4 +1,5 @@
 const { canMove, allowedNext, normalizeState } = require('../config/decisionFlow');
+const { isRevealed, redactRow, REVEAL_DECISIONS } = require('../config/blindScreening');
 const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
@@ -233,9 +234,9 @@ router.get('/:vacancyId/ready-candidates', async (req, res) => {
          aa_latest.submitted_at AS assessment_submitted_at,
          COALESCE(ev_counts.evidence_count, 0)::int AS evidence_count,
          COALESCE(ev_counts.approved_count, 0)::int AS evidence_approved_count,
-         hd.decision AS recruiter_decision,
-         hd.decided_at AS recruiter_decided_at,
-         hd.rationale AS recruiter_notes
+         COALESCE(NULLIF(UPPER(t.recruiter_decision), ''), 'PENDING_REVIEW') AS recruiter_decision,
+         t.recruiter_decided_at,
+         t.recruiter_notes
        FROM targets t
        JOIN candidates c ON c.id = t.candidate_id
        LEFT JOIN target_coverage tc ON tc.target_id = t.id
@@ -253,27 +254,33 @@ router.get('/:vacancyId/ready-candidates', async (req, res) => {
            AND COALESCE(visibility, 'SHARED') != 'PRIVATE'
            AND COALESCE(review_status, 'SUBMITTED') != 'WITHDRAWN'
        ) ev_counts ON TRUE
-       LEFT JOIN LATERAL (
-         SELECT hd2.decision, hd2.decided_at, hd2.rationale
-         FROM human_decisions hd2
-         JOIN applications a2 ON a2.id = hd2.application_id
-         WHERE a2.candidate_id = t.candidate_id AND a2.role_id = t.vacancy_id
-           AND hd2.company_id = $2
-         ORDER BY hd2.decided_at DESC LIMIT 1
-       ) hd ON TRUE
        WHERE t.vacancy_id = $1 AND t.company_id = $2
        ORDER BY COALESCE(tc.coverage_pct, 0) DESC, t.last_activity_at DESC`,
       [vacancyId, companyId]
     );
 
-    let candidates = result.rows;
+    const allCandidates = result.rows.map((row) =>
+      redactRow(row, {
+        revealed: isRevealed(row.recruiter_decision),
+        idField: 'candidate_id',
+      })
+    );
+
+    const summary = {
+      totalTargets: allCandidates.length,
+      coverageQualified: allCandidates.filter((c) => c.coverage_pct >= 60).length,
+      shortlisted: allCandidates.filter((c) => REVEAL_DECISIONS.includes(String(c.recruiter_decision || '').toUpperCase())).length,
+      pendingReview: allCandidates.filter((c) => !c.recruiter_decision || c.recruiter_decision === 'PENDING_REVIEW').length,
+    };
+
+    let candidates = allCandidates;
     if (filter === 'coverage_qualified') candidates = candidates.filter(c => c.coverage_pct >= 60);
     else if (filter === 'assessment_submitted') candidates = candidates.filter(c => ['SUBMITTED','GRADED','FULLY_GRADED','COMPLETED'].includes((c.assessment_status || '').toUpperCase()));
     else if (filter === 'evidence_submitted') candidates = candidates.filter(c => c.evidence_count > 0);
     else if (filter === 'pending_review') candidates = candidates.filter(c => !c.recruiter_decision || c.recruiter_decision === 'PENDING_REVIEW');
-    else if (filter === 'shortlisted') candidates = candidates.filter(c => c.recruiter_decision === 'SHORTLISTED');
+    else if (filter === 'shortlisted') candidates = candidates.filter(c => REVEAL_DECISIONS.includes(String(c.recruiter_decision || '').toUpperCase()));
 
-    return res.json({ vacancyId, roleTitle: roleCheck.rows[0].title, candidates, count: candidates.length });
+    return res.json({ vacancyId, roleTitle: roleCheck.rows[0].title, candidates, count: candidates.length, summary });
   } catch (err) {
     console.error('Ready candidates error:', err);
     return res.status(500).json({ error: 'Failed to fetch ready candidates' });
@@ -306,7 +313,8 @@ router.get('/:vacancyId/interested-candidates', async (req, res) => {
     const candidatesRes = await pool.query(
       `SELECT c.id, c.first_name, c.last_name, c.email, c.location,
               ci.id AS interest_id, ci.interest_status, ci.created_at AS interested_at,
-              t.id AS target_id, t.status AS target_status
+              t.id AS target_id, t.status AS target_status,
+              COALESCE(NULLIF(UPPER(t.recruiter_decision), ''), 'PENDING_REVIEW') AS recruiter_decision
        FROM candidate_interest ci
        JOIN candidates c ON c.id = ci.candidate_id
        LEFT JOIN targets t ON t.vacancy_id = ci.vacancy_id AND t.candidate_id = ci.candidate_id
@@ -315,10 +323,17 @@ router.get('/:vacancyId/interested-candidates', async (req, res) => {
       [vacancyId, companyId]
     );
 
+    const candidates = candidatesRes.rows.map((row) =>
+      redactRow(row, {
+        revealed: isRevealed(row.recruiter_decision),
+        idField: 'id',
+      })
+    );
+
     return res.json({
       vacancyId,
-      candidates: candidatesRes.rows,
-      count: candidatesRes.rowCount,
+      candidates,
+      count: candidates.length,
     });
   } catch (err) {
     console.error('Interested candidates error:', err);
@@ -422,10 +437,10 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
       };
     });
 
-    return res.json({
-      target: targetData,
-      vacancy,
-      candidate: {
+    const revealed = isRevealed(targetData.recruiter_decision);
+    const redactedTarget = redactRow(targetData, { revealed, idField: 'candidate_id' });
+    const redactedCandidate = redactRow(
+      {
         id: targetData.candidate_id,
         first_name: targetData.first_name,
         last_name: targetData.last_name,
@@ -440,6 +455,13 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
         portfolio_url: targetData.portfolio_url,
         linkedin_url: targetData.linkedin_url,
       },
+      { revealed, idField: 'id' }
+    );
+
+    return res.json({
+      target: redactedTarget,
+      vacancy,
+      candidate: redactedCandidate,
       coverage: {
         coverage_pct: targetData.coverage_pct || 0,
         supported_count: targetData.supported_count || 0,
@@ -478,6 +500,7 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
     const VALID_DECISIONS = [
       'SHORTLISTED',
       'REQUEST_MORE_EVIDENCE',
+      'ON_HOLD',
       'REJECTED',
       'INTERVIEW_SCHEDULED',
       'INTERVIEWED',
@@ -510,9 +533,12 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
 
     // Verify target belongs to this company's vacancy
     const tRes = await pool.query(
-      `SELECT t.id, t.candidate_id, t.status AS old_status, c.email AS candidate_email
+      `SELECT t.id, t.candidate_id, t.status AS old_status, c.email AS candidate_email,
+              cr.title AS vacancy_title, co.name AS company_name
        FROM targets t
        JOIN candidates c ON c.id = t.candidate_id
+       JOIN company_roles cr ON cr.id = t.vacancy_id
+       JOIN companies co ON co.id = t.company_id
        WHERE t.id = $1 AND t.vacancy_id = $2 AND t.company_id = $3`,
       [targetId, vacancyId, companyId]
     );

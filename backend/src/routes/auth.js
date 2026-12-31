@@ -46,18 +46,21 @@ function hashToken(raw) {
   return crypto.createHash('sha256').update(String(raw)).digest('hex');
 }
 
-function generateToken(userId, user = {}) {
-  return signToken({ id: userId, token_version: user.token_version || user.tokenVersion || 1 });
+function generateToken(userId, user = {}, options = {}) {
+  return signToken({ id: userId, token_version: user.token_version || user.tokenVersion || 1 }, options);
 }
 
-function signToken(user) {
+function signToken(user, { rememberMe = false } = {}) {
   const userId = typeof user === 'object' && user ? user.id : user;
   const tokenVersion = typeof user === 'object' && user ? (user.token_version || 1) : 1;
-  return jwt.sign({ userId, tokenVersion }, getJwtSecret(), { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
+  const expiresIn = rememberMe === true
+    ? (process.env.JWT_EXPIRES_IN || '7d')
+    : (process.env.SESSION_JWT_EXPIRES_IN || '12h');
+  return jwt.sign({ userId, tokenVersion }, getJwtSecret(), { expiresIn });
 }
 
-function sendAuthPayload(res, req, statusCode, { token, ...rest }) {
-  const { csrfToken } = issueAuthCookies(res, req, token);
+function sendAuthPayload(res, req, statusCode, { token, rememberMe = false, ...rest }) {
+  const { csrfToken } = issueAuthCookies(res, req, token, null, { rememberMe: rememberMe === true });
   const body = { ...rest, csrfToken };
   if (!shouldOmitBodyToken(req)) {
     body.token = token;
@@ -378,7 +381,8 @@ router.post(
         [user.id]
       );
 
-      const token = signToken(user);
+      const rememberMe = req.body?.rememberMe === true;
+      const token = signToken(user, { rememberMe });
 
       const companyData = memberResult.rowCount > 0 ? {
         id: memberResult.rows[0].company_id,
@@ -431,6 +435,7 @@ router.post(
 
       return sendAuthPayload(res, req, 200, {
         token,
+        rememberMe,
         user: {
           id: user.id,
           email: user.email,
@@ -795,8 +800,9 @@ async function verifyAndConsumeOAuthState(state) {
       [state]
     );
     if (res.rowCount > 0) {
+      const mem = memoryOAuthStates.get(state);
       memoryOAuthStates.delete(state);
-      return res.rows[0];
+      return { ...res.rows[0], termsAccepted: mem?.termsAccepted === true };
     }
   } catch (_) {}
 
@@ -835,7 +841,8 @@ router.get('/google', loginLimiter, async (req, res) => {
     );
 
     const state = crypto.randomBytes(32).toString('hex');
-    await storeOAuthState(state, { role: selectedRole, returnTo });
+    const termsAccepted = String(req.query.termsAccepted || '').toLowerCase() === 'true';
+    await storeOAuthState(state, { role: selectedRole, returnTo, termsAccepted });
 
     const authorizeUrl = client.generateAuthUrl({
       access_type: 'offline',
@@ -858,7 +865,7 @@ router.get('/google', loginLimiter, async (req, res) => {
 // Helper: Resolve or Create GenuAI user from verified Google profile
 // Used by both authorization-code callback and one-tap POST /api/auth/google
 // ============================================================
-async function resolveOrCreateGoogleUser({ googleId, email, firstName, lastName, profilePicture, requestedRole, organizationName }) {
+async function resolveOrCreateGoogleUser({ googleId, email, firstName, lastName, profilePicture, requestedRole, organizationName, ipAddress = null, userAgent = null, allowNewUser = false }) {
   const normalizedEmail = email.trim().toLowerCase();
 
   // 1. First: Check if linked by provider_id
@@ -922,10 +929,10 @@ async function resolveOrCreateGoogleUser({ googleId, email, firstName, lastName,
       user.provider_id = googleId;
       user.email_verified = true;
     } else {
-      // 3. New user creation
+      // 3. New user creation (must be explicitly allowed via verified consent flow)
       isNewUser = true;
-      if (req.body?.termsAccepted !== true) {
-        return res.status(400).json({ error: 'Please tick the Terms of Service and Privacy Policy box to create your account with Google.' });
+      if (!allowNewUser) {
+        throw new Error('TERMS_ACCEPTANCE_REQUIRED');
       }
       const normalizedRole = (requestedRole || 'CANDIDATE').toUpperCase();
       let targetRole = 'CANDIDATE';
@@ -945,7 +952,7 @@ async function resolveOrCreateGoogleUser({ googleId, email, firstName, lastName,
         await client.query(
           `INSERT INTO consent_records (user_id, consent_type, granted, policy_version, ip_address, user_agent)
            VALUES ($1, 'terms_privacy', TRUE, '1.0', $2, $3)`,
-          [user.id, req.ip || null, (req.headers['user-agent'] || '').slice(0, 500) || null]
+          [user.id, ipAddress || null, String(userAgent || '').slice(0, 500) || null]
         );
 
         // Seed default notification preferences
@@ -1109,7 +1116,7 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
 
     const { email, sub: googleId, given_name: firstName, family_name: lastName, picture } = payload;
 
-    // 6. Resolve or create user with role
+    // 6. Resolve or create user with role (Google OAuth redirect requires consent acceptance for new accounts)
     const requestedRole = storedState.role || 'CANDIDATE';
     const { user, companyData, collegeData, isNewUser } = await resolveOrCreateGoogleUser({
       googleId,
@@ -1118,11 +1125,14 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
       lastName,
       profilePicture: picture,
       requestedRole,
+      ipAddress: req.ip || null,
+      userAgent: req.headers['user-agent'] || null,
+      allowNewUser: storedState.termsAccepted === true,
     });
 
-    // 7. Create GenuAI JWT session and deliver it solely via HttpOnly cookie
-    const token = signToken(user);
-    issueAuthCookies(res, req, token);
+    // 7. Create GenuAI JWT session (session-only cookie unless explicitly opted into rememberMe)
+    const token = signToken(user, { rememberMe: false });
+    issueAuthCookies(res, req, token, null, { rememberMe: false });
 
     // 8. Redirect user to frontend without tokens or PII in URL query parameters
     let targetPath = '/candidate';
@@ -1143,6 +1153,7 @@ router.get('/google/callback', loginLimiter, async (req, res) => {
     if (err.message === 'ACCOUNT_DISABLED') errMsg = 'This account has been disabled. Please contact support.';
     if (err.message === 'ADMIN_OAUTH_PROHIBITED') errMsg = 'Platform administrative accounts must authenticate via dedicated governance credentials.';
     if (err.message === 'GOOGLE_IDENTITY_MISMATCH') errMsg = 'This email is already associated with a different Google account.';
+    if (err.message === 'TERMS_ACCEPTANCE_REQUIRED') errMsg = 'Please switch to Create Account, agree to the Terms of Service & Privacy Policy, and then continue with Google.';
 
     return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent(errMsg)}`);
   }
@@ -1492,9 +1503,12 @@ if (process.env.NODE_ENV !== 'production') {
         lastName: lastName || 'User',
         requestedRole: role || 'CANDIDATE',
         organizationName,
+        ipAddress: req.ip || null,
+        userAgent: req.headers['user-agent'] || null,
+        allowNewUser: req.body?.termsAccepted === true,
       });
 
-      const token = signToken(user);
+      const token = signToken(user, { rememberMe: false });
       return sendAuthPayload(res, req, 200, {
         token,
         user: {

@@ -43,12 +43,14 @@ function isSecureRequest(req) {
   return xfProto.split(',')[0].trim() === 'https';
 }
 
-function formatSetCookie(name, value, { httpOnly = false, maxAgeSeconds = DEFAULT_MAX_AGE_SECONDS, secure = false } = {}) {
+function formatSetCookie(name, value, { httpOnly = false, maxAgeSeconds = DEFAULT_MAX_AGE_SECONDS, secure = false, persistent = true } = {}) {
   const parts = [
     `${name}=${encodeURIComponent(String(value || ''))}`,
     'Path=/',
-    `Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`,
   ];
+  if (persistent || maxAgeSeconds === 0) {
+    parts.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`);
+  }
   if (httpOnly) parts.push('HttpOnly');
   if (secure) {
     parts.push('Secure');
@@ -101,22 +103,25 @@ function getSessionTokenFromRequest(req) {
   return { token: null, source: null };
 }
 
-function issueAuthCookies(res, req, sessionToken, existingCsrf = null) {
+function issueAuthCookies(res, req, sessionToken, existingCsrf = null, { rememberMe = false } = {}) {
   const secure = isSecureRequest(req);
-  const maxAge = parseExpiresToSeconds(process.env.JWT_EXPIRES_IN);
+  const persistent = rememberMe === true;
+  const maxAge = persistent
+    ? parseExpiresToSeconds(process.env.JWT_EXPIRES_IN)
+    : parseExpiresToSeconds(process.env.SESSION_JWT_EXPIRES_IN || '12h');
   const cookies = getRequestCookies(req);
   const candidateCsrf = existingCsrf || cookies[CSRF_COOKIE];
   const csrfToken = isValidHexToken(candidateCsrf) ? candidateCsrf : generateCsrfToken();
 
   appendSetCookie(
     res,
-    formatSetCookie(SESSION_COOKIE, sessionToken, { httpOnly: true, maxAgeSeconds: maxAge, secure })
+    formatSetCookie(SESSION_COOKIE, sessionToken, { httpOnly: true, maxAgeSeconds: maxAge, secure, persistent })
   );
   appendSetCookie(
     res,
-    formatSetCookie(CSRF_COOKIE, csrfToken, { httpOnly: false, maxAgeSeconds: maxAge, secure })
+    formatSetCookie(CSRF_COOKIE, csrfToken, { httpOnly: false, maxAgeSeconds: maxAge, secure, persistent })
   );
-  return { csrfToken, maxAgeSeconds: maxAge };
+  return { csrfToken, maxAgeSeconds: maxAge, persistent };
 }
 
 function ensureCsrfCookie(res, req) {

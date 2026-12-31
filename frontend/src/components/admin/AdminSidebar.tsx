@@ -11,8 +11,13 @@ import {
   Users,
   Gavel,
   ShieldCheck,
+  Shield,
   ScrollText,
   Settings,
+  Bell,
+  Server,
+  Scale,
+  UserCheck,
   ChevronRight,
   LogOut,
   X,
@@ -42,6 +47,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
   const [counts, setCounts] = useState({
     pendingCompanies: 0,
     pendingVacancies: 0,
+    openAppeals: 0,
   });
 
   useEffect(() => {
@@ -53,6 +59,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
         setCounts({
           pendingCompanies: metrics.pendingCompanyVerifications || 0,
           pendingVacancies: metrics.vacanciesPendingReview || 0,
+          openAppeals: metrics.openAppeals || 0,
         });
       })
       .catch(() => {});
@@ -65,6 +72,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
       title: 'OVERVIEW',
       items: [
         { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+        { label: 'System Status', href: '/admin/system', icon: Server },
       ],
     },
     {
@@ -89,21 +97,32 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
           href: '/admin/verification/assessments',
           icon: ClipboardList,
         },
-],
+      ],
     },
     {
       title: 'OPERATIONS',
       items: [
         { label: 'Users', href: '/admin/users', icon: Users },
+        {
+          label: 'Verification Appeals',
+          href: '/admin/disputes',
+          icon: Gavel,
+          badge: counts.openAppeals > 0 ? counts.openAppeals : undefined,
+          badgeColor: 'warning',
+        },
         { label: 'Integrity Review', href: '/admin/integrity', icon: ShieldCheck },
-        { label: 'Duplicate Accounts', href: '/admin/duplicates', icon: Users },
+        { label: 'Privacy Requests', href: '/admin/moderation', icon: Scale },
+        { label: 'Duplicate Accounts', href: '/admin/duplicates', icon: UserCheck },
       ],
     },
     {
-      title: 'AUDIT & SECURITY',
+      title: 'SECURITY & GOVERNANCE',
       items: [
+        { label: 'Security & Sessions', href: '/admin/security', icon: Shield },
+        { label: 'Notifications', href: '/admin/notifications', icon: Bell },
         { label: 'Audit Trail', href: '/admin/audit', icon: ScrollText },
         { label: 'Consent Records', href: '/admin/consent', icon: ShieldCheck },
+        { label: 'Settings & Rules', href: '/admin/settings', icon: Settings },
       ],
     },
   ];
@@ -115,10 +134,10 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
 
   const getBadgeStyle = (color?: string) => {
     switch (color) {
-      case 'danger':  return { bg: '#fee2e2', text: '#991b1b', border: '#fecaca' };
-      case 'warning': return { bg: '#f1f5f9', text: '#92400e', border: '#e2e8f0' };
-      case 'gold':    return { bg: 'rgba(184, 134, 11, 0.15)', text: '#334155', border: 'rgba(184, 134, 11, 0.4)' };
-      default:        return { bg: '#f1f5f9', text: '#475569', border: '#e2e8f0' };
+      case 'danger':  return { bg: '#fef2f2', text: '#991b1b', border: '#fecaca' };
+      case 'warning': return { bg: '#fef3c7', text: '#854d0e', border: '#fde68a' };
+      case 'gold':    return { bg: '#fffbeb', text: '#854d0e', border: '#d4af37' };
+      default:        return { bg: '#fffdf7', text: '#78716c', border: '#e9e0c9' };
     }
   };
 
@@ -189,8 +208,8 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
         className="sidebar-workspace"
         style={{
           padding: '10px 18px',
-          background: '#fafaf9',
-          borderBottom: '1px solid var(--border)',
+          background: '#fffdf7',
+          borderBottom: '1px solid #e9e0c9',
           flexShrink: 0,
         }}
       >
@@ -302,11 +321,12 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
           <div
             style={{
-              width: 32,
-              height: 32,
+              width: 34,
+              height: 34,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#b8860b',
+              background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
+              border: '1px solid #d4af37',
+              color: '#854d0e',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

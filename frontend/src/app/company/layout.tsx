@@ -6,6 +6,16 @@ import Sidebar from '@/components/Sidebar';
 import Topbar from '@/components/Topbar';
 import { useAuth } from '@/contexts/AuthContext';
 
+const ADMIN_ROLES = new Set([
+  'PLATFORM_ADMIN',
+  'SUPER_ADMIN',
+  'VERIFICATION_ADMIN',
+  'SUPPORT_ADMIN',
+  'GENUAI_ADMIN',
+]);
+
+const CANDIDATE_ROLES = new Set(['CANDIDATE', 'APPLICANT', 'USER']);
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, company, isLoading } = useAuth();
   const router = useRouter();
@@ -15,50 +25,65 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isOnboarding = pathname?.includes('/onboarding');
   const isVerificationStatus = pathname?.includes('/verification-status');
 
-  const isAdmin = user ? ['PLATFORM_ADMIN', 'SUPER_ADMIN'].includes((user.role || '').toUpperCase()) : false;
-  const localDone = typeof window !== 'undefined' && user?.id ? localStorage.getItem(`genuai_onboarding_done_${user.id}`) === 'true' : false;
-  const onboardingSubmitted = isAdmin || isVerificationStatus || company?.onboardingSubmitted === true || localDone;
+  const roleUpper = (user?.role || '').toUpperCase();
+  const isAdmin = user ? ADMIN_ROLES.has(roleUpper) : false;
+  const isCandidate = user ? CANDIDATE_ROLES.has(roleUpper) : false;
+  const onboardingSubmitted = isAdmin || isVerificationStatus || company?.onboardingSubmitted === true;
 
   useEffect(() => {
-    if (!isLoading) {
-      if (!user) {
-        router.replace('/login?role=company');
-        return;
-      }
-      const role = (user.role || '').toUpperCase();
-      if (role === 'CANDIDATE' || role === 'APPLICANT') {
-        router.replace('/candidate');
-        return;
-      }
-      if (!isOnboarding && !onboardingSubmitted) {
-        router.replace('/company/onboarding');
-      }
+    if (isLoading) return;
+
+    if (!user) {
+      const next = pathname && pathname.startsWith('/company') ? `&next=${encodeURIComponent(pathname)}` : '';
+      router.replace(`/login?role=company${next}`);
+      return;
     }
-  }, [user, company, isLoading, router, isOnboarding, onboardingSubmitted]);
 
-  if (isOnboarding) {
-    return <>{children}</>;
-  }
+    if (isCandidate) {
+      router.replace('/candidate');
+      return;
+    }
 
-  if (isLoading || (user && !onboardingSubmitted)) {
+    if (!isOnboarding && !onboardingSubmitted) {
+      router.replace('/company/onboarding');
+    }
+  }, [user, isCandidate, isLoading, router, pathname, isOnboarding, onboardingSubmitted]);
+
+  if (isLoading || !user || isCandidate || (!isOnboarding && !onboardingSubmitted)) {
     return (
-      <div style={{
-        minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif',
-      }}>
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#fffdf7',
+          fontFamily: 'Inter, system-ui, sans-serif',
+        }}
+      >
         <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: 36, height: 36, borderRadius: '50%',
-            border: '3px solid #e2e8f0', borderTopColor: '#b8860b',
-            animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
-          }} />
-          <p style={{ color: '#64748b', fontSize: 13, fontWeight: 600 }}>Loading workspace…</p>
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              border: '3px solid #e9e0c9',
+              borderTopColor: '#b8860b',
+              animation: 'spin 0.8s linear infinite',
+              margin: '0 auto 12px',
+            }}
+          />
+          <p style={{ color: '#64748b', fontSize: 13, fontWeight: 600 }}>
+            Verifying company session…
+          </p>
         </div>
       </div>
     );
   }
 
-  if (!user) return null;
+  if (isOnboarding) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="app-layout">
@@ -76,7 +101,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       />
       <div className="main-content">
         <Topbar onToggleMobileSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)} />
-        <main className="dashboard-main-content page-content" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <main
+          className="dashboard-main-content page-content"
+          style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+        >
           {children}
         </main>
       </div>

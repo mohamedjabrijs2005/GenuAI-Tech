@@ -7,6 +7,7 @@ const { validateReschedule } = require('../config/rescheduleRules');
 const { CRITERIA, RECOMMENDATIONS, validateScorecard, computeOverall } = require('../config/scorecard');
 const { logAudit } = require('../services/auditService');
 const { buildInterviewIcs } = require('../utils/icsCalendar');
+const { buildInterviewPrepPacket } = require('../config/interviewPrep');
 const router = express.Router();
 router.use(authenticate, requireCompany);
 
@@ -188,6 +189,82 @@ router.get('/:id/ics', async (req, res) => {
   } catch (err) {
     console.error('Export interview ICS error:', err);
     return res.status(500).json({ error: 'Could not generate calendar invite' });
+  }
+});
+
+// GET /api/interviews/:id/prep-packet — Evidence-driven structured interview brief (blind-screening safe)
+router.get('/:id/prep-packet', async (req, res) => {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const { id } = req.params;
+    const intRes = await pool.query(
+      `SELECT i.id, i.application_id, i.scheduled_at, i.duration_mins, i.status, i.video_link,
+              a.candidate_id, a.role_id,
+              c.first_name AS candidate_first, c.last_name AS candidate_last,
+              cr.title AS vacancy_title,
+              EXISTS (SELECT 1 FROM targets rt WHERE rt.candidate_id = a.candidate_id AND rt.vacancy_id = a.role_id AND rt.recruiter_decision IN (${REVEAL_DECISIONS_SQL})) AS identity_revealed
+         FROM interviews i
+         JOIN applications a ON a.id = i.application_id
+         JOIN candidates c ON c.id = a.candidate_id
+         JOIN company_roles cr ON cr.id = a.role_id
+        WHERE i.id = $1 AND i.company_id = $2`,
+      [id, companyId]
+    );
+    const row = intRes.rows[0];
+    if (!row) return res.status(404).json({ error: 'Interview not found' });
+
+    const [reqRes, evRes, assessRes, scorecardRes] = await Promise.all([
+      pool.query(
+        `SELECT id, name, category, req_type, priority
+           FROM requirements
+          WHERE role_id = $1 AND company_id = $2
+          ORDER BY priority DESC, req_type DESC, name ASC`,
+        [row.role_id, companyId]
+      ),
+      pool.query(
+        `SELECT id, requirement_id, status, review_status, visibility, evidence_type, title, external_url
+           FROM evidence
+          WHERE application_id = $1 AND company_id = $2
+            AND COALESCE(visibility, 'SHARED') != 'PRIVATE'
+            AND COALESCE(review_status, 'SUBMITTED') != 'WITHDRAWN'`,
+        [row.application_id, companyId]
+      ),
+      pool.query(
+        `SELECT overall_score
+           FROM assessment_results
+          WHERE application_id = $1 AND company_id = $2 AND status = 'Completed'
+          ORDER BY completed_at DESC NULLS LAST LIMIT 1`,
+        [row.application_id, companyId]
+      ),
+      pool.query(
+        `SELECT overall, recommendation, submitted_at
+           FROM interview_scorecards s
+           JOIN interviews i ON i.id = s.interview_id
+          WHERE s.interview_id = $1 AND i.company_id = $2`,
+        [id, companyId]
+      ).catch(() => ({ rows: [] })),
+    ]);
+
+    const safe = redactRow(row, { revealed: row.identity_revealed });
+    const candidateDisplayName = safe.identity_revealed
+      ? `${safe.candidate_first || ''} ${safe.candidate_last || ''}`.trim() || safe.candidate_label
+      : safe.candidate_label;
+
+    const packet = buildInterviewPrepPacket({
+      interview: row,
+      candidateDisplayName,
+      identityRevealed: safe.identity_revealed,
+      vacancyTitle: row.vacancy_title,
+      requirements: reqRes.rows,
+      evidence: evRes.rows,
+      assessmentScore: assessRes.rows[0]?.overall_score ?? null,
+      scorecards: scorecardRes.rows,
+    });
+
+    return res.json(packet);
+  } catch (err) {
+    console.error('Interview prep packet error:', err);
+    return res.status(500).json({ error: 'Could not generate interview brief' });
   }
 });
 

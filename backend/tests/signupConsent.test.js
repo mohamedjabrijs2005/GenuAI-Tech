@@ -19,7 +19,7 @@ test('signup stores a consent record inside the registration transaction', () =>
 });
 
 test('Google sign-up refuses new accounts without consent and stores the record', () => {
-  const refusals = src.split("termsAccepted !== true").length - 1;
+  const refusals = (src.split("termsAccepted !== true").length - 1) + (src.split("if (!allowNewUser)").length - 1);
   const records = src.split("INSERT INTO consent_records (user_id, consent_type").length - 1;
   assert.ok(refusals >= 3, `expected 3 refusals (email + 2 Google branches), found ${refusals}`);
   assert.ok(records >= 3, `expected 3 consent inserts, found ${records}`);

@@ -25,6 +25,7 @@ router.get('/overview', async (req, res) => {
       pendingCompaniesRes,
       pendingVacanciesRes,
       recentAuditRes,
+      openAppealsRes,
     ] = await Promise.all([
       pool.query(`
         SELECT
@@ -92,11 +93,13 @@ router.get('/overview', async (req, res) => {
         ORDER BY al.created_at DESC
         LIMIT 15
       `),
+      pool.query(`SELECT COUNT(*)::int AS count FROM skill_verification_appeals WHERE status IN ('OPEN', 'UNDER_REVIEW')`).catch(() => ({ rows: [{ count: 0 }] })),
     ]);
 
     const compStats = companyCountsRes.rows[0] || {};
     const vacStats = vacancyCountsRes.rows[0] || {};
     const totalUsers = userCountRes.rows[0]?.total_users || 0;
+    const openAppeals = openAppealsRes.rows[0]?.count || 0;
 
     return res.json({
       metrics: {
@@ -112,6 +115,7 @@ router.get('/overview', async (req, res) => {
         vacanciesChangesRequested: vacStats.changes_requested_vacancies || 0,
         rejectedVacancies: vacStats.rejected_vacancies || 0,
         platformUsers: totalUsers,
+        openAppeals,
       },
       actionQueue: {
         pendingCompanies: pendingCompaniesRes.rows.map((c) => ({
@@ -773,10 +777,55 @@ router.get('/assessments', async (req, res) => {
 });
 
 // ============================================================
-// 12. GET /api/admin/disputes
+// 12. GET /api/admin/disputes — Live skill verification appeals queue
 // ============================================================
 router.get('/disputes', async (req, res) => {
-  return res.json({ disputes: [], moduleActive: false, message: 'Governance case module not yet active' });
+  try {
+    const result = await pool.query(
+      `SELECT sva.id,
+              sva.evidence_id,
+              sva.status,
+              sva.reason,
+              sva.supporting_url,
+              sva.resolution_note,
+              sva.created_at,
+              sva.resolved_at,
+              c.first_name AS candidate_first,
+              c.last_name AS candidate_last,
+              c.email AS candidate_email,
+              comp.name AS company_name,
+              ev.title AS evidence_title,
+              ev.review_status AS evidence_status
+         FROM skill_verification_appeals sva
+         JOIN candidates c ON c.id = sva.candidate_id
+         LEFT JOIN companies comp ON comp.id = sva.company_id
+         LEFT JOIN evidence ev ON ev.id = sva.evidence_id
+        ORDER BY CASE WHEN sva.status IN ('OPEN', 'UNDER_REVIEW') THEN 0 ELSE 1 END,
+                 sva.created_at DESC
+        LIMIT 100`
+    );
+
+    const disputes = result.rows.map((r) => ({
+      id: r.id,
+      evidenceId: r.evidence_id,
+      status: r.status,
+      reason: r.reason,
+      supportingUrl: r.supporting_url || null,
+      resolutionNote: r.resolution_note || null,
+      candidateName: `${r.candidate_first || ''} ${r.candidate_last || ''}`.trim() || r.candidate_email || 'Candidate',
+      candidateEmail: r.candidate_email || '',
+      companyName: r.company_name || 'Unassigned',
+      evidenceTitle: r.evidence_title || 'Skill Evidence',
+      evidenceStatus: r.evidence_status || 'PENDING',
+      createdAt: r.created_at ? new Date(r.created_at).toISOString() : null,
+      resolvedAt: r.resolved_at ? new Date(r.resolved_at).toISOString() : null,
+    }));
+
+    return res.json({ disputes, moduleActive: true });
+  } catch (err) {
+    console.error('Admin disputes (appeals) error:', err);
+    return res.status(500).json({ error: 'Failed to load verification appeals' });
+  }
 });
 
 // ============================================================

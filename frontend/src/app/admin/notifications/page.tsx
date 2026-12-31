@@ -75,9 +75,9 @@ export default function AdminNotificationsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <PageHeader
-        title="Admin Notification Center"
+        title="Notifications & Broadcasts"
         subtitle="Monitor live governance queues, email worker health, and send in-app platform announcements."
         action={
           <button
@@ -85,9 +85,9 @@ export default function AdminNotificationsPage() {
             onClick={load}
             disabled={loading}
             className="btn btn-secondary"
-            style={{ borderColor: '#e9e0c9', background: '#ffffff', color: '#854d0e' }}
+            style={{ borderColor: '#e9e0c9', background: '#ffffff', color: '#854d0e', display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            <RefreshCw size={14} /> Refresh
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
         }
       />
@@ -110,42 +110,49 @@ export default function AdminNotificationsPage() {
         </div>
       )}
 
+      {loading && !data && (
+        <div className="card" style={{ textAlign: 'center', color: '#854d0e', padding: 44 }}>
+          <div className="spinner" style={{ margin: '0 auto 10px' }} />
+          Loading notification center…
+        </div>
+      )}
+
       {data && (
         <>
           <div className="grid-4">
-            <Link href="/admin/verification/companies" className="card" style={{ borderTop: '3px solid #b8860b', textDecoration: 'none' }}>
+            <Link href="/admin/verification/companies" className="card" style={{ borderTop: '3px solid #b8860b', padding: '18px 20px', textDecoration: 'none' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase' }}>Companies Pending</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Companies Pending</span>
                 <Building2 size={16} color="#b8860b" />
               </div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8 }}>{data.queues.pendingCompanies}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>{data.queues.pendingCompanies}</div>
               <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>Open verification queue →</div>
             </Link>
 
-            <Link href="/admin/disputes" className="card" style={{ borderTop: '3px solid #d4af37', textDecoration: 'none' }}>
+            <Link href="/admin/disputes" className="card" style={{ borderTop: '3px solid #d4af37', padding: '18px 20px', textDecoration: 'none' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase' }}>Open Appeals</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Open Appeals</span>
                 <FileCheck2 size={16} color="#b8860b" />
               </div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8 }}>{data.queues.openAppeals}</div>
-              <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>Review disputes →</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>{data.queues.openAppeals}</div>
+              <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>Open appeals queue →</div>
             </Link>
 
-            <Link href="/admin/moderation" className="card" style={{ borderTop: '3px solid #b8860b', textDecoration: 'none' }}>
+            <Link href="/admin/moderation" className="card" style={{ borderTop: '3px solid #b8860b', padding: '18px 20px', textDecoration: 'none' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase' }}>Privacy Requests</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Privacy Requests</span>
                 <ShieldAlert size={16} color="#b8860b" />
               </div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8 }}>{data.queues.pendingPrivacyRequests}</div>
-              <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>Moderate requests →</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>{data.queues.pendingPrivacyRequests}</div>
+              <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>Review requests →</div>
             </Link>
 
-            <div className="card" style={{ borderTop: '3px solid #d4af37' }}>
+            <div className="card" style={{ borderTop: '3px solid #d4af37', padding: '18px 20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase' }}>Email Queue</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Email Jobs</span>
                 <Mail size={16} color="#b8860b" />
               </div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8 }}>{data.queues.emailQueue.pending}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>{data.queues.emailQueue.pending}</div>
               <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>
                 {data.queues.emailQueue.sent} sent · {data.queues.emailQueue.failed} failed
               </div>
@@ -153,15 +160,15 @@ export default function AdminNotificationsPage() {
           </div>
 
           <div className="grid-2">
-            <div className="card">
-              <div className="card-header">
+            <div className="card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="card-header" style={{ marginBottom: 0 }}>
                 <div>
                   <h2 className="card-title">Send Platform Announcement</h2>
                   <p className="card-subtitle">Creates in-app notifications for active users and records an audit trail</p>
                 </div>
                 <Send size={18} color="#b8860b" />
               </div>
-              <form onSubmit={handleBroadcast} className="space-y-3">
+              <form onSubmit={handleBroadcast} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
                   <label className="form-label">Audience</label>
                   <select
@@ -171,7 +178,7 @@ export default function AdminNotificationsPage() {
                   >
                     <option value="COMPANIES">Companies (active members)</option>
                     <option value="CANDIDATES">Candidates</option>
-                    <option value="ALL">All Users (Companies & Candidates)</option>
+                    <option value="ALL">All Users (Companies &amp; Candidates)</option>
                   </select>
                 </div>
                 <div>
@@ -201,15 +208,15 @@ export default function AdminNotificationsPage() {
                   type="submit"
                   disabled={sending || !title.trim() || !message.trim()}
                   className="btn btn-gold"
-                  style={{ width: '100%' }}
+                  style={{ width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 }}
                 >
                   <Send size={14} /> {sending ? 'Sending…' : 'Send Announcement'}
                 </button>
               </form>
             </div>
 
-            <div className="card">
-              <div className="card-header">
+            <div className="card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="card-header" style={{ marginBottom: 0 }}>
                 <div>
                   <h2 className="card-title">Recent Platform Notifications</h2>
                   <p className="card-subtitle">Latest 20 notifications dispatched to company workspaces</p>
@@ -217,20 +224,20 @@ export default function AdminNotificationsPage() {
                 <Bell size={18} color="#b8860b" />
               </div>
               {data.recentNotifications.length === 0 ? (
-                <div className="empty-state">
+                <div className="empty-state" style={{ padding: '32px 20px' }}>
                   <div className="empty-title">No notifications sent yet</div>
                   <div className="empty-desc">Use the announcement form to send your first update.</div>
                 </div>
               ) : (
-                <div className="space-y-3" style={{ maxHeight: 360, overflowY: 'auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 380, overflowY: 'auto' }}>
                   {data.recentNotifications.map((n) => (
-                    <div key={n.id} style={{ padding: 12, borderRadius: 10, border: '1px solid #e9e0c9', background: '#fffdf7' }}>
+                    <div key={n.id} style={{ padding: '12px 14px', borderRadius: 10, border: '1px solid #e9e0c9', background: '#fffdf7' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                         <span style={{ fontSize: 13, fontWeight: 700, color: '#1c1917' }}>{n.title}</span>
                         <span className="badge badge-gold">{n.type}</span>
                       </div>
-                      <p style={{ fontSize: 12.5, color: '#44403c', marginTop: 4 }}>{n.message}</p>
-                      <div style={{ fontSize: 11, color: '#78716c', marginTop: 4 }}>{new Date(n.created_at).toLocaleString()}</div>
+                      <p style={{ fontSize: 12.5, color: '#44403c', marginTop: 5, lineHeight: 1.45 }}>{n.message}</p>
+                      <div style={{ fontSize: 11, color: '#78716c', marginTop: 5 }}>{new Date(n.created_at).toLocaleString()}</div>
                     </div>
                   ))}
                 </div>
@@ -238,12 +245,6 @@ export default function AdminNotificationsPage() {
             </div>
           </div>
         </>
-      )}
-
-      {loading && !data && (
-        <div className="card" style={{ textAlign: 'center', color: '#854d0e', padding: 40 }}>
-          Loading notification center…
-        </div>
       )}
     </div>
   );

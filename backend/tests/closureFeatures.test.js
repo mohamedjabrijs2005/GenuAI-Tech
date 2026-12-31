@@ -391,4 +391,36 @@ describe('Interview, Evidence Signals & Admin Closure Routes', () => {
     assert.equal(res.body.companySent, 4);
     assert.equal(res.body.deliveredCount, 4);
   });
+
+  it('GET /api/admin/disputes returns live skill_verification_appeals rows', async () => {
+    pool.query = async (sql) => {
+      assert.match(sql, /FROM skill_verification_appeals/);
+      return {
+        rows: [{
+          id: 'appeal-1',
+          evidence_id: 'ev-1',
+          status: 'OPEN',
+          reason: 'Added production commit history',
+          supporting_url: 'https://github.com/acme/repo',
+          resolution_note: null,
+          candidate_first: 'Maya',
+          candidate_last: 'Patel',
+          candidate_email: 'maya@example.com',
+          company_name: 'Acme Corp',
+          evidence_title: 'Backend API',
+          evidence_status: 'REJECTED',
+          created_at: new Date('2026-12-30T10:00:00Z'),
+          resolved_at: null,
+        }],
+      };
+    };
+    const handler = findRouteHandler(adminRouter, 'get', '/disputes');
+    const res = makeMockRes();
+    await handler(makeAdminReq(), res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.moduleActive, true);
+    assert.equal(res.body.disputes.length, 1);
+    assert.equal(res.body.disputes[0].candidateName, 'Maya Patel');
+    assert.equal(res.body.disputes[0].companyName, 'Acme Corp');
+  });
 });

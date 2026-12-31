@@ -7,11 +7,12 @@ import {
   User, CheckCircle2, AlertCircle, Clock, Shield,
   FileCheck, BookOpen, Cpu, ArrowLeft, ExternalLink,
   GraduationCap, Briefcase, Mail, Phone, MapPin,
-  Calendar, Check, X, Send, AlertTriangle, Sparkles, MessageSquare
+  Calendar, Check, X, Send, AlertTriangle, Sparkles, MessageSquare, EyeOff
 } from 'lucide-react';
 import api from '@/lib/api';
 import { allowedNext } from '@/lib/decisionFlow';
 import toast from 'react-hot-toast';
+import EvidenceSignalBadge from '@/components/features/EvidenceSignalBadge';
 
 export default function RecruiterCandidateReviewPage() {
   const params = useParams() as { id: string; candidateId: string };
@@ -45,8 +46,8 @@ export default function RecruiterCandidateReviewPage() {
 
   const handleDecision = async (decision: string) => {
     if (decision === 'REJECTED' && !notes.trim()) {
-      const proceed = window.confirm('Are you sure you want to reject without adding notes?');
-      if (!proceed) return;
+      toast.error('Please add a brief note before rejecting this candidate.');
+      return;
     }
 
     setDeciding(true);
@@ -105,16 +106,22 @@ export default function RecruiterCandidateReviewPage() {
   const educationList = Array.isArray(candidate.education) ? candidate.education : [];
   const currentDecision = target.recruiter_decision || target.target_status || 'PENDING_REVIEW';
   const nextDecisions = allowedNext(currentDecision);
+  const identityRevealed = candidate.identity_revealed === true || target.identity_revealed === true;
+  const candidateDisplayName =
+    identityRevealed && (candidate.first_name || candidate.last_name)
+      ? `${candidate.first_name || ''} ${candidate.last_name || ''}`.trim()
+      : (candidate.candidate_label || target.candidate_label || 'Candidate');
 
   const decisionBadges: Record<string, { bg: string; color: string }> = {
-    SHORTLISTED: { bg: '#fffdf5', color: '#78350f' },
-    REQUEST_MORE_EVIDENCE: { bg: '#fff7ed', color: '#c2410c' },
-    INTERVIEW_SCHEDULED: { bg: '#eff6ff', color: '#1e40af' },
-    INTERVIEWED: { bg: '#f5f3ff', color: '#6b21a8' },
-    OFFERED: { bg: '#f8fafc', color: '#334155' },
-    HIRED: { bg: '#fef9c3', color: '#854d0e' },
-    REJECTED: { bg: '#fef2f2', color: '#991b1b' },
-    PENDING_REVIEW: { bg: '#f1f5f9', color: '#475569' },
+    SHORTLISTED: { bg: '#fffbeb', color: '#854d0e' },
+    REQUEST_MORE_EVIDENCE: { bg: '#fffdf7', color: '#92400e' },
+    ON_HOLD: { bg: '#fffdf7', color: '#92400e' },
+    INTERVIEW_SCHEDULED: { bg: '#fffbeb', color: '#854d0e' },
+    INTERVIEWED: { bg: '#fef3c7', color: '#854d0e' },
+    OFFERED: { bg: '#fef3c7', color: '#854d0e' },
+    HIRED: { bg: '#fef3c7', color: '#854d0e' },
+    REJECTED: { bg: '#fef2f2', color: '#b91c1c' },
+    PENDING_REVIEW: { bg: '#f8fafc', color: '#475569' },
   };
   const dBadge = decisionBadges[currentDecision] || decisionBadges.PENDING_REVIEW;
 
@@ -142,13 +149,22 @@ export default function RecruiterCandidateReviewPage() {
                 {currentDecision.replace(/_/g, ' ')}
               </span>
             </div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '2px 0 6px', color: 'var(--text-primary)' }}>
-              {candidate.first_name} {candidate.last_name}
+            <h1 style={{ fontSize: 24, fontWeight: 800, margin: '2px 0 6px', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              {!identityRevealed && <EyeOff size={18} style={{ color: '#b8860b' }} />}
+              <span>{candidateDisplayName}</span>
             </h1>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: '#64748b' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Mail size={13} /> {candidate.email}</span>
-              {candidate.phone && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={13} /> {candidate.phone}</span>}
-              {candidate.location && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={13} /> {candidate.location}</span>}
+              {identityRevealed ? (
+                <>
+                  {candidate.email && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Mail size={13} /> {candidate.email}</span>}
+                  {candidate.phone && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Phone size={13} /> {candidate.phone}</span>}
+                  {candidate.location && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={13} /> {candidate.location}</span>}
+                </>
+              ) : (
+                <span style={{ color: '#92400e', fontWeight: 600 }}>
+                  Identity details hidden until shortlisted
+                </span>
+              )}
               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Briefcase size={13} /> Target: {vacancy.title}</span>
             </div>
           </div>
@@ -171,7 +187,7 @@ export default function RecruiterCandidateReviewPage() {
         {/* Academic Record */}
         <div className="card" style={{ padding: '20px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <GraduationCap size={18} color="#2563eb" />
+            <GraduationCap size={18} color="#b8860b" />
             <h2 style={{ fontSize: 14, fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Academic Record
             </h2>
@@ -207,7 +223,7 @@ export default function RecruiterCandidateReviewPage() {
         {/* Assessment & Practice Summary */}
         <div className="card" style={{ padding: '20px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-            <FileCheck size={18} color="#7c3aed" />
+            <FileCheck size={18} color="#b8860b" />
             <h2 style={{ fontSize: 14, fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Assessment & Practice Results
             </h2>
@@ -356,6 +372,7 @@ export default function RecruiterCandidateReviewPage() {
                       )}
                     </div>
                   </div>
+                  {ev.id && <EvidenceSignalBadge evidenceId={ev.id} />}
                 </div>
               );
             })}

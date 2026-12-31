@@ -48,7 +48,7 @@ const PERSONA_CONFIG: Record<UserPersona, PersonaConfig> = {
     emailLabel: 'Admin Email',
     emailPlaceholder: 'admin@genuai.io',
     submitText: 'Enter Governance Console',
-    allowRegister: true,
+    allowRegister: false,
   },
 };
 
@@ -65,7 +65,8 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedTerms, setAgreedTerms] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [nextPath, setNextPath] = useState<string | null>(null);
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
@@ -87,11 +88,18 @@ export default function AuthPage() {
       const errorParam = params.get('error');
       const oauthStatus = params.get('oauth');
       const targetParam = params.get('target');
+      const nextParam = params.get('next');
 
-      if (modeParam === 'register') setIsLogin(false);
+      if (modeParam === 'register' && roleParam !== 'admin') setIsLogin(false);
       if (roleParam === 'candidate') setPersona('candidate');
       else if (roleParam === 'company') setPersona('company');
-      else if (roleParam === 'admin') setPersona('admin');
+      else if (roleParam === 'admin') {
+        setPersona('admin');
+        setIsLogin(true);
+      }
+      if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') && !nextParam.includes('\\')) {
+        setNextPath(nextParam);
+      }
 
       if (errorParam) {
         setError(errorParam);
@@ -124,6 +132,9 @@ export default function AuthPage() {
 
   const handlePersonaChange = (p: UserPersona) => {
     setPersona(p);
+    if (!PERSONA_CONFIG[p].allowRegister) {
+      setIsLogin(true);
+    }
     setError('');
   };
 
@@ -170,7 +181,7 @@ export default function AuthPage() {
     setEmailError('');
     try {
       if (isLogin) {
-        await login(form.email.trim().toLowerCase(), form.password, persona);
+        await login(form.email.trim().toLowerCase(), form.password, persona, rememberMe, nextPath);
       } else {
         const nameParts = form.name.trim().split(' ');
         const firstName = nameParts[0] || 'User';
@@ -268,11 +279,10 @@ export default function AuthPage() {
                   localStorage.removeItem('genuai_token');
                 } catch (_) {}
                 setCsrfToken(res.data.csrfToken || null);
-                localStorage.setItem('genuai_user', JSON.stringify(res.data.user));
-                if (res.data.company) localStorage.setItem('genuai_company', JSON.stringify(res.data.company));
                 await refreshAuth();
                 toast.success('Signed in with Google!');
-                router.push(res.data.user?.role === 'COMPANY_OWNER' ? '/company' : '/candidate');
+                const r = String(res.data.user?.role || '').toUpperCase();
+                router.push(r === 'COMPANY_OWNER' || r === 'COMPANY' ? '/company' : '/candidate');
               }
             } catch (err: any) {
               toast.error(err.response?.data?.error || 'Google authentication failed.');
@@ -290,7 +300,8 @@ export default function AuthPage() {
 
     // Default OAuth 2.0 redirect flow via GET /api/auth/google
     const apiBase = getApiBaseUrl();
-    const authUrl = `${apiBase}/auth/google?role=${selectedRole}&returnTo=/login`;
+    const consentQuery = !isLogin && agreedTerms ? '&termsAccepted=true' : '';
+    const authUrl = `${apiBase}/auth/google?role=${selectedRole}&returnTo=/login${consentQuery}`;
     window.location.href = authUrl;
   };
 
@@ -701,7 +712,7 @@ export default function AuthPage() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 style={{ accentColor: '#b8860b', width: 14, height: 14 }}
               />
-              Stay signed in to GenuAI
+              Stay signed in on this device (7 days)
             </label>
           )}
 

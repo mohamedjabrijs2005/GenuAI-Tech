@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { Shield, Lock, KeyRound, RefreshCw, Users, CheckCircle2, AlertCircle, LogOut } from 'lucide-react';
+import Link from 'next/link';
+import { Shield, Lock, KeyRound, RefreshCw, Users, CheckCircle2, AlertCircle, LogOut, ArrowUpRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/PageHeader';
 import api from '@/lib/api';
@@ -88,7 +89,7 @@ export default function AdminSecurityPage() {
     : [];
 
   return (
-    <div className="space-y-6">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
       <PageHeader
         title="Security & Session Controls"
         subtitle="Inspect active security posture, review recent governance events, and revoke user sessions instantly."
@@ -98,9 +99,9 @@ export default function AdminSecurityPage() {
             onClick={load}
             disabled={loading}
             className="btn btn-secondary"
-            style={{ borderColor: '#e9e0c9', background: '#ffffff', color: '#854d0e' }}
+            style={{ borderColor: '#e9e0c9', background: '#ffffff', color: '#854d0e', display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            <RefreshCw size={14} /> Refresh
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
         }
       />
@@ -123,41 +124,48 @@ export default function AdminSecurityPage() {
         </div>
       )}
 
+      {loading && !data && (
+        <div className="card" style={{ textAlign: 'center', color: '#854d0e', padding: 44 }}>
+          <div className="spinner" style={{ margin: '0 auto 10px' }} />
+          Loading security overview…
+        </div>
+      )}
+
       {data && (
         <>
           <div className="grid-4">
-            <div className="card" style={{ borderTop: '3px solid #b8860b' }}>
+            <div className="card" style={{ borderTop: '3px solid #b8860b', padding: '18px 20px' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Total Accounts</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 6 }}>{data.users.total_users}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>{data.users.total_users}</div>
               <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>{data.users.verified_users} verified email</div>
             </div>
-            <div className="card" style={{ borderTop: '3px solid #d4af37' }}>
+            <div className="card" style={{ borderTop: '3px solid #d4af37', padding: '18px 20px' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Active Users</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 6 }}>{data.users.active_users}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>{data.users.active_users}</div>
               <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>{data.users.disabled_users} disabled</div>
             </div>
-            <div className="card" style={{ borderTop: '3px solid #b8860b' }}>
+            <div className="card" style={{ borderTop: '3px solid #b8860b', padding: '18px 20px' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Schema Ledger</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 6 }}>v{data.posture.latestMigrationVersion}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: '#1c1917', marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>v{data.posture.latestMigrationVersion}</div>
               <div style={{ fontSize: 12, color: '#78716c', marginTop: 4 }}>{data.posture.migrationCount} recorded migrations</div>
             </div>
-            <div className="card" style={{ borderTop: '3px solid #d4af37' }}>
+            <div className="card" style={{ borderTop: '3px solid #d4af37', padding: '18px 20px' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#854d0e', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Environment</div>
               <div style={{ fontSize: 22, fontWeight: 800, color: '#854d0e', marginTop: 8, textTransform: 'capitalize' }}>{data.posture.nodeEnv}</div>
-              <div style={{ fontSize: 12, color: '#78716c', marginTop: 6 }}>RBAC & tenant isolation active</div>
+              <div style={{ fontSize: 12, color: '#78716c', marginTop: 6 }}>RBAC &amp; tenant isolation active</div>
             </div>
           </div>
 
           <div className="grid-2">
-            <div className="card">
-              <div className="card-header">
+            <div className="card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="card-header" style={{ marginBottom: 0 }}>
                 <div>
                   <h2 className="card-title">Active Security Controls</h2>
                   <p className="card-subtitle">Verified server-side protections enforced on every request</p>
                 </div>
                 <Shield size={18} color="#b8860b" />
               </div>
-              <div className="space-y-3">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {controls.map((c) => {
                   const Icon = c.icon;
                   return (
@@ -167,7 +175,8 @@ export default function AdminSecurityPage() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        padding: '10px 14px',
+                        gap: 12,
+                        padding: '11px 14px',
                         borderRadius: 10,
                         border: '1px solid #e9e0c9',
                         background: c.active ? '#fffbeb' : '#fef2f2',
@@ -179,10 +188,11 @@ export default function AdminSecurityPage() {
                       </span>
                       <span
                         style={{
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: 700,
                           padding: '3px 9px',
                           borderRadius: 99,
+                          letterSpacing: '0.04em',
                           background: c.active ? '#fef3c7' : '#fee2e2',
                           color: c.active ? '#854d0e' : '#991b1b',
                           border: `1px solid ${c.active ? '#fde68a' : '#fecaca'}`,
@@ -196,17 +206,22 @@ export default function AdminSecurityPage() {
               </div>
             </div>
 
-            <div className="card">
-              <div className="card-header">
+            <div className="card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="card-header" style={{ marginBottom: 0 }}>
                 <div>
                   <h2 className="card-title">Force-Revoke User Sessions</h2>
                   <p className="card-subtitle">Increments the user&apos;s token version to immediately sign them out everywhere</p>
                 </div>
                 <LogOut size={18} color="#b8860b" />
               </div>
-              <form onSubmit={handleRevoke} className="space-y-3">
+              <form onSubmit={handleRevoke} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div>
-                  <label className="form-label">User UUID</label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                    <label className="form-label" style={{ marginBottom: 0 }}>User UUID</label>
+                    <Link href="/admin/users" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11.5, fontWeight: 600, color: '#854d0e', textDecoration: 'none' }}>
+                      Browse users <ArrowUpRight size={12} />
+                    </Link>
+                  </div>
                   <input
                     type="text"
                     placeholder="e.g. 11111111-1111-4111-8111-111111111111"
@@ -231,7 +246,7 @@ export default function AdminSecurityPage() {
                   type="submit"
                   disabled={revoking || !targetUserId.trim()}
                   className="btn btn-gold"
-                  style={{ width: '100%' }}
+                  style={{ width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 2 }}
                 >
                   <Users size={15} /> {revoking ? 'Revoking Sessions…' : 'Revoke All Active Sessions'}
                 </button>
@@ -239,15 +254,15 @@ export default function AdminSecurityPage() {
             </div>
           </div>
 
-          <div className="card">
-            <div className="card-header">
+          <div className="card" style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="card-header" style={{ marginBottom: 0 }}>
               <div>
-                <h2 className="card-title">Recent Security & Governance Events</h2>
+                <h2 className="card-title">Recent Security &amp; Governance Events</h2>
                 <p className="card-subtitle">Latest 40 recorded logins, revocations, approvals, and broadcasts</p>
               </div>
             </div>
             {data.recentEvents.length === 0 ? (
-              <div className="empty-state">
+              <div className="empty-state" style={{ padding: '32px 20px' }}>
                 <div className="empty-title">No security events recorded yet</div>
                 <div className="empty-desc">Actions like sign-ins, session revocations, and company reviews appear here automatically.</div>
               </div>
@@ -281,12 +296,6 @@ export default function AdminSecurityPage() {
             )}
           </div>
         </>
-      )}
-
-      {loading && !data && (
-        <div className="card" style={{ textAlign: 'center', color: '#854d0e', padding: 40 }}>
-          Loading security overview…
-        </div>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
+import ProcessIntegrityPanel from '@/components/features/ProcessIntegrityPanel';
 
 // ─── Empty fallback overview data ─────────────────────────────────────
 const EMPTY_OVERVIEW = {
@@ -363,6 +364,7 @@ export default function ReportsPage() {
               Review Signals <ChevronRight size={14} />
             </Link>
           </div>
+          <ProcessIntegrityPanel />
         </div>
       )}
 

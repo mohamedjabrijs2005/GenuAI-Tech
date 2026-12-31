@@ -23,7 +23,7 @@ interface MetricData {
   pendingCompanyVerifications: number;
   vacanciesPendingReview: number;
   publishedVacancies: number;
-  openGovernanceCases?: number | null;
+  openAppeals?: number;
 }
 
 interface ActionQueueCompany {
@@ -234,19 +234,19 @@ export default function AdminOverviewPage() {
           </div>
         </Link>
 
-        {/* Card 4: Open Governance Cases */}
-        <div className="stat-card" style={{ borderTop: '3px solid #64748b' }}>
-          <div className="stat-icon" style={{ background: '#f1f5f9', color: '#475569' }}>
-            <ShieldAlert size={20} />
+        {/* Card 4: Open Verification Appeals */}
+        <Link href="/admin/disputes" style={{ textDecoration: 'none' }}>
+          <div className="stat-card" style={{ borderTop: '3px solid #d4af37', cursor: 'pointer' }}>
+            <div className="stat-icon" style={{ background: '#fffbeb', color: '#854d0e', border: '1px solid #fde68a' }}>
+              <ShieldAlert size={20} />
+            </div>
+            <div className="stat-label">Open Verification Appeals</div>
+            <div className="stat-value">
+              {loading ? '…' : (metrics?.openAppeals ?? 0)}
+            </div>
+            <div className="stat-sub">Candidate evidence appeals awaiting review</div>
           </div>
-          <div className="stat-label">Open Governance Cases</div>
-          <div className="stat-value" style={{ fontSize: '24px', color: '#64748b', marginTop: '4px' }}>
-            —
-          </div>
-          <div className="stat-sub" style={{ color: '#64748b', fontWeight: 600 }}>
-            Governance case module not yet active
-          </div>
-        </div>
+        </Link>
       </div>
 
       {/* Prominent Action Required Section */}
