@@ -33,8 +33,8 @@ interface BlockingRequirement {
 const CHECKLIST_STATUS_STYLE: Record<string, { bg: string; color: string; border: string; label: string }> = {
   draft: { bg: '#f1f5f9', color: '#334155', border: '#cbd5e1', label: 'Draft' },
   ai_generated: { bg: '#f8fafc', color: '#334155', border: '#e2e8f0', label: 'Rules-Generated (Needs HR Approval)' },
-  approved: { bg: '#ecfdf5', color: '#065f46', border: '#a7f3d0', label: 'HR Approved' },
-  locked: { bg: '#f0fdfa', color: '#115e59', border: '#99f6e4', label: 'Locked for Candidates' },
+  approved: { bg: '#fffbeb', color: '#78350f', border: '#fde68a', label: 'HR Approved' },
+  locked: { bg: '#fffbeb', color: '#854d0e', border: '#fde68a', label: 'Locked for Candidates' },
 };
 
 export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
@@ -243,7 +243,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
               onClick={handleLock}
               disabled={busy !== null}
               className="btn btn-sm"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#0f766e', color: '#ffffff', border: 'none', fontWeight: 700 }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#b8860b', color: '#ffffff', border: 'none', fontWeight: 700 }}
             >
               <Lock size={14} />
               <span>{busy === 'lock' ? 'Locking...' : 'Lock Checklist'}</span>
@@ -352,7 +352,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
       {/* Checklist Items */}
       {items.length === 0 ? (
         <div className="card" style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>
-          <ShieldCheck size={28} style={{ margin: '0 auto 10px', color: '#0f766e' }} />
+          <ShieldCheck size={28} style={{ margin: '0 auto 10px', color: '#b8860b' }} />
           <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>No skill checklist defined yet</div>
           <div style={{ fontSize: 13 }}>Click <strong>Generate Rules Checklist</strong> above or add skills manually.</div>
         </div>
@@ -366,7 +366,7 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
                 className="card"
                 style={{
                   padding: 16,
-                  borderLeft: `4px solid ${isLocked ? '#0f766e' : isMust ? '#0f766e' : '#94a3b8'}`,
+                  borderLeft: `4px solid ${isLocked ? '#b8860b' : isMust ? '#b8860b' : '#94a3b8'}`,
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'flex-start',
@@ -410,9 +410,9 @@ export function VacancyChecklistPanel({ vacancyId }: { vacancyId: string }) {
                           fontWeight: 700,
                           padding: '2px 7px',
                           borderRadius: 4,
-                          background: '#ecfdf5',
-                          color: '#065f46',
-                          border: '1px solid #a7f3d0',
+                          background: '#fffbeb',
+                          color: '#78350f',
+                          border: '1px solid #fde68a',
                         }}
                       >
                         Mapped: {item.skill_key}

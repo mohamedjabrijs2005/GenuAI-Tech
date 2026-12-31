@@ -44,7 +44,7 @@ export default function CandidateActivityPage() {
 
   const getActivityIcon = (action: string) => {
     if (action.includes('TARGET')) return <Target size={16} style={{ color: '#334155' }} />;
-    if (action.includes('EVIDENCE')) return <FileCheck size={16} style={{ color: '#059669' }} />;
+    if (action.includes('EVIDENCE')) return <FileCheck size={16} style={{ color: '#a16207' }} />;
     if (action.includes('INTERVIEW')) return <Calendar size={16} style={{ color: '#2563eb' }} />;
     return <User size={16} style={{ color: 'var(--primary)' }} />;
   };

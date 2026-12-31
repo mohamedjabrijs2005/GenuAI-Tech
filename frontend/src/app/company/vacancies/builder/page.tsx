@@ -160,7 +160,7 @@ function Stepper({ current, onGoTo }: { current: number; onGoTo: (s: number) => 
                   fontSize: 10.5,
                   fontWeight: 800,
                   flexShrink: 0,
-                  background: active ? '#b45309' : done ? '#059669' : '#e2e8f0',
+                  background: active ? '#b45309' : done ? '#a16207' : '#e2e8f0',
                   color: active || done ? '#ffffff' : '#64748b',
                 }}
               >
@@ -940,7 +940,7 @@ function VacancyBuilderContent() {
                   </span>
                 )}
                 {reqSaveStatus === 'saved' && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                     <CheckCircle2 size={11} /> Saved
                   </span>
                 )}
@@ -1476,8 +1476,8 @@ function VacancyBuilderContent() {
       {/* ─── STEP 5: Confirmation ────────────────────────────── */}
       {step === 5 && (
         <div className="card text-center py-10 px-5 sm:px-8">
-          <div className="w-14 h-14 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-4">
-            <CheckCircle2 size={30} className="text-emerald-600" />
+          <div className="w-14 h-14 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 size={30} className="text-amber-700" />
           </div>
           <h2 className="text-xl font-extrabold text-slate-900 mb-2">Vacancy Submitted!</h2>
           <div className="mb-3 flex justify-center">

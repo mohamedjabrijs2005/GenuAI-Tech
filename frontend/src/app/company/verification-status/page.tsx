@@ -124,8 +124,8 @@ export default function VerificationStatusPage() {
             width: 52,
             height: 52,
             borderRadius: 12,
-            background: isApproved ? '#dcfce7' : isChangesRequested ? '#fef2f2' : '#f1f5f9',
-            color: isApproved ? '#059669' : isChangesRequested ? '#b91c1c' : '#b45309',
+            background: isApproved ? '#fef9c3' : isChangesRequested ? '#fef2f2' : '#f1f5f9',
+            color: isApproved ? '#a16207' : isChangesRequested ? '#b91c1c' : '#b45309',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -146,8 +146,8 @@ export default function VerificationStatusPage() {
                 borderRadius: 99,
                 fontSize: 11.5,
                 fontWeight: 800,
-                background: isApproved ? '#dcfce7' : isChangesRequested ? '#fee2e2' : '#f1f5f9',
-                color: isApproved ? '#059669' : isChangesRequested ? '#991b1b' : '#92400e',
+                background: isApproved ? '#fef9c3' : isChangesRequested ? '#fee2e2' : '#f1f5f9',
+                color: isApproved ? '#a16207' : isChangesRequested ? '#991b1b' : '#92400e',
               }}>
                 {rawStatus.replace(/_/g, ' ')}
               </span>
@@ -172,7 +172,7 @@ export default function VerificationStatusPage() {
           border: '1px solid #e2e8f0',
         }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-            <CheckCircle2 size={18} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+            <CheckCircle2 size={18} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>1. Onboarding Submitted</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>Workspace &amp; representative profile saved</div>
@@ -181,7 +181,7 @@ export default function VerificationStatusPage() {
 
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
             {isApproved ? (
-              <CheckCircle2 size={18} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+              <CheckCircle2 size={18} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
             ) : (
               <Clock size={18} style={{ color: '#b45309', flexShrink: 0, marginTop: 2 }} />
             )}
@@ -195,7 +195,7 @@ export default function VerificationStatusPage() {
 
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
             {isApproved ? (
-              <CheckCircle2 size={18} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+              <CheckCircle2 size={18} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
             ) : (
               <span style={{ width: 18, height: 18, borderRadius: '50%', border: '2px solid #cbd5e1', display: 'inline-block', flexShrink: 0, marginTop: 2 }} />
             )}
@@ -219,21 +219,21 @@ export default function VerificationStatusPage() {
           padding: '24px',
         }}>
           <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Building2 size={17} style={{ color: '#0f766e' }} />
+            <Building2 size={17} style={{ color: '#b8860b' }} />
             Workspace Capabilities
           </h3>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-              <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+              <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
               <span>Create departments and configure organizational roles</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-              <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+              <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
               <span>Define specific requirement rubrics and proof requirements</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-              <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+              <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
               <span>Prepare draft vacancies ready for moderation upon approval</span>
             </div>
           </div>
@@ -256,7 +256,7 @@ export default function VerificationStatusPage() {
           padding: '24px',
         }}>
           <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileText size={17} style={{ color: '#0f766e' }} />
+            <FileText size={17} style={{ color: '#b8860b' }} />
             Submitted Dossier
           </h3>
 

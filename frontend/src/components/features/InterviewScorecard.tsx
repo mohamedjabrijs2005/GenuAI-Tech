@@ -80,7 +80,7 @@ export default function InterviewScorecard({ interviewId }: { interviewId: strin
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <strong style={{ fontSize: 13 }}>Interview scorecard</strong>
         {overall !== null && (
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#0f766e' }}>Overall {overall} / 100</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#b8860b' }}>Overall {overall} / 100</span>
         )}
       </div>
 
@@ -99,8 +99,8 @@ export default function InterviewScorecard({ interviewId }: { interviewId: strin
                 aria-pressed={scores[c.key] === n}
                 style={{
                   flex: 1, padding: '6px 0', borderRadius: 6, fontSize: 12, cursor: 'pointer',
-                  border: `1px solid ${scores[c.key] === n ? '#0f766e' : '#cbd5e1'}`,
-                  background: scores[c.key] === n ? '#0f766e' : '#fff',
+                  border: `1px solid ${scores[c.key] === n ? '#b8860b' : '#cbd5e1'}`,
+                  background: scores[c.key] === n ? '#b8860b' : '#fff',
                   color: scores[c.key] === n ? '#fff' : '#334155',
                 }}
               >
@@ -125,8 +125,8 @@ export default function InterviewScorecard({ interviewId }: { interviewId: strin
               aria-pressed={recommendation === r}
               style={{
                 padding: '6px 12px', borderRadius: 6, fontSize: 12, cursor: 'pointer',
-                border: `1px solid ${recommendation === r ? '#0f766e' : '#cbd5e1'}`,
-                background: recommendation === r ? '#ecfdf5' : '#fff',
+                border: `1px solid ${recommendation === r ? '#b8860b' : '#cbd5e1'}`,
+                background: recommendation === r ? '#fffbeb' : '#fff',
                 color: '#0f172a', fontWeight: recommendation === r ? 700 : 400,
               }}
             >
@@ -154,7 +154,7 @@ export default function InterviewScorecard({ interviewId }: { interviewId: strin
           disabled={!complete || saving}
           style={{
             padding: '8px 16px', borderRadius: 8, fontSize: 12, fontWeight: 600, border: 'none',
-            background: complete ? '#0f766e' : '#cbd5e1', color: '#fff', cursor: complete ? 'pointer' : 'not-allowed',
+            background: complete ? '#b8860b' : '#cbd5e1', color: '#fff', cursor: complete ? 'pointer' : 'not-allowed',
           }}
         >
           {saving ? 'Saving…' : 'Save scorecard'}

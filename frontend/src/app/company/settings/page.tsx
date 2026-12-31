@@ -194,9 +194,9 @@ export default function SettingsPage() {
 
       {tab === 'Team & RBAC' && (
         <div className="space-y-6">
-          <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 'var(--r-lg)', padding: '14px 18px' }}>
-            <div className="flex items-start gap-3 text-xs text-emerald-900">
-              <ShieldCheck size={16} className="flex-shrink-0 mt-0.5 text-emerald-600" />
+          <div style={{ background: '#fffdf5', border: '1px solid #fde68a', borderRadius: 'var(--r-lg)', padding: '14px 18px' }}>
+            <div className="flex items-start gap-3 text-xs text-amber-900">
+              <ShieldCheck size={16} className="flex-shrink-0 mt-0.5 text-amber-700" />
               <div className="leading-relaxed">
                 <strong>Organization Tenant Isolation Enforced:</strong>{' '}
                 {companyName || 'Your company'} is assigned an isolated workspace.
@@ -318,7 +318,7 @@ export default function SettingsPage() {
                               <div
                                 style={{
                                   width: 32, height: 32, borderRadius: '50%',
-                                  background: '#f8fafc', border: '1px solid rgba(15,118,110,0.4)',
+                                  background: '#f8fafc', border: '1px solid rgba(184, 134, 11, 0.4)',
                                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                                   fontSize: 11, fontWeight: 700, color: '#334155',
                                 }}
@@ -406,7 +406,7 @@ export default function SettingsPage() {
                   aria-label={`Toggle ${n.label}`}
                   style={{
                     width: 40, height: 22, borderRadius: 99,
-                    background: n.enabled ? '#0f766e' : 'var(--surface-3)',
+                    background: n.enabled ? '#b8860b' : 'var(--surface-3)',
                     border: 'none', cursor: 'pointer', position: 'relative', flexShrink: 0,
                     transition: 'background var(--t)',
                   }}

@@ -51,7 +51,7 @@ export default function PassportCard() {
         </div>
       )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={createLink} disabled={busy} style={{ padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600, border: 'none', background: '#0f766e', color: '#fff', cursor: 'pointer' }}>
+        <button type="button" onClick={createLink} disabled={busy} style={{ padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 600, border: 'none', background: '#b8860b', color: '#fff', cursor: 'pointer' }}>
           {active ? 'Create a new link' : 'Create passport link'}
         </button>
         {active && (

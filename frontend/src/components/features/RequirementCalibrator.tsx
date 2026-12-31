@@ -59,7 +59,7 @@ export default function RequirementCalibrator({ vacancyId }: { vacancyId: string
                   )}
                 </td>
                 <td>{r.candidatesMissing} of {r.candidatesTotal}</td>
-                <td style={{ fontWeight: 700, color: r.missingPct >= 50 ? '#b45309' : '#0f766e' }}>{r.missingPct}%</td>
+                <td style={{ fontWeight: 700, color: r.missingPct >= 50 ? '#b45309' : '#b8860b' }}>{r.missingPct}%</td>
               </tr>
             ))}
           </tbody>

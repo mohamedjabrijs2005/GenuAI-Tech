@@ -125,18 +125,18 @@ const FUNNEL_STAGES = [
     label: 'Evidence Submitted',
     sublabel: 'Candidates who provided capability evidence',
     icon: Shield,
-    color: '#059669',
-    bg: 'rgba(5,150,105,0.1)',
-    border: 'rgba(5,150,105,0.3)',
+    color: '#a16207',
+    bg: 'rgba(184, 134, 11, 0.1)',
+    border: 'rgba(184, 134, 11, 0.3)',
   },
   {
     key: 'coverageQualified' as keyof FunnelData,
     label: 'Coverage Qualified',
     sublabel: 'Candidates meeting ≥60% requirement coverage',
     icon: BarChart3,
-    color: '#0f766e',
-    bg: 'rgba(15,118,110,0.1)',
-    border: 'rgba(15,118,110,0.25)',
+    color: '#b8860b',
+    bg: 'rgba(184, 134, 11, 0.1)',
+    border: 'rgba(184, 134, 11, 0.25)',
   },
   {
     key: 'shortlisted' as keyof FunnelData,
@@ -161,9 +161,9 @@ const FUNNEL_STAGES = [
     label: 'Hired',
     sublabel: 'Candidates selected for the role',
     icon: Zap,
-    color: '#0f766e',
-    bg: 'rgba(15,118,110,0.1)',
-    border: 'rgba(15,118,110,0.35)',
+    color: '#b8860b',
+    bg: 'rgba(184, 134, 11, 0.1)',
+    border: 'rgba(184, 134, 11, 0.35)',
   },
 ];
 
@@ -253,7 +253,7 @@ export default function RoleReadinessFunnelPage() {
         <div style={{
           width: 44, height: 44, borderRadius: '50%',
           border: '3px solid #e2e8f0',
-          borderTopColor: '#0f766e',
+          borderTopColor: '#b8860b',
           animation: 'spin 0.8s linear infinite',
         }} />
         <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Loading Role Readiness Funnel…</p>
@@ -306,8 +306,8 @@ export default function RoleReadinessFunnelPage() {
                 <h1 className="page-title" style={{ margin: 0 }}>Role Readiness Funnel</h1>
                 <span style={{
                   padding: '2px 10px', borderRadius: 99,
-                  background: 'rgba(5,150,105,0.1)', border: '1px solid rgba(5,150,105,0.3)',
-                  fontSize: 11, fontWeight: 700, color: '#059669',
+                  background: 'rgba(184, 134, 11, 0.1)', border: '1px solid rgba(184, 134, 11, 0.3)',
+                  fontSize: 11, fontWeight: 700, color: '#a16207',
                 }}>
                   LIVE
                 </span>
@@ -362,7 +362,7 @@ export default function RoleReadinessFunnelPage() {
             {funnelData.coverageQualified} of {funnelData.targetsCreated} candidates meet the coverage threshold.
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.5 }}>
-            Candidates are ranked by verified evidence against this role's required skills.
+            Candidates are ranked by verified evidence against this role&apos;s required skills.
           </div>
         </div>
 
@@ -384,7 +384,7 @@ export default function RoleReadinessFunnelPage() {
               minWidth: 120,
               flex: '1 1 auto',
             }}>
-              <div style={{ fontSize: 22, fontWeight: 800, color: '#0f766e', lineHeight: 1 }}>{val}</div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: '#b8860b', lineHeight: 1 }}>{val}</div>
               <div style={{ fontSize: 12, color: '#64748b', marginTop: 6, fontWeight: 500 }}>{label}</div>
             </div>
           ))}
@@ -408,7 +408,7 @@ export default function RoleReadinessFunnelPage() {
             alignItems: 'center',
             gap: 10,
           }}>
-            <TrendingDown size={18} style={{ color: '#0f766e' }} />
+            <TrendingDown size={18} style={{ color: '#b8860b' }} />
             <span style={{ fontWeight: 800, fontSize: 15, color: 'var(--text-primary)' }}>
               Candidate Pipeline Funnel
             </span>
@@ -587,15 +587,15 @@ export default function RoleReadinessFunnelPage() {
               gap: 12,
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(15,118,110,0.15)', border: '1px solid rgba(15,118,110,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <UserCheck size={18} style={{ color: '#0f766e' }} />
+                <div style={{ width: 38, height: 38, borderRadius: 10, background: 'rgba(184, 134, 11, 0.15)', border: '1px solid rgba(184, 134, 11, 0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <UserCheck size={18} style={{ color: '#b8860b' }} />
                 </div>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 15, color: '#92400e' }}>Ready Candidates</div>
                   <div style={{ fontSize: 12, color: '#334155' }}>All candidates with a Target for this vacancy</div>
                 </div>
               </div>
-              <span style={{ padding: '4px 14px', borderRadius: 99, background: '#0f766e', color: '#fff', fontSize: 13, fontWeight: 800 }}>
+              <span style={{ padding: '4px 14px', borderRadius: 99, background: '#b8860b', color: '#fff', fontSize: 13, fontWeight: 800 }}>
                 {candidatesLoading ? '…' : `${readyCandidates.length} candidate${readyCandidates.length !== 1 ? 's' : ''}`}
               </span>
             </div>
@@ -646,7 +646,7 @@ export default function RoleReadinessFunnelPage() {
                   <tbody>
                     {readyCandidates.map((c: any) => {
                       const decisionColors: Record<string, { bg: string; color: string }> = {
-                        SHORTLISTED: { bg: '#f0fdf4', color: '#166534' },
+                        SHORTLISTED: { bg: '#fffdf5', color: '#78350f' },
                         INTERVIEW_SCHEDULED: { bg: '#eff6ff', color: '#1e40af' },
                         HIRED: { bg: '#f1f5f9', color: '#b45309' },
                         REJECTED: { bg: '#fef2f2', color: '#b91c1c' },
@@ -664,9 +664,9 @@ export default function RoleReadinessFunnelPage() {
                           <td style={{ padding: '12px 14px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                               <div style={{ height: 5, width: 56, background: '#e2e8f0', borderRadius: 99, overflow: 'hidden' }}>
-                                <div style={{ height: '100%', width: `${Math.min(100, c.coverage_pct)}%`, background: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444', borderRadius: 99 }} />
+                                <div style={{ height: '100%', width: `${Math.min(100, c.coverage_pct)}%`, background: c.coverage_pct >= 80 ? '#a16207' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444', borderRadius: 99 }} />
                               </div>
-                              <span style={{ fontSize: 13, fontWeight: 800, color: c.coverage_pct >= 80 ? '#059669' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444' }}>{Math.round(c.coverage_pct)}%</span>
+                              <span style={{ fontSize: 13, fontWeight: 800, color: c.coverage_pct >= 80 ? '#a16207' : c.coverage_pct >= 60 ? '#b45309' : '#ef4444' }}>{Math.round(c.coverage_pct)}%</span>
                             </div>
                           </td>
                           <td style={{ padding: '12px 14px' }}>

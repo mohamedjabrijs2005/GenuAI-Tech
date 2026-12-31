@@ -305,7 +305,7 @@ export default function VacancyModerationPage() {
                     <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '12.5px' }}>
                       {vac.companyName}
                     </div>
-                    <div style={{ fontSize: '11px', color: vac.companyVerificationStatus === 'APPROVED' ? '#059669' : '#b45309' }}>
+                    <div style={{ fontSize: '11px', color: vac.companyVerificationStatus === 'APPROVED' ? '#a16207' : '#b45309' }}>
                       Company: {vac.companyVerificationStatus || 'Unverified'}
                     </div>
                   </td>
@@ -384,7 +384,7 @@ export default function VacancyModerationPage() {
                   <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                     Company Verification
                   </div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: vacancyDetails?.vacancy?.companyVerificationStatus === 'APPROVED' ? '#059669' : '#dc2626', marginTop: '4px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: vacancyDetails?.vacancy?.companyVerificationStatus === 'APPROVED' ? '#a16207' : '#dc2626', marginTop: '4px' }}>
                     {vacancyDetails?.vacancy?.companyVerificationStatus || selectedVacancy.companyVerificationStatus || 'Unverified'}
                   </div>
                 </div>

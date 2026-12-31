@@ -270,7 +270,7 @@ export function CandidateSidebar({
                     fontWeight: 700,
                     padding: '1px 6px',
                     borderRadius: 99,
-                    background: 'rgba(15,118,110, 0.15)',
+                    background: 'rgba(184, 134, 11, 0.15)',
                     color: '#334155',
                   }}
                 >
@@ -520,7 +520,7 @@ export function CandidateSidebar({
               height: 32,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#0f766e',
+              color: '#b8860b',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

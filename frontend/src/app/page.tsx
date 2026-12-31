@@ -44,8 +44,8 @@ export default function HomePage() {
   const PLANS = [
     {
       tag: 'Always Free',
-      tagColor: '#059669',
-      tagBg: '#ecfdf5',
+      tagColor: '#a16207',
+      tagBg: '#fffbeb',
       name: 'Candidate',
       price: '₹0',
       cycle: 'Always Free',
@@ -64,8 +64,8 @@ export default function HomePage() {
     },
     {
       tag: 'For Companies',
-      tagColor: '#0f766e',
-      tagBg: 'rgba(15,118,110,0.12)',
+      tagColor: '#b8860b',
+      tagBg: 'rgba(184, 134, 11, 0.12)',
       name: 'Starter',
       price: 'On Request',
       cycle: 'Early Access',
@@ -125,7 +125,7 @@ export default function HomePage() {
         alignItems: 'center',
         background: scrolled ? 'rgba(255, 255, 255, 0.95)' : 'transparent',
         backdropFilter: scrolled ? 'blur(16px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(15,118,110, 0.16)' : 'none',
+        borderBottom: scrolled ? '1px solid rgba(184, 134, 11, 0.16)' : 'none',
         boxShadow: scrolled ? '0 4px 20px rgba(0, 0, 0, 0.04)' : 'none',
         transition: 'all 0.3s ease',
       }}>
@@ -148,7 +148,7 @@ export default function HomePage() {
             </span>
             <span style={{
               fontSize: 9.5,
-              color: scrolled ? '#0f766e' : 'rgba(245, 216, 144, 0.95)',
+              color: scrolled ? '#b8860b' : 'rgba(245, 216, 144, 0.95)',
               fontWeight: 800,
               letterSpacing: '0.6px',
               textTransform: 'uppercase',
@@ -179,7 +179,7 @@ export default function HomePage() {
                   transition: 'color 0.2s',
                   textShadow: scrolled ? 'none' : '0 1px 4px rgba(0,0,0,0.4)',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#0f766e')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#b8860b')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = navLinkColor)}
               >
                 {label}
@@ -333,15 +333,15 @@ export default function HomePage() {
               marginBottom: 26,
               padding: '7px 18px',
               borderRadius: 99,
-              background: 'rgba(15,118,110, 0.2)',
-              border: '1px solid rgba(15,118,110, 0.5)',
+              background: 'rgba(184, 134, 11, 0.2)',
+              border: '1px solid rgba(184, 134, 11, 0.5)',
               color: '#e2e8f0',
               fontSize: 12.5,
               fontWeight: 700,
               backdropFilter: 'blur(8px)',
               boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
             }}>
-              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} />
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#d4af37', display: 'inline-block' }} />
               Requirement-Centered Recruitment Intelligence · Live
             </div>
 
@@ -460,8 +460,8 @@ export default function HomePage() {
             alignItems: 'center',
           }}>
             {[
-              { icon: <CheckCircle2 size={16} color="#059669" />, text: 'Verified company & vacancy listings' },
-              { icon: <FileCheck size={16} color="#0f766e" />, text: 'Requirement-linked evidence verification' },
+              { icon: <CheckCircle2 size={16} color="#a16207" />, text: 'Verified company & vacancy listings' },
+              { icon: <FileCheck size={16} color="#b8860b" />, text: 'Requirement-linked evidence verification' },
               { icon: <Lock size={16} color="#0284c7" />, text: 'Strict company-by-company data separation' },
               { icon: <UserCheck size={16} color="#334155" />, text: 'Zero automated AI rejections' },
               { icon: <FileText size={16} color="#64748b" />, text: 'Auditable hiring workflow history' },
@@ -477,7 +477,7 @@ export default function HomePage() {
         {/* ── HOW IT WORKS ── */}
         <section id="how-it-works" style={{ padding: '96px 24px', maxWidth: 1120, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 56 }}>
-            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
               How It Works
             </span>
             <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 14px' }}>
@@ -503,14 +503,14 @@ export default function HomePage() {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.boxShadow = '0 10px 28px rgba(15,118,110,0.12)';
+                  e.currentTarget.style.boxShadow = '0 10px 28px rgba(184, 134, 11, 0.12)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.03)';
                 }}
               >
-                <div style={{ fontSize: 32, fontWeight: 900, color: 'rgba(15,118,110,0.22)', marginBottom: 12, letterSpacing: '-1px' }}>
+                <div style={{ fontSize: 32, fontWeight: 900, color: 'rgba(184, 134, 11, 0.22)', marginBottom: 12, letterSpacing: '-1px' }}>
                   {s.num}
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 800, color: '#0f172a', marginBottom: 8 }}>{s.title}</h3>
@@ -531,7 +531,7 @@ export default function HomePage() {
             alignItems: 'center',
           }}>
             <div>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 For Candidates
               </span>
               <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 16px' }}>
@@ -548,7 +548,7 @@ export default function HomePage() {
                   'Follow candidate-visible status updates without ghosting.',
                 ].map((item, i) => (
                   <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: 3 }} />
+                    <CheckCircle2 size={16} style={{ color: '#a16207', flexShrink: 0, marginTop: 3 }} />
                     {item}
                   </li>
                 ))}
@@ -566,7 +566,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 3px 14px rgba(15,118,110,0.28)',
+                  boxShadow: '0 3px 14px rgba(184, 134, 11, 0.28)',
                 }}
               >
                 Candidate Workspace <ArrowRight size={15} />
@@ -593,7 +593,7 @@ export default function HomePage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444', opacity: 0.8 }} />
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b45309', opacity: 0.8 }} />
-                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#10b981', opacity: 0.8 }} />
+                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b8860b', opacity: 0.8 }} />
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8 }}>
                     Candidate Workspace · Target Review
                   </span>
@@ -603,9 +603,9 @@ export default function HomePage() {
                   fontWeight: 800,
                   padding: '3px 8px',
                   borderRadius: 99,
-                  background: '#ecfdf5',
-                  color: '#065f46',
-                  border: '1px solid #a7f3d0',
+                  background: '#fffbeb',
+                  color: '#78350f',
+                  border: '1px solid #fde68a',
                 }}>
                   ● Active Target
                 </span>
@@ -626,11 +626,11 @@ export default function HomePage() {
                     <div style={{ fontSize: 12, color: '#64748b', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span>Your Company</span>
                       <span style={{ color: '#cbd5e1' }}>•</span>
-                      <span style={{ color: '#059669', fontWeight: 600 }}>Verified Vacancy</span>
+                      <span style={{ color: '#a16207', fontWeight: 600 }}>Verified Vacancy</span>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#0f766e' }}>Target ID</div>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: '#b8860b' }}>Target ID</div>
                     <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>#TGT-8492</div>
                   </div>
                 </div>
@@ -639,19 +639,19 @@ export default function HomePage() {
                 <div style={{ marginBottom: 18 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, fontWeight: 700, marginBottom: 6 }}>
                     <span style={{ color: '#475569' }}>Requirement Coverage</span>
-                    <span style={{ color: '#059669' }}>3 of 3 Requirements Supported</span>
+                    <span style={{ color: '#a16207' }}>3 of 3 Requirements Supported</span>
                   </div>
                   <div style={{ height: 6, width: '100%', background: '#f1f5f9', borderRadius: 99, overflow: 'hidden' }}>
-                    <div style={{ width: '100%', height: '100%', background: '#0f766e', borderRadius: 99 }} />
+                    <div style={{ width: '100%', height: '100%', background: '#b8860b', borderRadius: 99 }} />
                   </div>
                 </div>
 
                 {/* Requirements List (Modern Clean Cards, No Harsh Lines) */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                   {[
-                    { title: 'Java & Spring Boot Architecture', detail: '2 microservice repositories attached', status: 'Supported', color: '#059669', bg: '#ecfdf5' },
-                    { title: 'Distributed SQL & Transactions', detail: 'Schema design & query benchmark attached', status: 'Supported', color: '#059669', bg: '#ecfdf5' },
-                    { title: 'RESTful API Engineering', detail: 'OpenAPI specification & live demo', status: 'Supported', color: '#059669', bg: '#ecfdf5' },
+                    { title: 'Java & Spring Boot Architecture', detail: '2 microservice repositories attached', status: 'Supported', color: '#a16207', bg: '#fffbeb' },
+                    { title: 'Distributed SQL & Transactions', detail: 'Schema design & query benchmark attached', status: 'Supported', color: '#a16207', bg: '#fffbeb' },
+                    { title: 'RESTful API Engineering', detail: 'OpenAPI specification & live demo', status: 'Supported', color: '#a16207', bg: '#fffbeb' },
                   ].map((item, idx) => (
                     <div
                       key={idx}
@@ -688,13 +688,13 @@ export default function HomePage() {
                   marginTop: 18,
                   padding: '10px 14px',
                   borderRadius: 10,
-                  background: 'rgba(15,118,110,0.08)',
-                  border: '1px solid rgba(15,118,110,0.22)',
+                  background: 'rgba(184, 134, 11, 0.08)',
+                  border: '1px solid rgba(184, 134, 11, 0.22)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
                 }}>
-                  <Lock size={14} color="#0f766e" />
+                  <Lock size={14} color="#b8860b" />
                   <span style={{ fontSize: 11.5, color: '#334155', fontWeight: 600 }}>
                     Isolated to Your Company · Private from other employers
                   </span>
@@ -735,7 +735,7 @@ export default function HomePage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444', opacity: 0.8 }} />
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b45309', opacity: 0.8 }} />
-                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#10b981', opacity: 0.8 }} />
+                  <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b8860b', opacity: 0.8 }} />
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8 }}>
                     Recruiter Decision Portal · Your Company
                   </span>
@@ -772,8 +772,8 @@ export default function HomePage() {
                     fontWeight: 800,
                     padding: '4px 10px',
                     borderRadius: 99,
-                    background: '#ecfdf5',
-                    color: '#065f46',
+                    background: '#fffbeb',
+                    color: '#78350f',
                   }}>
                     Verified Role
                   </span>
@@ -787,7 +787,7 @@ export default function HomePage() {
                 {/* Queue Items */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                   {[
-                    { name: 'Alex M.', role: 'Target #8492', status: 'All Evidence Verified', action: 'Schedule Interview', pillBg: '#ecfdf5', pillColor: '#065f46' },
+                    { name: 'Alex M.', role: 'Target #8492', status: 'All Evidence Verified', action: 'Schedule Interview', pillBg: '#fffbeb', pillColor: '#78350f' },
                     { name: 'Jordan L.', role: 'Target #8487', status: '2/3 Requirements Met', action: 'Request Work Sample', pillBg: '#f8fafc', pillColor: '#92400e' },
                   ].map((cand, idx) => (
                     <div
@@ -827,14 +827,14 @@ export default function HomePage() {
                   marginTop: 18,
                   padding: '10px 14px',
                   borderRadius: 10,
-                  background: 'rgba(5, 150, 105, 0.07)',
-                  border: '1px solid rgba(5, 150, 105, 0.22)',
+                  background: 'rgba(184, 134, 11, 0.07)',
+                  border: '1px solid rgba(184, 134, 11, 0.22)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
                 }}>
-                  <UserCheck size={14} color="#059669" />
-                  <span style={{ fontSize: 11.5, color: '#065f46', fontWeight: 600 }}>
+                  <UserCheck size={14} color="#a16207" />
+                  <span style={{ fontSize: 11.5, color: '#78350f', fontWeight: 600 }}>
                     100% Human Hiring Authority · Zero Automated AI Disqualification
                   </span>
                 </div>
@@ -842,7 +842,7 @@ export default function HomePage() {
             </div>
 
             <div>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#a16207', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 For Companies
               </span>
               <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 16px' }}>
@@ -859,7 +859,7 @@ export default function HomePage() {
                   'Maintain auditable hiring workflow history and vacancy versioning.',
                 ].map((item, i) => (
                   <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#059669', flexShrink: 0, marginTop: 3 }} />
+                    <CheckCircle2 size={16} style={{ color: '#a16207', flexShrink: 0, marginTop: 3 }} />
                     {item}
                   </li>
                 ))}
@@ -877,7 +877,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 3px 14px rgba(15,118,110,0.28)',
+                  boxShadow: '0 3px 14px rgba(184, 134, 11, 0.28)',
                 }}
               >
                 Company Workspace <ArrowRight size={15} />
@@ -890,7 +890,7 @@ export default function HomePage() {
         <section id="pricing" style={{ background: '#ffffff', borderTop: '1px solid #f1f5f9', padding: '96px 24px' }}>
           <div style={{ maxWidth: 1120, margin: '0 auto' }}>
             <div style={{ textAlign: 'center', marginBottom: 56 }}>
-              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+              <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
                 Pricing & Plans
               </span>
               <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 14px' }}>
@@ -907,10 +907,10 @@ export default function HomePage() {
                   key={i}
                   style={{
                     borderRadius: 20,
-                    border: plan.highlight ? '2px solid #0f766e' : '1px solid #ece9e0',
+                    border: plan.highlight ? '2px solid #b8860b' : '1px solid #ece9e0',
                     padding: '34px 28px',
                     background: plan.highlight ? 'linear-gradient(180deg, #ffffff 0%, #fdfcf9 100%)' : '#ffffff',
-                    boxShadow: plan.highlight ? '0 12px 36px rgba(15,118,110,0.15)' : '0 2px 10px rgba(0,0,0,0.03)',
+                    boxShadow: plan.highlight ? '0 12px 36px rgba(184, 134, 11, 0.15)' : '0 2px 10px rgba(0,0,0,0.03)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -941,7 +941,7 @@ export default function HomePage() {
                           gap: 4,
                           fontSize: 10.5,
                           fontWeight: 700,
-                          color: '#0f766e',
+                          color: '#b8860b',
                         }}>
                           <Sparkles size={12} /> Recommended
                         </span>
@@ -982,10 +982,10 @@ export default function HomePage() {
                       display: 'block',
                       boxSizing: 'border-box',
                       transition: 'all 0.2s',
-                      background: plan.highlight ? '#0f766e' : '#f8fafc',
+                      background: plan.highlight ? '#b8860b' : '#f8fafc',
                       color: plan.highlight ? '#ffffff' : '#334155',
                       border: plan.highlight ? 'none' : '1px solid #e2e8f0',
-                      boxShadow: plan.highlight ? '0 4px 16px rgba(15,118,110,0.32)' : 'none',
+                      boxShadow: plan.highlight ? '0 4px 16px rgba(184, 134, 11, 0.32)' : 'none',
                     }}
                   >
                     {plan.cta}
@@ -999,7 +999,7 @@ export default function HomePage() {
         {/* ── FAQ SECTION ── */}
         <section id="faq" style={{ padding: '96px 24px', maxWidth: 860, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 54 }}>
-            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 800, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
               Common Questions
             </span>
             <h2 style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.8px', margin: '10px 0 14px' }}>
@@ -1042,7 +1042,7 @@ export default function HomePage() {
                     }}
                   >
                     <span style={{ fontSize: 15.5, fontWeight: 700, color: '#0f172a' }}>{faq.q}</span>
-                    {isOpen ? <ChevronUp size={18} color="#0f766e" /> : <ChevronDown size={18} color="#94a3b8" />}
+                    {isOpen ? <ChevronUp size={18} color="#b8860b" /> : <ChevronDown size={18} color="#94a3b8" />}
                   </button>
                   {isOpen && (
                     <div style={{ padding: '0 24px 20px', fontSize: 14.5, color: '#64748b', lineHeight: 1.65, borderTop: '1px solid #f8f6f0' }}>
@@ -1083,7 +1083,7 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 4px 18px rgba(15,118,110,0.4)',
+                  boxShadow: '0 4px 18px rgba(184, 134, 11, 0.4)',
                 }}
               >
                 Join as Candidate <ArrowRight size={15} />
@@ -1126,7 +1126,7 @@ export default function HomePage() {
             >
               GenuAI Technologies
             </span>
-            <span style={{ fontSize: 10, color: 'rgba(15,118,110,0.8)', fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginBottom: 14 }}>
+            <span style={{ fontSize: 10, color: 'rgba(184, 134, 11, 0.8)', fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginBottom: 14 }}>
               Recruitment Intelligence
             </span>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, margin: 0 }}>

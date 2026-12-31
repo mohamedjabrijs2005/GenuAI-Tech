@@ -295,13 +295,13 @@ router.get('/dashboard', authenticate, requireCandidate, async (req, res) => {
     let upcomingSchedule = null;
     try {
       const interviewRes = await pool.query(
-        `SELECT i.id, i.scheduled_at, i.duration_minutes, i.interview_type, i.status, i.meeting_link,
+        `SELECT i.id, i.scheduled_at, i.duration_mins AS duration_minutes, i.interview_type, i.status, i.video_link AS meeting_link,
                 cr.title AS vacancy_title, c.name AS company_name
          FROM interviews i
-         LEFT JOIN targets t ON t.id = i.target_id
-         LEFT JOIN company_roles cr ON cr.id = t.vacancy_id
-         LEFT JOIN companies c ON c.id = t.company_id
-         WHERE i.candidate_id = $1 AND i.scheduled_at >= NOW() AND i.status != 'CANCELLED'
+         JOIN applications a ON a.id = i.application_id
+         LEFT JOIN company_roles cr ON cr.id = a.role_id
+         LEFT JOIN companies c ON c.id = i.company_id
+         WHERE a.candidate_id = $1 AND i.scheduled_at >= NOW() AND LOWER(i.status) != 'cancelled'
          ORDER BY i.scheduled_at ASC LIMIT 1`,
         [candidateId]
       );
@@ -2367,10 +2367,13 @@ router.get('/targets/:targetId/interview', authenticate, requireCandidate, async
     let interviews = [];
     try {
       const intRes = await pool.query(
-        `SELECT id, scheduled_at, duration_minutes, interview_type, status, meeting_link, location, instructions, created_at
-         FROM interviews
-         WHERE target_id = $1 OR (candidate_id = $2 AND status != 'CANCELLED')
-         ORDER BY scheduled_at ASC`,
+        `SELECT i.id, i.scheduled_at, i.duration_mins AS duration_minutes, i.interview_type, i.status,
+                i.video_link AS meeting_link, i.location, i.notes AS instructions, i.created_at
+         FROM interviews i
+         JOIN applications a ON a.id = i.application_id
+         JOIN targets t ON t.candidate_id = a.candidate_id AND t.vacancy_id = a.role_id
+         WHERE t.id = $1 AND a.candidate_id = $2
+         ORDER BY i.scheduled_at ASC`,
         [targetId, candRes.rows[0].id]
       );
       interviews = intRes.rows;

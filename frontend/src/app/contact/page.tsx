@@ -50,8 +50,8 @@ export default function ContactPage() {
           </p>
 
           {submitted ? (
-            <div style={{ padding: 24, background: '#ecfdf5', borderRadius: 10, border: '1px solid #a7f3d0', color: '#065f46', textAlign: 'center' }}>
-              <CheckCircle2 size={36} style={{ color: '#059669', margin: '0 auto 12px' }} />
+            <div style={{ padding: 24, background: '#fffbeb', borderRadius: 10, border: '1px solid #fde68a', color: '#78350f', textAlign: 'center' }}>
+              <CheckCircle2 size={36} style={{ color: '#a16207', margin: '0 auto 12px' }} />
               <h2 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 6px' }}>Message Received</h2>
               <p style={{ fontSize: 13.5, margin: 0 }}>
                 Thank you for contacting GenuAI Technologies. Our team will review your enquiry and respond shortly.
@@ -133,7 +133,7 @@ export default function ContactPage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 8,
-                  boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
+                  boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
                 }}
               >
                 <Send size={16} />

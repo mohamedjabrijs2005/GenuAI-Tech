@@ -86,7 +86,7 @@ export default function AdminBlueprintsPage() {
         style={{ marginBottom: 24 }}
         title={
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <ScrollText size={22} style={{ color: '#0f766e' }} />
+            <ScrollText size={22} style={{ color: '#b8860b' }} />
             <span>AI Role Blueprint Governance Console</span>
           </span>
         }
@@ -108,7 +108,7 @@ export default function AdminBlueprintsPage() {
           color: '#475569',
         }}
       >
-        <AlertCircle size={18} style={{ color: '#0f766e', flexShrink: 0 }} />
+        <AlertCircle size={18} style={{ color: '#b8860b', flexShrink: 0 }} />
         <div>
           <strong>Platform Safety Rule:</strong> AI suggestions are created as DRAFT. Only approved blueprints generate active requirements for candidate assessment and learning pathways.
         </div>
@@ -205,8 +205,8 @@ export default function AdminBlueprintsPage() {
                             padding: '2px 8px',
                             borderRadius: 6,
                             textTransform: 'uppercase',
-                            background: s.status === 'APPROVED' ? '#ecfdf5' : s.status === 'REJECTED' ? '#fef2f2' : '#fef9c3',
-                            color: s.status === 'APPROVED' ? '#059669' : s.status === 'REJECTED' ? '#dc2626' : '#334155',
+                            background: s.status === 'APPROVED' ? '#fffbeb' : s.status === 'REJECTED' ? '#fef2f2' : '#fef9c3',
+                            color: s.status === 'APPROVED' ? '#a16207' : s.status === 'REJECTED' ? '#dc2626' : '#334155',
                           }}
                         >
                           {s.status}
@@ -253,7 +253,7 @@ export default function AdminBlueprintsPage() {
                               padding: '0 12px',
                               borderRadius: 6,
                               border: 'none',
-                              background: '#059669',
+                              background: '#a16207',
                               color: '#fff',
                               fontSize: 12,
                               fontWeight: 700,

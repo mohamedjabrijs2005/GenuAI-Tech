@@ -49,15 +49,15 @@ function VerifyEmailContent() {
         width: 56,
         height: 56,
         borderRadius: 16,
-        background: status === 'success' ? 'rgba(34, 197, 94, 0.12)' : status === 'error' ? 'rgba(239, 68, 68, 0.12)' : 'rgba(15,118,110, 0.12)',
-        border: `1px solid ${status === 'success' ? 'rgba(34, 197, 94, 0.3)' : status === 'error' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(15,118,110, 0.3)'}`,
+        background: status === 'success' ? 'rgba(184, 134, 11, 0.12)' : status === 'error' ? 'rgba(239, 68, 68, 0.12)' : 'rgba(184, 134, 11, 0.12)',
+        border: `1px solid ${status === 'success' ? 'rgba(184, 134, 11, 0.3)' : status === 'error' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(184, 134, 11, 0.3)'}`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         margin: '0 auto 20px',
       }}>
         {status === 'verifying' && <Loader2 size={28} color="var(--primary)" className="animate-spin" />}
-        {status === 'success' && <CheckCircle2 size={28} color="#22c55e" />}
+        {status === 'success' && <CheckCircle2 size={28} color="#b8860b" />}
         {status === 'error' && <AlertCircle size={28} color="#ef4444" />}
       </div>
 

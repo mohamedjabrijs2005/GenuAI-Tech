@@ -275,7 +275,7 @@ export default function CandidateTargetsPage() {
                       style={{
                         width: `${total > 0 ? (supported / total) * 100 : 0}%`,
                         height: '100%',
-                        background: '#10b981',
+                        background: '#b8860b',
                       }}
                     />
                   </div>

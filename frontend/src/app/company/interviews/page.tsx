@@ -21,7 +21,7 @@ interface Interview {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  scheduled: '#2563eb', completed: '#059669', cancelled: '#dc2626',
+  scheduled: '#2563eb', completed: '#a16207', cancelled: '#dc2626',
 };
 
 export default function InterviewsPage() {
@@ -111,7 +111,7 @@ export default function InterviewsPage() {
                   <button
                     type="button"
                     onClick={() => setOpenScorecardId(openScorecardId === i.id ? null : i.id)}
-                    style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: '#0f766e', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                    style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: '#b8860b', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
                   >
                     {openScorecardId === i.id ? 'Hide scorecard' : 'Scorecard'}
                   </button>

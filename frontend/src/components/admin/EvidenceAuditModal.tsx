@@ -105,7 +105,7 @@ export function EvidenceAuditModal({ isOpen, onClose, record }: EvidenceAuditMod
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
               Target Requirement
             </div>
-            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e' }}>
+            <div style={{ fontSize: '13px', fontWeight: 600, color: '#b8860b' }}>
               {record.requirementName}
             </div>
           </div>
@@ -166,7 +166,7 @@ export function EvidenceAuditModal({ isOpen, onClose, record }: EvidenceAuditMod
               style={{
                 padding: '10px 16px',
                 borderRadius: '8px',
-                background: '#0f766e',
+                background: '#b8860b',
                 color: '#ffffff',
                 fontSize: '13px',
                 fontWeight: 700,
@@ -211,7 +211,7 @@ export function EvidenceAuditModal({ isOpen, onClose, record }: EvidenceAuditMod
                 <span style={{ color: '#7dd3fc' }}>&quot;executionTimestamp&quot;</span>: <span style={{ color: '#fde047' }}>&quot;{record.createdDate}&quot;</span>,
               </div>
               <div style={{ paddingLeft: '16px' }}>
-                <span style={{ color: '#7dd3fc' }}>&quot;evidenceDigest&quot;</span>: <span style={{ color: '#86efac' }}>&quot;SHA256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;</span>,
+                <span style={{ color: '#7dd3fc' }}>&quot;evidenceDigest&quot;</span>: <span style={{ color: '#fde68a' }}>&quot;SHA256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;</span>,
               </div>
               <div style={{ paddingLeft: '16px' }}>
                 <span style={{ color: '#7dd3fc' }}>&quot;integrityMetrics&quot;</span>: {`{`}

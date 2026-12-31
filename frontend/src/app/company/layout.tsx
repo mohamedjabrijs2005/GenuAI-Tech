@@ -49,7 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div style={{ textAlign: 'center' }}>
           <div style={{
             width: 36, height: 36, borderRadius: '50%',
-            border: '3px solid #e2e8f0', borderTopColor: '#0f766e',
+            border: '3px solid #e2e8f0', borderTopColor: '#b8860b',
             animation: 'spin 0.8s linear infinite', margin: '0 auto 12px',
           }} />
           <p style={{ color: '#64748b', fontSize: 13, fontWeight: 600 }}>Loading workspace…</p>

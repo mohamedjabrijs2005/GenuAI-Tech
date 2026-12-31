@@ -117,7 +117,7 @@ export function DataTable<T extends Record<string, any>>({
                   >
                     <span>{col.header}</span>
                     {col.sortable && (
-                      <span style={{ color: sortKey === col.key ? '#0f766e' : '#94a3b8' }}>
+                      <span style={{ color: sortKey === col.key ? '#b8860b' : '#94a3b8' }}>
                         {sortKey === col.key ? (
                           sortDirection === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />
                         ) : (
@@ -134,7 +134,7 @@ export function DataTable<T extends Record<string, any>>({
             {isLoading ? (
               <tr>
                 <td colSpan={columns.length} style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
-                  <div style={{ display: 'inline-block', width: 24, height: 24, border: '2px solid #e2e8f0', borderTopColor: '#0f766e', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+                  <div style={{ display: 'inline-block', width: 24, height: 24, border: '2px solid #e2e8f0', borderTopColor: '#b8860b', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
                   <div style={{ marginTop: '8px', fontSize: '13px', fontWeight: 600 }}>Loading governance records...</div>
                 </td>
               </tr>
@@ -163,7 +163,7 @@ export function DataTable<T extends Record<string, any>>({
                     style={{
                       borderBottom: '1px solid #f1f5f9',
                       cursor: onRowClick ? 'pointer' : 'default',
-                      background: isSelected ? 'rgba(15,118,110, 0.08)' : 'transparent',
+                      background: isSelected ? 'rgba(184, 134, 11, 0.08)' : 'transparent',
                       transition: 'background 0.1s ease',
                     }}
                     className={onRowClick ? 'hover:bg-amber-50/40' : ''}
@@ -209,10 +209,10 @@ export function DataTable<T extends Record<string, any>>({
                 key={id}
                 onClick={() => onRowClick && onRowClick(item)}
                 style={{
-                  border: isSelected ? '1.5px solid #0f766e' : '1px solid var(--border)',
+                  border: isSelected ? '1.5px solid #b8860b' : '1px solid var(--border)',
                   borderRadius: '10px',
                   padding: '14px',
-                  background: isSelected ? 'rgba(15,118,110, 0.08)' : '#ffffff',
+                  background: isSelected ? 'rgba(184, 134, 11, 0.08)' : '#ffffff',
                   cursor: onRowClick ? 'pointer' : 'default',
                   display: 'flex',
                   flexDirection: 'column',

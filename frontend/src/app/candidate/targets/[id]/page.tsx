@@ -36,12 +36,12 @@ import { CandidateSkillClaimsPanel } from '@/components/features/CandidateSkillC
 // ─── Status helpers ───────────────────────────────────────────────────────────
 function statusBadge(status: string) {
   const map: Record<string, { bg: string; color: string; label: string }> = {
-    COMPLETED:    { bg: '#dcfce7', color: '#166534', label: 'Completed' },
+    COMPLETED:    { bg: '#fef9c3', color: '#78350f', label: 'Completed' },
     IN_PROGRESS:  { bg: '#f1f5f9', color: '#b45309', label: 'In Progress' },
     NOT_STARTED:  { bg: '#f1f5f9', color: '#475569', label: 'Not Started' },
     SUBMITTED:    { bg: '#eff6ff', color: '#1e40af', label: 'Submitted' },
-    APPROVED:     { bg: '#dcfce7', color: '#166534', label: 'Approved' },
-    FULLY_GRADED: { bg: '#dcfce7', color: '#166534', label: 'Graded' },
+    APPROVED:     { bg: '#fef9c3', color: '#78350f', label: 'Approved' },
+    FULLY_GRADED: { bg: '#fef9c3', color: '#78350f', label: 'Graded' },
     AVAILABLE:    { bg: '#f1f5f9', color: '#475569', label: 'Available' },
     'N/A':        { bg: '#f8fafc', color: '#94a3b8', label: 'N/A' },
   };
@@ -54,22 +54,22 @@ function statusBadge(status: string) {
 }
 
 function reqStatusIcon(status: string) {
-  if (status === 'COMPLETED') return <CheckCircle2 size={18} color="#16a34a" />;
+  if (status === 'COMPLETED') return <CheckCircle2 size={18} color="#a16207" />;
   if (status === 'IN_PROGRESS') return <Clock size={18} color="#b45309" />;
   return <Circle size={18} color="#cbd5e1" />;
 }
 
 function coverageColor(pct: number) {
-  if (pct >= 75) return '#16a34a';
+  if (pct >= 75) return '#a16207';
   if (pct >= 40) return '#b45309';
   return '#ef4444';
 }
 
 // ─── Timeline step ────────────────────────────────────────────────────────────
 function TimelineStep({ label, status, icon }: { label: string; status: 'COMPLETED' | 'ACTIVE' | 'PENDING'; icon: React.ReactNode }) {
-  const bg = status === 'COMPLETED' ? '#f0fdf4' : status === 'ACTIVE' ? '#eff6ff' : '#f8fafc';
-  const border = status === 'COMPLETED' ? '#bbf7d0' : status === 'ACTIVE' ? '#bfdbfe' : '#e2e8f0';
-  const dot = status === 'COMPLETED' ? '#16a34a' : status === 'ACTIVE' ? '#2563eb' : '#cbd5e1';
+  const bg = status === 'COMPLETED' ? '#fffdf5' : status === 'ACTIVE' ? '#eff6ff' : '#f8fafc';
+  const border = status === 'COMPLETED' ? '#fde68a' : status === 'ACTIVE' ? '#bfdbfe' : '#e2e8f0';
+  const dot = status === 'COMPLETED' ? '#a16207' : status === 'ACTIVE' ? '#2563eb' : '#cbd5e1';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 1 }}>
       <div style={{ width: 36, height: 36, borderRadius: '50%', background: bg, border: `2px solid ${border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: dot }}>
@@ -232,13 +232,13 @@ export default function TargetWorkspacePage() {
         </h2>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', justifyContent: 'space-between' }}>
           <TimelineStep label="Learn" status={tlLearn} icon={<BookOpen size={16} />} />
-          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlLearn === 'COMPLETED' ? '#bbf7d0' : '#e2e8f0', marginTop: 18 }} />
+          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlLearn === 'COMPLETED' ? '#fde68a' : '#e2e8f0', marginTop: 18 }} />
           <TimelineStep label="Practice" status={tlPractice} icon={<ClipboardCheck size={16} />} />
-          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlPractice === 'COMPLETED' ? '#bbf7d0' : '#e2e8f0', marginTop: 18 }} />
+          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlPractice === 'COMPLETED' ? '#fde68a' : '#e2e8f0', marginTop: 18 }} />
           <TimelineStep label="Assessment" status={tlAssess} icon={<BadgeCheck size={16} />} />
-          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlAssess === 'COMPLETED' ? '#bbf7d0' : '#e2e8f0', marginTop: 18 }} />
+          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlAssess === 'COMPLETED' ? '#fde68a' : '#e2e8f0', marginTop: 18 }} />
           <TimelineStep label="Evidence" status={tlEvidence} icon={<FileCheck size={16} />} />
-          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlEvidence === 'COMPLETED' ? '#bbf7d0' : '#e2e8f0', marginTop: 18 }} />
+          <div className="col-mobile-hide" style={{ flex: 0.5, height: 2, background: tlEvidence === 'COMPLETED' ? '#fde68a' : '#e2e8f0', marginTop: 18 }} />
           <TimelineStep label="Coverage" status={tlCoverage} icon={<Shield size={16} />} />
         </div>
       </div>
@@ -257,7 +257,7 @@ export default function TargetWorkspacePage() {
             Role Requirements Checklist ({totalReqs})
           </h2>
           <div style={{ display: 'flex', gap: 12, fontSize: 12, color: '#64748b' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} color="#16a34a" /> {summary?.completed || 0} Done</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><CheckCircle2 size={12} color="#a16207" /> {summary?.completed || 0} Done</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} color="#b45309" /> {summary?.inProgress || 0} In Progress</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Circle size={12} color="#cbd5e1" /> {summary?.notStarted || 0} Not Started</span>
           </div>
@@ -272,8 +272,8 @@ export default function TargetWorkspacePage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {reqList.map((req, idx) => {
               const isExpanded = expandedReq === req.id;
-              const borderColor = req.status === 'COMPLETED' ? '#bbf7d0' : req.status === 'IN_PROGRESS' ? '#e2e8f0' : '#e2e8f0';
-              const bg = req.status === 'COMPLETED' ? '#f0fdf4' : req.status === 'IN_PROGRESS' ? '#f8fafc' : '#ffffff';
+              const borderColor = req.status === 'COMPLETED' ? '#fde68a' : req.status === 'IN_PROGRESS' ? '#e2e8f0' : '#e2e8f0';
+              const bg = req.status === 'COMPLETED' ? '#fffdf5' : req.status === 'IN_PROGRESS' ? '#f8fafc' : '#ffffff';
 
               return (
                 <div
@@ -334,7 +334,7 @@ export default function TargetWorkspacePage() {
 
                         {/* Practice */}
                         <div style={{ padding: '12px 14px', borderRadius: 8, background: '#fafaf9', border: '1px solid var(--border)' }}>
-                          <div style={{ fontSize: 11, fontWeight: 800, color: '#16a34a', textTransform: 'uppercase', marginBottom: 4 }}>🏋 Practice</div>
+                          <div style={{ fontSize: 11, fontWeight: 800, color: '#a16207', textTransform: 'uppercase', marginBottom: 4 }}>🏋 Practice</div>
                           {statusBadge(req.practice.status)}
                           <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
                             {req.practice.attempts} attempt{req.practice.attempts !== 1 ? 's' : ''}
@@ -385,11 +385,11 @@ export default function TargetWorkspacePage() {
         </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
           {[
-            { href: `/candidate/targets/${targetId}/learn`, icon: <BookOpen size={18} />, color: 'rgba(15,118,110,0.15)', iconColor: '#334155', title: 'Target-Based Learn', desc: 'Curated resources by requirement' },
-            { href: `/candidate/targets/${targetId}/practice`, icon: <ClipboardCheck size={18} />, color: 'rgba(16,185,129,0.1)', iconColor: '#10b981', title: 'Practice Sandbox', desc: 'Self-check exercises, private results' },
+            { href: `/candidate/targets/${targetId}/learn`, icon: <BookOpen size={18} />, color: 'rgba(184, 134, 11, 0.15)', iconColor: '#334155', title: 'Target-Based Learn', desc: 'Curated resources by requirement' },
+            { href: `/candidate/targets/${targetId}/practice`, icon: <ClipboardCheck size={18} />, color: 'rgba(184, 134, 11, 0.1)', iconColor: '#b8860b', title: 'Practice Sandbox', desc: 'Self-check exercises, private results' },
             { href: `/candidate/targets/${targetId}/assessment`, icon: <BadgeCheck size={18} />, color: 'rgba(139,92,246,0.1)', iconColor: '#8b5cf6', title: 'Official Assessment', desc: 'Company-graded evaluation session' },
             { href: `/candidate/targets/${targetId}/evidence`, icon: <FileCheck size={18} />, color: 'rgba(234,88,12,0.1)', iconColor: '#ea580c', title: 'Evidence Locker', desc: 'Submit work samples & credentials' },
-            { href: `/candidate/targets/${targetId}/coverage`, icon: <Shield size={18} />, color: 'rgba(6,95,70,0.1)', iconColor: '#065f46', title: 'Coverage & Gaps', desc: 'Requirement coverage matrix' },
+            { href: `/candidate/targets/${targetId}/coverage`, icon: <Shield size={18} />, color: 'rgba(184, 134, 11, 0.1)', iconColor: '#78350f', title: 'Coverage & Gaps', desc: 'Requirement coverage matrix' },
             { href: `/candidate/targets/${targetId}/requirements`, icon: <Layers size={18} />, color: 'rgba(59,130,246,0.1)', iconColor: '#3b82f6', title: 'Requirements Workspace', desc: 'Full requirement detail view' },
           ].map(m => (
             <Link key={m.href} href={m.href} style={{ textDecoration: 'none', color: 'inherit' }} className="card dashboard-card">

@@ -56,7 +56,7 @@ export function PilotFeedbackCard({ vacancyId }: { vacancyId: string }) {
           </div>
         </div>
         {submitted ? (
-          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#059669', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#a16207', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <CheckCircle2 size={15} /> Feedback Recorded
           </span>
         ) : (

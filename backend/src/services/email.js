@@ -432,7 +432,7 @@ function shortlistNotificationTemplate({ name, vacancyTitle, companyName, action
   return wrapTemplate('You Have Been Shortlisted!', `
     <h2 style="margin:0 0 14px;font-size:20px;color:#ffffff;font-weight:700;">Congratulations, You Are Shortlisted!</h2>
     <p style="margin:0 0 14px;color:rgba(255,255,255,0.75);">Hi ${name || 'Candidate'}, your verified competencies and evidence have met the qualification standards for:</p>
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:18px 22px;margin:18px 0;border-left:4px solid #22c55e;">
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(184, 134, 11, 0.3);border-radius:10px;padding:18px 22px;margin:18px 0;border-left:4px solid #b8860b;">
       <p style="margin:0 0 6px;color:#ffffff;font-size:16px;font-weight:700;">${vacancyTitle}</p>
       <p style="margin:0;color:rgba(255,255,255,0.6);font-size:13px;">Company: <strong style="color:#ffffff;">${companyName || 'Hiring Organization'}</strong></p>
     </div>
@@ -474,9 +474,9 @@ function vacancyApprovedNotificationTemplate({ companyUserName, vacancyTitle, co
   return wrapTemplate('Vacancy Approved', `
     <h2 style="margin:0 0 14px;font-size:20px;color:#ffffff;font-weight:700;">Vacancy Approved by Platform Governance</h2>
     <p style="margin:0 0 14px;color:rgba(255,255,255,0.75);">Hi ${companyUserName || 'there'}, your vacancy specification has been reviewed and verified by GenuAI Platform Governance:</p>
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:18px 22px;margin:18px 0;border-left:4px solid #22c55e;">
+    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(184, 134, 11, 0.3);border-radius:10px;padding:18px 22px;margin:18px 0;border-left:4px solid #b8860b;">
       <p style="margin:0 0 6px;color:#ffffff;font-size:16px;font-weight:700;">${vacancyTitle}</p>
-      <p style="margin:0;color:rgba(255,255,255,0.6);font-size:13px;">Company: <strong style="color:#ffffff;">${companyName || 'Your Organization'}</strong> • Status: <strong style="color:#22c55e;">APPROVED</strong></p>
+      <p style="margin:0;color:rgba(255,255,255,0.6);font-size:13px;">Company: <strong style="color:#ffffff;">${companyName || 'Your Organization'}</strong> • Status: <strong style="color:#b8860b;">APPROVED</strong></p>
     </div>
     <p style="margin:0 0 20px;color:rgba(255,255,255,0.75);">Your vacancy is now eligible for publishing. Once published, qualified candidates can discover and target it.</p>
     ${buttonHtml('Publish Vacancy Now', actionUrl || `${getAppBaseUrl()}/company/vacancies`)}
@@ -500,7 +500,7 @@ function vacancyPublishedNotificationTemplate({ companyUserName, vacancyTitle, c
 // Legacy templates for backward compatibility
 function companyStatusTemplate(name, companyName, status, reason) {
   const statusMessages = {
-    APPROVED: { color: '#22c55e', text: 'Your company has been approved! You can now post vacancies and manage recruitment.' },
+    APPROVED: { color: '#b8860b', text: 'Your company has been approved! You can now post vacancies and manage recruitment.' },
     REJECTED: { color: '#ef4444', text: `Your company verification was not approved. Reason: ${reason || 'Please contact support for details.'}` },
     SUSPENDED: { color: '#f59e0b', text: `Your company account has been suspended. Reason: ${reason || 'Please contact support.'}` },
   };
@@ -521,9 +521,9 @@ function evidenceReviewTemplate(name, requirementTitle, status, feedback) {
   return wrapTemplate('Evidence Review Update', `
     <h2 style="margin:0 0 12px;font-size:20px;color:#fff;">Evidence Review Result</h2>
     <p style="color:rgba(255,255,255,0.7);font-size:14px;">Hi ${name}, your evidence submission for the following requirement has been reviewed:</p>
-    <div style="margin:20px 0;padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid ${isApproved ? '#22c55e' : '#ef4444'};">
+    <div style="margin:20px 0;padding:16px;background:rgba(255,255,255,0.03);border-radius:10px;border-left:3px solid ${isApproved ? '#b8860b' : '#ef4444'};">
       <p style="margin:0 0 8px;color:#fff;font-weight:600;font-size:14px;">${requirementTitle}</p>
-      <span style="padding:4px 12px;background:${isApproved ? '#22c55e' : '#ef4444'}20;color:${isApproved ? '#22c55e' : '#ef4444'};border-radius:6px;font-size:12px;font-weight:600;">${status}</span>
+      <span style="padding:4px 12px;background:${isApproved ? '#b8860b' : '#ef4444'}20;color:${isApproved ? '#b8860b' : '#ef4444'};border-radius:6px;font-size:12px;font-weight:600;">${status}</span>
     </div>
     ${feedback ? `<p style="color:rgba(255,255,255,0.6);font-size:13px;"><strong>Reviewer feedback:</strong> ${feedback}</p>` : ''}
   `);

@@ -71,7 +71,7 @@ export function EmptyState({
           style={{
             padding: '8px 16px',
             borderRadius: '8px',
-            background: '#0f766e',
+            background: '#b8860b',
             color: '#ffffff',
             fontSize: '12.5px',
             fontWeight: 700,
@@ -192,7 +192,7 @@ export function PermissionDeniedState({
       </h3>
       <p style={{ fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '460px', margin: '0 0 16px', lineHeight: 1.5 }}>
         You do not have sufficient administrative privileges to access this governance area. This route requires{' '}
-        <span style={{ fontWeight: 700, color: '#0f766e' }}>{requiredRole}</span> role authorization under GenuAI Least-Privilege Trust policy.
+        <span style={{ fontWeight: 700, color: '#b8860b' }}>{requiredRole}</span> role authorization under GenuAI Least-Privilege Trust policy.
       </p>
       <div style={{ fontSize: '12px', color: '#64748b', background: '#f8fafc', padding: '6px 14px', borderRadius: '6px', border: '1px solid var(--border)' }}>
         Use the Role Switcher in the top right console bar to simulate elevated permissions.

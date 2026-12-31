@@ -228,15 +228,15 @@ export default function CandidateOnboardingPage() {
                   {s.label}
                 </span>
               </div>
-              {idx < 2 && <div style={{ width: 28, height: 2, background: step > s.num ? '#0f766e' : '#e2e8f0' }} />}
+              {idx < 2 && <div style={{ width: 28, height: 2, background: step > s.num ? '#b8860b' : '#e2e8f0' }} />}
             </React.Fragment>
           ))}
         </div>
 
         {candidateOnboardingSubmitted && (
           <div style={{
-            background: '#ecfdf5',
-            border: '1px solid #a7f3d0',
+            background: '#fffbeb',
+            border: '1px solid #fde68a',
             borderRadius: 10,
             padding: '12px 18px',
             marginBottom: 20,
@@ -246,8 +246,8 @@ export default function CandidateOnboardingPage() {
             gap: 12,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <CheckCircle2 size={18} style={{ color: '#059669', flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#065f46', fontWeight: 600 }}>
+              <CheckCircle2 size={18} style={{ color: '#a16207', flexShrink: 0 }} />
+              <span style={{ fontSize: 13, color: '#78350f', fontWeight: 600 }}>
                 Onboarding completed. You can update your details here or go straight to your workspace.
               </span>
             </div>
@@ -257,7 +257,7 @@ export default function CandidateOnboardingPage() {
                 fontSize: 12.5,
                 fontWeight: 700,
                 color: '#ffffff',
-                background: '#059669',
+                background: '#a16207',
                 padding: '6px 14px',
                 borderRadius: 7,
                 textDecoration: 'none',
@@ -283,7 +283,7 @@ export default function CandidateOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Current Location / City
                   </label>
                   <input
@@ -296,7 +296,7 @@ export default function CandidateOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Phone Number (Optional)
                   </label>
                   <input
@@ -377,7 +377,7 @@ export default function CandidateOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <GraduationCap size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <GraduationCap size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Highest Degree / Field of Study (Optional)
                   </label>
                   <input
@@ -413,7 +413,7 @@ export default function CandidateOnboardingPage() {
 
               <div style={{ marginBottom: 24 }}>
                 <label style={labelStyle}>
-                  <Briefcase size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                  <Briefcase size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                   Experience Summary (Optional)
                 </label>
                 <textarea
@@ -486,7 +486,7 @@ export default function CandidateOnboardingPage() {
               {/* Skills Section */}
               <div style={{ marginBottom: 20 }}>
                 <label style={labelStyle}>
-                  <Code size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                  <Code size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                   Technical & Domain Skills (Optional)
                 </label>
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -584,7 +584,7 @@ export default function CandidateOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     GitHub Profile (Optional)
                   </label>
                   <input
@@ -597,7 +597,7 @@ export default function CandidateOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <Link2 size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Link2 size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     LinkedIn Profile (Optional)
                   </label>
                   <input
@@ -612,7 +612,7 @@ export default function CandidateOnboardingPage() {
 
               <div style={{ marginBottom: 18 }}>
                 <label style={labelStyle}>
-                  <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                  <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                   Portfolio / Personal Website (Optional)
                 </label>
                 <input
@@ -627,7 +627,7 @@ export default function CandidateOnboardingPage() {
               {/* Resume Document URL */}
               <div style={{ marginBottom: 20 }}>
                 <label style={labelStyle}>
-                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                   Resume Document URL (Optional)
                 </label>
                 <input
@@ -689,7 +689,7 @@ export default function CandidateOnboardingPage() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8,
-                      boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
+                      boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
                     }}
                   >
                     <span>{saving ? 'Completing...' : 'Finish & Go to Workspace'}</span>

@@ -289,7 +289,7 @@ export default function CandidateProfilePage() {
                   style={{
                     padding: '3px 10px',
                     borderRadius: 99,
-                    background: 'rgba(15,118,110, 0.12)',
+                    background: 'rgba(184, 134, 11, 0.12)',
                     fontSize: 11,
                     fontWeight: 700,
                     color: '#92400e',
@@ -369,7 +369,7 @@ export default function CandidateProfilePage() {
                       gap: 8,
                       fontSize: 12,
                       lineHeight: 1.35,
-                      color: item.completed ? '#065f46' : '#64748b',
+                      color: item.completed ? '#78350f' : '#64748b',
                     }}
                   >
                     <span aria-hidden style={{ fontWeight: 800, width: 12 }}>{item.completed ? '✓' : '○'}</span>
@@ -387,7 +387,7 @@ export default function CandidateProfilePage() {
                 </ul>
               </div>
             ) : (
-              <div style={{ fontSize: 11, color: '#065f46', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 11, color: '#78350f', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <CheckCircle2 size={12} />
                 <span>All core profile checklist items completed!</span>
               </div>
@@ -400,17 +400,17 @@ export default function CandidateProfilePage() {
       <div
         style={{
           padding: '14px 18px',
-          background: '#f0fdf4',
+          background: '#fffdf5',
           borderRadius: 10,
-          border: '1px solid #bbf7d0',
+          border: '1px solid #fde68a',
           display: 'flex',
           alignItems: 'center',
           gap: 12,
           fontSize: 12.5,
-          color: '#166534',
+          color: '#78350f',
         }}
       >
-        <Shield size={18} style={{ flexShrink: 0, color: '#16a34a' }} />
+        <Shield size={18} style={{ flexShrink: 0, color: '#a16207' }} />
         <div>
           <strong>Important Architecture Separation:</strong> Your Global Profile holds resume, education, and general experience. Projects, work samples, certificates, and specialized evidence are submitted inside each individual <strong>Target Workspace</strong> against exact vacancy requirements.
         </div>
@@ -428,10 +428,10 @@ export default function CandidateProfilePage() {
           <div
             style={{
               padding: '12px 16px',
-              background: '#ecfdf5',
+              background: '#fffbeb',
               borderRadius: 8,
               border: '1px solid #6ee7b7',
-              color: '#065f46',
+              color: '#78350f',
               fontSize: 13,
               fontWeight: 600,
               display: 'flex',

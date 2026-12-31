@@ -14,8 +14,8 @@ const EVIDENCE_TYPES = [
 ];
 
 const STATUS_STYLE: Record<string, { bg: string; color: string }> = {
-  APPROVED:      { bg: '#dcfce7', color: '#166534' },
-  ACCEPTED:      { bg: '#dcfce7', color: '#166534' },
+  APPROVED:      { bg: '#fef9c3', color: '#78350f' },
+  ACCEPTED:      { bg: '#fef9c3', color: '#78350f' },
   SUBMITTED:     { bg: '#eff6ff', color: '#1e40af' },
   PENDING_REVIEW:{ bg: '#f1f5f9', color: '#b45309' },
   UNDER_REVIEW:  { bg: '#f1f5f9', color: '#b45309' },
@@ -116,7 +116,7 @@ export default function TargetEvidencePage() {
           badge={
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span style={{ padding: '3px 10px', borderRadius: 99, background: '#fff7ed', border: '1px solid #fed7aa', fontSize: 11, fontWeight: 700, color: '#c2410c' }}>Evidence Locker</span>
-              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#f0fdf4', border: '1px solid #bbf7d0', fontSize: 11, fontWeight: 700, color: '#166534' }}>{active.length} Submitted</span>
+              <span style={{ padding: '3px 10px', borderRadius: 99, background: '#fffdf5', border: '1px solid #fde68a', fontSize: 11, fontWeight: 700, color: '#78350f' }}>{active.length} Submitted</span>
             </div>
           }
           title="Evidence Locker"

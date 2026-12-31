@@ -216,7 +216,7 @@ export default function VacanciesPage() {
                 <td className="td-muted font-medium">{v.dept}</td>
                 <td className="td-muted td-mono font-semibold">{v.openings}</td>
                 <td className="td-mono font-semibold">{v.applications}</td>
-                <td className="td-mono font-semibold text-emerald-600">{v.assessments}</td>
+                <td className="td-mono font-semibold text-amber-700">{v.assessments}</td>
                 <td className="td-mono font-semibold">{v.interviews}</td>
                 <td>
                   <span className={`badge ${STATUS_BADGE[v.status] || 'badge-gray'}`}>

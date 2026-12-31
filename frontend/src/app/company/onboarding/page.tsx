@@ -233,7 +233,7 @@ export default function CompanyOnboardingPage() {
                   {s.label}
                 </span>
               </div>
-              {idx < 2 && <div style={{ width: 36, height: 2, background: step > s.num ? '#0f766e' : '#e2e8f0' }} />}
+              {idx < 2 && <div style={{ width: 36, height: 2, background: step > s.num ? '#b8860b' : '#e2e8f0' }} />}
             </React.Fragment>
           ))}
         </div>
@@ -252,7 +252,7 @@ export default function CompanyOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Building2 size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Building2 size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Workspace Display Name *
                   </label>
                   <input
@@ -304,7 +304,7 @@ export default function CompanyOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Globe size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Corporate Website
                   </label>
                   <input
@@ -317,7 +317,7 @@ export default function CompanyOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <MapPin size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Headquarters / Office Location *
                   </label>
                   <input
@@ -333,7 +333,7 @@ export default function CompanyOnboardingPage() {
 
               <div style={{ marginBottom: 24 }}>
                 <label style={labelStyle}>
-                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                  <FileText size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                   Company Description
                 </label>
                 <textarea
@@ -414,7 +414,7 @@ export default function CompanyOnboardingPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <div>
                   <label style={labelStyle}>
-                    <Mail size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Mail size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Official Work Email *
                   </label>
                   <input
@@ -428,7 +428,7 @@ export default function CompanyOnboardingPage() {
                 </div>
                 <div>
                   <label style={labelStyle}>
-                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#0f766e' }} />
+                    <Phone size={13} style={{ display: 'inline', marginRight: 4, color: '#b8860b' }} />
                     Contact Phone Number
                   </label>
                   <input
@@ -454,7 +454,7 @@ export default function CompanyOnboardingPage() {
                     type="checkbox"
                     checked={form.isAuthorizedRepresentative}
                     onChange={e => set('isAuthorizedRepresentative', e.target.checked)}
-                    style={{ marginTop: 3, accentColor: '#0f766e' }}
+                    style={{ marginTop: 3, accentColor: '#b8860b' }}
                   />
                   <div style={{ fontSize: 13, color: '#1e293b', lineHeight: 1.5 }}>
                     <strong style={{ color: '#0f172a' }}>Authorization Confirmation:</strong> I confirm that I am authorized to represent <strong>{form.companyName || 'this company'}</strong>, publish vacancies, evaluate candidate work samples, and conduct recruitment processes on GenuAI.
@@ -528,7 +528,7 @@ export default function CompanyOnboardingPage() {
                 display: 'flex',
                 gap: 12,
               }}>
-                <ShieldCheck size={22} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} />
+                <ShieldCheck size={22} style={{ color: '#a16207', flexShrink: 0, marginTop: 2 }} />
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 2 }}>
                     Why GenuAI Verifies Companies
@@ -573,15 +573,15 @@ export default function CompanyOnboardingPage() {
 
               {/* Notice of Admin Review */}
               <div style={{
-                background: 'rgba(15,118,110, 0.06)',
-                border: '1px solid rgba(15,118,110, 0.25)',
+                background: 'rgba(184, 134, 11, 0.06)',
+                border: '1px solid rgba(184, 134, 11, 0.25)',
                 borderRadius: 10,
                 padding: '14px 16px',
                 marginBottom: 24,
                 display: 'flex',
                 gap: 10,
               }}>
-                <Sparkles size={18} style={{ color: '#0f766e', flexShrink: 0, marginTop: 2 }} />
+                <Sparkles size={18} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                 <div style={{ fontSize: 12.5, color: '#334155', lineHeight: 1.5 }}>
                   <strong>Next Step: Submitting to Admin Review:</strong> Your organization will be submitted for platform verification. You will be routed immediately to your company workspace to prepare vacancies, rubrics, and departments.
                 </div>
@@ -618,7 +618,7 @@ export default function CompanyOnboardingPage() {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
+                    boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
                   }}
                 >
                   <span>{saving ? 'Submitting...' : 'Submit to Admin Review & Open Dashboard'}</span>

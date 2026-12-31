@@ -5,20 +5,20 @@
    GENUAI TECHNOLOGIES — FIGMA & GOOGLE STITCH DESIGN SYSTEM
    ============================================================ */
 :root {
-  --bg: #f7f9fb;
+  --bg: #ffffff;
   --white: #ffffff;
-  --surface: #f7f9fb;
-  --surface-dim: #d8dadc;
-  --surface-bright: #f7f9fb;
+  --surface: #ffffff;
+  --surface-dim: #efe8d5;
+  --surface-bright: #ffffff;
   --surface-container-lowest: #ffffff;
-  --surface-container-low: #f2f4f6;
-  --surface-container: #eceef0;
-  --surface-container-high: #e6e8ea;
-  --surface-container-highest: #e0e3e5;
-  --surface-2: #f2f4f6;
-  --surface-3: #eceef0;
-  --border: #e0e3e5;
-  --border-strong: #c5c5d3;
+  --surface-container-low: #fffdf7;
+  --surface-container: #fcf7e8;
+  --surface-container-high: #f7f0db;
+  --surface-container-highest: #efe5c8;
+  --surface-2: #fffdf7;
+  --surface-3: #fcf7e8;
+  --border: #e9e0c9;
+  --border-strong: #d4af37;
   --outline: #757682;
   --outline-variant: #c5c5d3;
 
@@ -84,9 +84,9 @@
   --gold-border: rgba(212, 175, 55, 0.4);
   --gold-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
 
-  --success: #059669;
-  --success-bg: #ecfdf5;
-  --success-border: #a7f3d0;
+  --success: #a16207;
+  --success-bg: #fffbeb;
+  --success-border: #fde68a;
   --warning: #d97706;
   --warning-bg: #fffbeb;
   --warning-border: #fde68a;
@@ -989,14 +989,14 @@ tbody tr:hover { background: #f1f5f9; }
 .badge-dot-live {
   width: 7px; height: 7px; border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  box-shadow: 0 0 0 0 rgba(184, 134, 11, 0.7);
   animation: pulseGlow 2s infinite;
 }
 
 @keyframes pulseGlow {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(184, 134, 11, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(184, 134, 11, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(184, 134, 11, 0); }
 }
 
 .badge-gray    { background: var(--surface-3); color: var(--text-secondary); border-color: var(--border); }
@@ -1281,7 +1281,7 @@ tbody tr:hover { background: #f1f5f9; }
 .badge-draft    { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 .badge-pending  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
 .badge-verified { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-.badge-published{ background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.badge-published{ background: #fffbeb; color: #854d0e; border-color: #fde68a; }
 .badge-paused   { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
 .badge-closed   { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 .badge-purple   { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
@@ -1294,7 +1294,7 @@ tbody tr:hover { background: #f1f5f9; }
 .font-medium { font-weight: 500; }
 .font-semibold { font-weight: 600; }
 .font-bold   { font-weight: 700; }
-.text-emerald-600 { color: #059669; }
+.text-amber-700 { color: #a16207; }
 
 /* ============================================================
    SIDEBAR USER STYLES

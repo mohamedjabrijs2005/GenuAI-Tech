@@ -103,7 +103,7 @@ export default function AssessmentTaxonomyPage() {
             fontWeight: 700,
             padding: '2px 8px',
             borderRadius: '4px',
-            background: 'rgba(15,118,110, 0.15)',
+            background: 'rgba(184, 134, 11, 0.15)',
             color: '#334155',
           }}
         >
@@ -117,7 +117,7 @@ export default function AssessmentTaxonomyPage() {
       header: 'Integrity Profile',
       render: (item) => (
         <div>
-          <div style={{ fontSize: '12px', fontWeight: 700, color: item.integrityProfile === 'Strict' ? '#dc2626' : '#059669' }}>
+          <div style={{ fontSize: '12px', fontWeight: 700, color: item.integrityProfile === 'Strict' ? '#dc2626' : '#a16207' }}>
             {item.integrityProfile} Enforcement
           </div>
           <div style={{ fontSize: '11px', color: '#94a3b8' }}>
@@ -151,7 +151,7 @@ export default function AssessmentTaxonomyPage() {
                 fontWeight: 700,
                 padding: '2px 8px',
                 borderRadius: '99px',
-                background: 'rgba(15,118,110, 0.15)',
+                background: 'rgba(184, 134, 11, 0.15)',
                 color: '#334155',
               }}
             >
@@ -166,7 +166,7 @@ export default function AssessmentTaxonomyPage() {
             style={{
               padding: '8px 16px',
               borderRadius: '8px',
-              background: '#0f766e',
+              background: '#b8860b',
               color: '#ffffff',
               fontSize: '12.5px',
               fontWeight: 700,
@@ -174,7 +174,7 @@ export default function AssessmentTaxonomyPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 2px 6px rgba(15,118,110, 0.25)',
+              boxShadow: '0 2px 6px rgba(184, 134, 11, 0.25)',
             }}
           >
             <Plus size={15} /> Add Assessment Track
@@ -222,7 +222,7 @@ export default function AssessmentTaxonomyPage() {
               style={{
                 padding: '8px 16px',
                 borderRadius: '6px',
-                background: '#0f766e',
+                background: '#b8860b',
                 color: '#ffffff',
                 fontSize: '12.5px',
                 fontWeight: 700,

@@ -252,7 +252,7 @@ export default function AuditLogsPage() {
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px' }}>
                         <span style={{ color: '#dc2626' }}>{l.previousState || 'Initial'}</span>
                         <ArrowRight size={12} style={{ color: '#94a3b8' }} />
-                        <span style={{ color: '#059669', fontWeight: 700 }}>{l.newState}</span>
+                        <span style={{ color: '#a16207', fontWeight: 700 }}>{l.newState}</span>
                       </div>
                     ) : (
                       <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Recorded</span>

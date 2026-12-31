@@ -118,8 +118,8 @@ export default function PlatformAnalyticsPage() {
                 fontWeight: 700,
                 padding: '2px 8px',
                 borderRadius: '99px',
-                background: 'rgba(5, 150, 105, 0.12)',
-                color: '#065f46',
+                background: 'rgba(184, 134, 11, 0.12)',
+                color: '#78350f',
               }}
             >
               Live Telemetry
@@ -161,7 +161,7 @@ export default function PlatformAnalyticsPage() {
         type="bar"
         data={chartData}
         totalLabel="Funnel Stages"
-        color="#0f766e"
+        color="#b8860b"
       />
 
       <div>

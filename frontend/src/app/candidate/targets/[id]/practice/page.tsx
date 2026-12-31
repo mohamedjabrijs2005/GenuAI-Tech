@@ -232,11 +232,11 @@ export default function TargetPracticePage() {
                 style={{
                   padding: '3px 10px',
                   borderRadius: 99,
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
+                  background: '#fffdf5',
+                  border: '1px solid #fde68a',
                   fontSize: 11,
                   fontWeight: 700,
-                  color: '#15803d',
+                  color: '#854d0e',
                 }}
               >
                 Requirement-Linked Practice
@@ -271,7 +271,7 @@ export default function TargetPracticePage() {
             <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: 4 }}>
               Sets Completed
             </div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: '#16a34a', marginBottom: 4 }}>
+            <div style={{ fontSize: 20, fontWeight: 800, color: '#a16207', marginBottom: 4 }}>
               {summary?.completedSets || 0} / {summary?.totalRequirements || requirementSets.length}
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
@@ -285,18 +285,18 @@ export default function TargetPracticePage() {
       <div
         style={{
           padding: '16px 20px',
-          background: '#f0fdf4',
+          background: '#fffdf5',
           borderRadius: 10,
-          border: '1px solid #bbf7d0',
+          border: '1px solid #fde68a',
           display: 'flex',
           alignItems: 'flex-start',
           gap: 12,
           fontSize: 12.5,
-          color: '#166534',
+          color: '#78350f',
           lineHeight: 1.5,
         }}
       >
-        <Shield size={20} style={{ flexShrink: 0, color: '#16a34a', marginTop: 1 }} />
+        <Shield size={20} style={{ flexShrink: 0, color: '#a16207', marginTop: 1 }} />
         <div>
           <strong>Private Preparation Policy:</strong> Practice is private to you. Scores and unsuccessful attempts
           are <em>never</em> shared with recruiters and do not modify your official assessment scores or requirement coverage.
@@ -475,9 +475,9 @@ export default function TargetPracticePage() {
                 style={{
                   padding: '8px 16px',
                   borderRadius: 8,
-                  background: submissionResults.percentage >= 70 ? '#f0fdf4' : '#f1f5f9',
-                  border: submissionResults.percentage >= 70 ? '1px solid #bbf7d0' : '1px solid #e2e8f0',
-                  color: submissionResults.percentage >= 70 ? '#15803d' : '#b45309',
+                  background: submissionResults.percentage >= 70 ? '#fffdf5' : '#f1f5f9',
+                  border: submissionResults.percentage >= 70 ? '1px solid #fde68a' : '1px solid #e2e8f0',
+                  color: submissionResults.percentage >= 70 ? '#854d0e' : '#b45309',
                   fontSize: 16,
                   fontWeight: 800,
                 }}
@@ -549,13 +549,13 @@ export default function TargetPracticePage() {
                 style={{
                   padding: '20px',
                   borderRadius: 10,
-                  background: res.isCorrect ? '#f0fdf4' : '#fef2f2',
-                  border: res.isCorrect ? '1px solid #bbf7d0' : '1px solid #fecaca',
+                  background: res.isCorrect ? '#fffdf5' : '#fef2f2',
+                  border: res.isCorrect ? '1px solid #fde68a' : '1px solid #fecaca',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   {res.isCorrect ? (
-                    <CheckCircle2 size={16} style={{ color: '#16a34a' }} />
+                    <CheckCircle2 size={16} style={{ color: '#a16207' }} />
                   ) : (
                     <X size={16} style={{ color: '#dc2626' }} />
                   )}
@@ -563,7 +563,7 @@ export default function TargetPracticePage() {
                     style={{
                       fontSize: 12,
                       fontWeight: 800,
-                      color: res.isCorrect ? '#15803d' : '#b91c1c',
+                      color: res.isCorrect ? '#854d0e' : '#b91c1c',
                       textTransform: 'uppercase',
                     }}
                   >
@@ -585,8 +585,8 @@ export default function TargetPracticePage() {
                     let label = null;
 
                     if (isCorrect) {
-                      bg = '#dcfce7';
-                      border = '1px solid #86efac';
+                      bg = '#fef9c3';
+                      border = '1px solid #fde68a';
                       label = '✓ Correct Answer';
                     } else if (isChosen && !isCorrect) {
                       bg = '#fee2e2';
@@ -617,7 +617,7 @@ export default function TargetPracticePage() {
                             style={{
                               fontSize: 11,
                               fontWeight: 700,
-                              color: isCorrect ? '#166534' : '#991b1b',
+                              color: isCorrect ? '#78350f' : '#991b1b',
                             }}
                           >
                             {label}
@@ -690,7 +690,7 @@ export default function TargetPracticePage() {
                         style={{
                           fontSize: 11,
                           fontWeight: 700,
-                          color: '#16a34a',
+                          color: '#a16207',
                           display: 'flex',
                           alignItems: 'center',
                           gap: 3,
@@ -788,7 +788,7 @@ export default function TargetPracticePage() {
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <span style={{ fontWeight: 700, color: '#16a34a' }}>
+                      <span style={{ fontWeight: 700, color: '#a16207' }}>
                         Score: {att.score} / {att.max_score}
                       </span>
                       <button

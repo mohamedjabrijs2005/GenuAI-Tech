@@ -21,7 +21,7 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
   const getStatusIcon = (status: SubsystemHealth) => {
     switch (status) {
       case 'Operational':
-        return <CheckCircle2 size={15} style={{ color: '#059669' }} />;
+        return <CheckCircle2 size={15} style={{ color: '#a16207' }} />;
       case 'Degraded':
         return <AlertTriangle size={15} style={{ color: '#b45309' }} />;
       case 'Incident':
@@ -32,7 +32,7 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
   const getStatusBadge = (status: SubsystemHealth) => {
     switch (status) {
       case 'Operational':
-        return { bg: '#ecfdf5', color: '#065f46', border: '#a7f3d0' };
+        return { bg: '#fffbeb', color: '#78350f', border: '#fde68a' };
       case 'Degraded':
         return { bg: '#f8fafc', color: '#92400e', border: '#e2e8f0' };
       case 'Incident':
@@ -60,7 +60,7 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Activity size={16} style={{ color: '#0f766e' }} />
+          <Activity size={16} style={{ color: '#b8860b' }} />
           <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
             {title}
           </h3>
@@ -71,15 +71,15 @@ export function SystemStatusCard({ subsystems, title = 'System & Infrastructure 
             fontWeight: 700,
             padding: '3px 8px',
             borderRadius: '99px',
-            background: '#ecfdf5',
-            color: '#065f46',
-            border: '1px solid #a7f3d0',
+            background: '#fffbeb',
+            color: '#78350f',
+            border: '1px solid #fde68a',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '5px',
           }}
         >
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981' }} />
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b8860b' }} />
           ALL CORE SERVICES OPERATIONAL
         </div>
       </div>

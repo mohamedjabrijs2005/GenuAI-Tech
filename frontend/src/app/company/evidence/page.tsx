@@ -228,7 +228,7 @@ export default function EvidencePage() {
         <>
           {!isLoading && candidates.length === 0 && (
             <div className="card" style={{ padding: '48px 32px', textAlign: 'center' }}>
-              <ShieldCheck size={32} style={{ color: '#0f766e', margin: '0 auto 12px' }} />
+              <ShieldCheck size={32} style={{ color: '#b8860b', margin: '0 auto 12px' }} />
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
                 No Candidate Evidence Yet
               </h2>
@@ -279,7 +279,7 @@ export default function EvidencePage() {
               {summary && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                   {[
-                    { label: 'Verified', value: summary.verified, color: '#059669' },
+                    { label: 'Verified', value: summary.verified, color: '#a16207' },
                     { label: 'Assessed', value: summary.assessed, color: '#2563eb' },
                     { label: 'Claimed', value: summary.claimed, color: '#b45309' },
                     { label: 'Rejected', value: summary.rejected, color: '#dc2626' },
@@ -429,7 +429,7 @@ export default function EvidencePage() {
                 </div>
 
                 {ap.resolution_note && !isOpen && (
-                  <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', padding: '8px 12px', borderRadius: 6, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', padding: '8px 12px', borderRadius: 6, background: '#fffdf5', border: '1px solid #fde68a' }}>
                     <strong>Resolution:</strong> {ap.resolution_note}
                   </div>
                 )}

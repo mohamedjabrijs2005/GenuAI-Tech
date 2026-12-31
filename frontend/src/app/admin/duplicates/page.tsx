@@ -34,7 +34,7 @@ export default function DuplicateCandidatesPage() {
         <section key={g.name} className="card" style={{ padding: 20, marginBottom: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <strong style={{ textTransform: 'capitalize' }}>{g.name}</strong>
-            <span style={{ fontSize: 12, fontWeight: 600, color: g.confidence === 'high' ? '#0f766e' : '#64748b' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: g.confidence === 'high' ? '#b8860b' : '#64748b' }}>
               {g.confidence === 'high' ? 'Same phone number' : 'Same name only'}
             </span>
           </div>

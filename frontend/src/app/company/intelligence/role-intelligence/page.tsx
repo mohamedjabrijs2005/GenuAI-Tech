@@ -228,7 +228,7 @@ export default function RoleIntelligencePage() {
 
           <div style={{ marginTop: 16, padding: '10px 12px', background: '#f8fafc', borderRadius: 'var(--r-md)', border: '1px solid var(--border)', fontSize: 11.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span className="td-muted">Tenant Isolation:</span>
-            <span className="font-bold text-emerald-600 flex items-center gap-1">
+            <span className="font-bold text-amber-700 flex items-center gap-1">
               <CheckCircle2 size={12} /> 100% Enforced
             </span>
           </div>
@@ -303,7 +303,7 @@ export default function RoleIntelligencePage() {
                 background: '#f8fafc',
                 borderRadius: 'var(--r-md)',
                 border: '1px solid var(--border)',
-                borderLeft: area.priority === 'High' ? '4px solid #00236f' : '4px solid #0f766e',
+                borderLeft: area.priority === 'High' ? '4px solid #00236f' : '4px solid #b8860b',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -363,7 +363,7 @@ export default function RoleIntelligencePage() {
                 }}
               >
                 <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{s.skill}</span>
-                <span className="td-mono font-bold text-emerald-600" style={{ fontSize: 11.5 }}>{s.frequency}</span>
+                <span className="td-mono font-bold text-amber-700" style={{ fontSize: 11.5 }}>{s.frequency}</span>
               </div>
             ))}
           </div>

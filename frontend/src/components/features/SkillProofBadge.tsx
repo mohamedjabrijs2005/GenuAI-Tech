@@ -32,9 +32,9 @@ export function getProofBadgeConfig(item: SkillProofItem) {
   if (level === 'verified') {
     return {
       label: 'Verified',
-      bg: '#ecfdf5',
-      color: '#047857',
-      border: '#a7f3d0',
+      bg: '#fffbeb',
+      color: '#854d0e',
+      border: '#fde68a',
       icon: ShieldCheck,
     };
   }

@@ -286,7 +286,7 @@ export default function AdminOverviewPage() {
               border: '1px border var(--border)',
             }}
           >
-            <CheckCircle2 size={32} style={{ color: '#059669', margin: '0 auto 10px' }} />
+            <CheckCircle2 size={32} style={{ color: '#a16207', margin: '0 auto 10px' }} />
             <h4 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
               No governance actions require attention right now.
             </h4>
@@ -454,7 +454,7 @@ export default function AdminOverviewPage() {
         <div className="card-header">
           <div>
             <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={18} style={{ color: '#0f766e' }} />
+              <Clock size={18} style={{ color: '#b8860b' }} />
               Recent administrative activity
             </h3>
             <p className="card-subtitle">Append-only log of platform governance decisions recorded in PostgreSQL</p>
@@ -518,7 +518,7 @@ export default function AdminOverviewPage() {
                         <span style={{ fontSize: '12px', fontWeight: 600 }}>
                           <span style={{ color: '#dc2626' }}>{act.previousState}</span>
                           <span style={{ margin: '0 6px', color: '#94a3b8' }}>→</span>
-                          <span style={{ color: '#059669' }}>{act.newState}</span>
+                          <span style={{ color: '#a16207' }}>{act.newState}</span>
                         </span>
                       ) : (
                         <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Recorded</span>

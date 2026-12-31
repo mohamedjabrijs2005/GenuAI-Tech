@@ -117,7 +117,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
     switch (color) {
       case 'danger':  return { bg: '#fee2e2', text: '#991b1b', border: '#fecaca' };
       case 'warning': return { bg: '#f1f5f9', text: '#92400e', border: '#e2e8f0' };
-      case 'gold':    return { bg: 'rgba(15,118,110, 0.15)', text: '#334155', border: 'rgba(15,118,110, 0.4)' };
+      case 'gold':    return { bg: 'rgba(184, 134, 11, 0.15)', text: '#334155', border: 'rgba(184, 134, 11, 0.4)' };
       default:        return { bg: '#f1f5f9', text: '#475569', border: '#e2e8f0' };
     }
   };
@@ -199,7 +199,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
             WORKSPACE
           </span>
           <span className="gold-badge" style={{ fontSize: 9.5, padding: '1px 6px', flexShrink: 0 }}>
-            <span className="badge-dot" style={{ background: '#0f766e', width: 5, height: 5 }} />
+            <span className="badge-dot" style={{ background: '#b8860b', width: 5, height: 5 }} />
             Active
           </span>
         </div>
@@ -248,13 +248,13 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
                     className={`sidebar-nav-item${active ? ' active' : ''}`}
                     aria-current={active ? 'page' : undefined}
                     style={{
-                      borderLeft: active ? '3px solid #0f766e' : '3px solid transparent',
+                      borderLeft: active ? '3px solid #b8860b' : '3px solid transparent',
                     }}
                   >
                     <Icon
                       size={15}
                       style={{
-                        color: active ? '#0f766e' : '#64748b',
+                        color: active ? '#b8860b' : '#64748b',
                         flexShrink: 0,
                       }}
                     />
@@ -277,7 +277,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
                         {item.badge}
                       </span>
                     )}
-                    {active && <ChevronRight size={13} style={{ color: '#0f766e', flexShrink: 0, marginLeft: 'auto' }} />}
+                    {active && <ChevronRight size={13} style={{ color: '#b8860b', flexShrink: 0, marginLeft: 'auto' }} />}
                   </Link>
                 );
               })}
@@ -306,7 +306,7 @@ export function AdminSidebar({ isMobileOpen = false, onCloseMobile }: { isMobile
               height: 32,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#0f766e',
+              color: '#b8860b',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

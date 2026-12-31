@@ -115,7 +115,7 @@ export default function CandidateSettingsPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: 'rgba(15,118,110, 0.12)',
+                background: 'rgba(184, 134, 11, 0.12)',
                 fontSize: 11,
                 fontWeight: 700,
                 color: '#92400e',
@@ -149,7 +149,7 @@ export default function CandidateSettingsPage() {
           </div>
           <div>
             <div style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8' }}>WORKSPACE ROLE</div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#059669' }}>Verified Candidate</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#a16207' }}>Verified Candidate</div>
           </div>
         </div>
       </div>
@@ -165,10 +165,10 @@ export default function CandidateSettingsPage() {
           <div
             style={{
               padding: '10px 14px',
-              background: '#ecfdf5',
+              background: '#fffbeb',
               border: '1px solid #6ee7b7',
               borderRadius: 6,
-              color: '#065f46',
+              color: '#78350f',
               fontSize: 12.5,
               fontWeight: 600,
               display: 'flex',
@@ -267,7 +267,7 @@ export default function CandidateSettingsPage() {
         </p>
 
         {prefsMsg && (
-          <div style={{ color: '#16a34a', fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>
+          <div style={{ color: '#a16207', fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>
             ✓ {prefsMsg}
           </div>
         )}

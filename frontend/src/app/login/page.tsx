@@ -144,7 +144,7 @@ export default function AuthPage() {
     if (/[^A-Za-z0-9]/.test(pass)) score++;
     if (score <= 1) return { score: 1, label: 'Weak', color: '#ef4444' };
     if (score <= 3) return { score: 2, label: 'Good', color: '#b45309' };
-    return { score: 3, label: 'Strong', color: '#10b981' };
+    return { score: 3, label: 'Strong', color: '#b8860b' };
   };
 
   const validate = () => {
@@ -359,7 +359,7 @@ export default function AuthPage() {
         </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: 600 }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80' }} />
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#d4af37' }} />
           Verified Secure Platform
         </div>
       </header>
@@ -589,7 +589,7 @@ export default function AuthPage() {
                   style={{
                     fontSize: 11.5,
                     fontWeight: 700,
-                    color: '#0f766e',
+                    color: '#b8860b',
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
@@ -699,7 +699,7 @@ export default function AuthPage() {
                 id="remember-me"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                style={{ accentColor: '#0f766e', width: 14, height: 14 }}
+                style={{ accentColor: '#b8860b', width: 14, height: 14 }}
               />
               Stay signed in to GenuAI
             </label>
@@ -713,19 +713,19 @@ export default function AuthPage() {
                 id="terms-cb"
                 checked={agreedTerms}
                 onChange={(e) => setAgreedTerms(e.target.checked)}
-                style={{ accentColor: '#0f766e', marginTop: 2, flexShrink: 0 }}
+                style={{ accentColor: '#b8860b', marginTop: 2, flexShrink: 0 }}
               />
               <span>
                 I agree to the{' '}
                 <span
                   onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
-                  style={{ color: '#0f766e', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
+                  style={{ color: '#b8860b', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Terms of Service
                 </span>{' '}and{' '}
                 <span
                   onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
-                  style={{ color: '#0f766e', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
+                  style={{ color: '#b8860b', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Privacy Policy
                 </span>
@@ -744,7 +744,7 @@ export default function AuthPage() {
               borderRadius: 12,
               border: 'none',
               background: loading
-                ? '#0f766e'
+                ? '#b8860b'
                 : 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
               color: '#ffffff',
               fontSize: 14,
@@ -755,7 +755,7 @@ export default function AuthPage() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              boxShadow: '0 4px 18px rgba(15,118,110,0.35)',
+              boxShadow: '0 4px 18px rgba(184, 134, 11, 0.35)',
               transition: 'all 0.2s ease',
               marginTop: 4,
               letterSpacing: '0.1px',
@@ -811,8 +811,8 @@ export default function AuthPage() {
                 boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = '#0f766e';
-                e.currentTarget.style.boxShadow = '0 3px 12px rgba(15,118,110,0.12)';
+                e.currentTarget.style.borderColor = '#b8860b';
+                e.currentTarget.style.boxShadow = '0 3px 12px rgba(184, 134, 11, 0.12)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = '#e8e4db';
@@ -833,7 +833,7 @@ export default function AuthPage() {
         {/* ADMIN RESTRICTION NOTE */}
         {persona === 'admin' && (
           <p style={{ fontSize: 11.5, color: '#64748b', textAlign: 'center', marginTop: 14 }}>
-            Restricted to authorized <strong style={{ color: '#0f766e' }}>GenuAI Governance</strong> administrators.
+            Restricted to authorized <strong style={{ color: '#b8860b' }}>GenuAI Governance</strong> administrators.
           </p>
         )}
 
@@ -856,7 +856,7 @@ export default function AuthPage() {
               <Link
                 href={href}
                 style={{ color: '#94a3b8', textDecoration: 'none', fontWeight: 600, transition: 'color 0.15s' }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#0f766e')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#b8860b')}
                 onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
               >
                 {label}
@@ -906,7 +906,7 @@ export default function AuthPage() {
                   fontWeight: 800,
                   fontFamily: 'inherit',
                   cursor: 'pointer',
-                  boxShadow: '0 3px 12px rgba(15,118,110,0.25)',
+                  boxShadow: '0 3px 12px rgba(184, 134, 11, 0.25)',
                 }}
               >
                 {forgotSent ? '✓ Reset Link Sent!' : 'Send Reset Link'}
@@ -947,7 +947,7 @@ export default function AuthPage() {
                 fontFamily: 'inherit',
                 cursor: 'pointer',
                 marginTop: 18,
-                boxShadow: '0 3px 12px rgba(15,118,110,0.25)',
+                boxShadow: '0 3px 12px rgba(184, 134, 11, 0.25)',
               }}
             >
               I Understand & Agree
@@ -962,9 +962,9 @@ export default function AuthPage() {
         @keyframes auth-spin { to { transform: rotate(360deg); } }
         .auth-input:focus {
           outline: none;
-          border-color: #0f766e !important;
+          border-color: #b8860b !important;
           background: #ffffff !important;
-          box-shadow: 0 0 0 3px rgba(15,118,110,0.18) !important;
+          box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.18) !important;
         }
       `}</style>
     </div>
