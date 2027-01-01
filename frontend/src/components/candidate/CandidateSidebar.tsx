@@ -37,6 +37,8 @@ interface TargetSummary {
   target_status: string;
 }
 
+const isV1Only = process.env.NEXT_PUBLIC_FEATURE_V1_ONLY === 'true';
+
 export function CandidateSidebar({
   isMobileOpen = false,
   onCloseMobile,
@@ -270,7 +272,7 @@ export function CandidateSidebar({
                     fontWeight: 700,
                     padding: '1px 6px',
                     borderRadius: 99,
-                    background: 'rgba(15,118,110, 0.15)',
+                    background: 'rgba(184, 134, 11, 0.15)',
                     color: '#334155',
                   }}
                 >
@@ -376,30 +378,34 @@ export function CandidateSidebar({
                   <Layers size={16} />
                   <span>Requirements</span>
                 </Link>
-                <Link
-                  href={`/candidate/targets/${targetId}/learn`}
-                  onClick={onCloseMobile}
-                  className={`sidebar-nav-item${isActive(`/candidate/targets/${targetId}/learn`) ? ' active' : ''}`}
-                >
-                  <BookOpen size={16} />
-                  <span>Learn</span>
-                </Link>
-                <Link
-                  href={`/candidate/targets/${targetId}/practice`}
-                  onClick={onCloseMobile}
-                  className={`sidebar-nav-item${isActive(`/candidate/targets/${targetId}/practice`) ? ' active' : ''}`}
-                >
-                  <ClipboardCheck size={16} />
-                  <span>Practice</span>
-                </Link>
-                <Link
-                  href={`/candidate/targets/${targetId}/assessment`}
-                  onClick={onCloseMobile}
-                  className={`sidebar-nav-item${isActive(`/candidate/targets/${targetId}/assessment`) ? ' active' : ''}`}
-                >
-                  <BadgeCheck size={16} />
-                  <span>Assessment</span>
-                </Link>
+                {!isV1Only && (
+                  <>
+                    <Link
+                      href={`/candidate/targets/${targetId}/learn`}
+                      onClick={onCloseMobile}
+                      className={`sidebar-nav-item${isActive(`/candidate/targets/${targetId}/learn`) ? ' active' : ''}`}
+                    >
+                      <BookOpen size={16} />
+                      <span>Learn</span>
+                    </Link>
+                    <Link
+                      href={`/candidate/targets/${targetId}/practice`}
+                      onClick={onCloseMobile}
+                      className={`sidebar-nav-item${isActive(`/candidate/targets/${targetId}/practice`) ? ' active' : ''}`}
+                    >
+                      <ClipboardCheck size={16} />
+                      <span>Practice</span>
+                    </Link>
+                    <Link
+                      href={`/candidate/targets/${targetId}/assessment`}
+                      onClick={onCloseMobile}
+                      className={`sidebar-nav-item${isActive(`/candidate/targets/${targetId}/assessment`) ? ' active' : ''}`}
+                    >
+                      <BadgeCheck size={16} />
+                      <span>Assessment</span>
+                    </Link>
+                  </>
+                )}
                 <Link
                   href={`/candidate/targets/${targetId}/evidence`}
                   onClick={onCloseMobile}
@@ -520,7 +526,7 @@ export function CandidateSidebar({
               height: 32,
               borderRadius: '50%',
               background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#0f766e',
+              color: '#b8860b',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

@@ -50,6 +50,28 @@ async function withdrawClaim(req, res) {
   }
 }
 
+async function editClaim(req, res) {
+  try {
+    const claim = await skillClaimService.editClaim(
+      req.candidateId,
+      req.params.claimId,
+      { skill_name: req.body.skill_name ?? req.body.skillName },
+      req.user
+    );
+    if (!claim) {
+      return sendError(res, { statusCode: 404, error: 'Claim not found', code: 'NOT_FOUND' });
+    }
+    return sendSuccess(res, { claim, message: 'Claim updated' });
+  } catch (err) {
+    console.error('Edit skill claim error:', err);
+    return sendError(res, {
+      statusCode: err.statusCode || 500,
+      error: err.message || 'Failed to update claim',
+      code: err.code || 'SKILL_CLAIM_ERROR',
+    });
+  }
+}
+
 async function getTargetProof(req, res) {
   try {
     const proof = await skillClaimService.getTargetProof(req.params.targetId, req.candidateId);
@@ -150,7 +172,7 @@ async function verifyEvidence(req, res) {
         companyMembership: req.companyMembership,
         decision: req.body.decision,
         verificationMethod: req.body.verificationMethod || null,
-        reviewerNote: req.body.reviewerNote || null,
+        reviewerNote: req.body.reviewerNote ?? req.body.note ?? null,
       }
     );
     return sendSuccess(res, {
@@ -200,6 +222,7 @@ module.exports = {
   createClaims,
   confirmClaim,
   withdrawClaim,
+  editClaim,
   getTargetProof,
   getCompanyTargetProof,
   getCandidateSkillProfile,

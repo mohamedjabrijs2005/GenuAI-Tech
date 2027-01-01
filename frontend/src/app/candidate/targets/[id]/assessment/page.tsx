@@ -416,8 +416,8 @@ export default function TargetOfficialAssessmentPage() {
               style={{
                 padding: '6px 14px',
                 borderRadius: 99,
-                background: isEligible ? '#dcfce7' : '#fee2e2',
-                color: isEligible ? '#15803d' : '#b91c1c',
+                background: isEligible ? '#fef9c3' : '#fee2e2',
+                color: isEligible ? '#854d0e' : '#b91c1c',
                 fontSize: 12,
                 fontWeight: 800,
                 display: 'inline-flex',
@@ -451,8 +451,8 @@ export default function TargetOfficialAssessmentPage() {
                       width: 24,
                       height: 24,
                       borderRadius: '50%',
-                      background: c.passed ? '#dcfce7' : '#fee2e2',
-                      color: c.passed ? '#16a34a' : '#dc2626',
+                      background: c.passed ? '#fef9c3' : '#fee2e2',
+                      color: c.passed ? '#a16207' : '#dc2626',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -602,7 +602,7 @@ export default function TargetOfficialAssessmentPage() {
                     Question {idx + 1} of {questions.length} · {q.question_type} · {q.marks || 10} pts
                   </span>
                   {isAnswered && (
-                    <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: '#a16207', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                       <Check size={12} /> Answered
                     </span>
                   )}
@@ -752,8 +752,8 @@ export default function TargetOfficialAssessmentPage() {
                   style={{
                     padding: '4px 12px',
                     borderRadius: 99,
-                    background: resultSummary.passFail === 'PASS' ? '#dcfce7' : '#fee2e2',
-                    color: resultSummary.passFail === 'PASS' ? '#166534' : '#991b1b',
+                    background: resultSummary.passFail === 'PASS' ? '#fef9c3' : '#fee2e2',
+                    color: resultSummary.passFail === 'PASS' ? '#78350f' : '#991b1b',
                     fontSize: 12,
                     fontWeight: 800,
                   }}
@@ -776,8 +776,8 @@ export default function TargetOfficialAssessmentPage() {
 
             <div
               style={{
-                background: resultSummary.passFail === 'PASS' ? '#f0fdf4' : '#fff1f2',
-                border: `2px solid ${resultSummary.passFail === 'PASS' ? '#86efac' : '#fecdd3'}`,
+                background: resultSummary.passFail === 'PASS' ? '#fffdf5' : '#fff1f2',
+                border: `2px solid ${resultSummary.passFail === 'PASS' ? '#fde68a' : '#fecdd3'}`,
                 borderRadius: 14,
                 padding: '16px 28px',
                 textAlign: 'center',
@@ -790,7 +790,7 @@ export default function TargetOfficialAssessmentPage() {
                 style={{
                   fontSize: 32,
                   fontWeight: 900,
-                  color: resultSummary.passFail === 'PASS' ? '#15803d' : '#b91c1c',
+                  color: resultSummary.passFail === 'PASS' ? '#854d0e' : '#b91c1c',
                 }}
               >
                 {resultSummary.score}%
@@ -824,7 +824,7 @@ export default function TargetOfficialAssessmentPage() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: rev.is_correct ? '#166534' : '#991b1b' }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: rev.is_correct ? '#78350f' : '#991b1b' }}>
                         Question {idx + 1} · {rev.marks_awarded} / {rev.max_marks} pts
                       </span>
                       <span
@@ -833,8 +833,8 @@ export default function TargetOfficialAssessmentPage() {
                           fontWeight: 800,
                           padding: '2px 8px',
                           borderRadius: 6,
-                          background: rev.is_correct ? '#dcfce7' : '#fee2e2',
-                          color: rev.is_correct ? '#166534' : '#b91c1c',
+                          background: rev.is_correct ? '#fef9c3' : '#fee2e2',
+                          color: rev.is_correct ? '#78350f' : '#b91c1c',
                         }}
                       >
                         {rev.is_correct ? 'CORRECT' : 'INCORRECT'}
@@ -851,8 +851,8 @@ export default function TargetOfficialAssessmentPage() {
                         <strong>{rev.candidate_answer || '(No answer provided)'}</strong>
                       </div>
                       <div>
-                        <span style={{ color: '#166534', fontWeight: 600 }}>Correct Answer: </span>
-                        <strong style={{ color: '#166534' }}>{rev.correct_answer}</strong>
+                        <span style={{ color: '#78350f', fontWeight: 600 }}>Correct Answer: </span>
+                        <strong style={{ color: '#78350f' }}>{rev.correct_answer}</strong>
                       </div>
                     </div>
 
@@ -945,8 +945,8 @@ export default function TargetOfficialAssessmentPage() {
                       style={{
                         padding: '4px 10px',
                         borderRadius: 6,
-                        background: s.pass_fail === 'PASS' ? '#dcfce7' : '#fee2e2',
-                        color: s.pass_fail === 'PASS' ? '#166534' : '#991b1b',
+                        background: s.pass_fail === 'PASS' ? '#fef9c3' : '#fee2e2',
+                        color: s.pass_fail === 'PASS' ? '#78350f' : '#991b1b',
                         fontSize: 12,
                         fontWeight: 800,
                       }}

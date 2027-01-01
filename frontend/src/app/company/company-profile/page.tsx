@@ -146,7 +146,7 @@ export default function CompanyProfilePage() {
         }}
       >
         <div className="flex items-center gap-3">
-          <div className="avatar avatar-md" style={{ background: isVerified ? '#dcfce7' : '#f1f5f9', color: isVerified ? '#059669' : '#b45309' }}>
+          <div className="avatar avatar-md" style={{ background: isVerified ? '#fef9c3' : '#f1f5f9', color: isVerified ? '#a16207' : '#b45309' }}>
             {isVerified ? <CheckCircle size={22} /> : <Clock size={22} />}
           </div>
           <div>

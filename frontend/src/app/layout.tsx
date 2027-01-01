@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   fontSize: '13.5px',
                   boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                 },
-                success: { iconTheme: { primary: '#059669', secondary: '#fff' } },
+                success: { iconTheme: { primary: '#a16207', secondary: '#fff' } },
                 error: { iconTheme: { primary: '#dc2626', secondary: '#fff' } },
               }}
             />

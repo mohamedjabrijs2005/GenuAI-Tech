@@ -74,8 +74,8 @@ function ResetPasswordContent() {
           width: 52,
           height: 52,
           borderRadius: 14,
-          background: 'rgba(15,118,110, 0.12)',
-          border: '1px solid rgba(15,118,110, 0.3)',
+          background: 'rgba(184, 134, 11, 0.12)',
+          border: '1px solid rgba(184, 134, 11, 0.3)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -91,8 +91,8 @@ function ResetPasswordContent() {
 
       {success ? (
         <div style={{ textAlign: 'center', padding: '20px 0' }}>
-          <CheckCircle2 size={48} color="#22c55e" style={{ margin: '0 auto 16px' }} />
-          <h3 style={{ fontSize: 18, fontWeight: 700, color: '#22c55e', marginBottom: 8 }}>Password Reset!</h3>
+          <CheckCircle2 size={48} color="#b8860b" style={{ margin: '0 auto 16px' }} />
+          <h3 style={{ fontSize: 18, fontWeight: 700, color: '#b8860b', marginBottom: 8 }}>Password Reset!</h3>
           <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 20 }}>
             Your credentials have been securely updated. Redirecting to login...
           </p>

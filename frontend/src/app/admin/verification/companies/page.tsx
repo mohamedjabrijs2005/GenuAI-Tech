@@ -289,7 +289,7 @@ export default function CompanyVerificationPage() {
                           href={comp.website.startsWith('http') ? comp.website : `https://${comp.website}`}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ fontSize: '11.5px', color: '#0f766e', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
+                          style={{ fontSize: '11.5px', color: '#b8860b', display: 'inline-flex', alignItems: 'center', gap: '3px' }}
                         >
                           {comp.website} <ExternalLink size={10} />
                         </a>

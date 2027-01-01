@@ -178,7 +178,7 @@ export function CandidateSkillProfilePanel() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={18} style={{ color: '#047857' }} />
+            <ShieldCheck size={18} style={{ color: '#854d0e' }} />
             <span>Candidate Skill Verification Profile</span>
           </h2>
           <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', margin: '4px 0 0', maxWidth: 640 }}>
@@ -199,7 +199,7 @@ export function CandidateSkillProfilePanel() {
       {/* Summary Counts (no match score or percentage) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
         {[
-          { label: 'Verified', value: summary.verified, color: '#047857', bg: '#ecfdf5', border: '#a7f3d0', icon: ShieldCheck },
+          { label: 'Verified', value: summary.verified, color: '#854d0e', bg: '#fffbeb', border: '#fde68a', icon: ShieldCheck },
           { label: 'Assessed', value: summary.assessed, color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe', icon: CheckCircle2 },
           { label: 'Claimed', value: summary.claimed, color: '#b45309', bg: '#f8fafc', border: '#e2e8f0', icon: Clock },
           { label: 'Rejected', value: summary.rejected, color: '#be123c', bg: '#fff1f2', border: '#fecdd3', icon: XCircle },
@@ -531,11 +531,11 @@ export function CandidateSkillProfilePanel() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <strong>{ev.title}</strong>
                           <span style={{ color: '#64748b' }}>{formatLabel(ev.evidenceType)}</span>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: ev.visibility === 'PRIVATE' ? '#475569' : '#0f766e', fontWeight: 600 }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: ev.visibility === 'PRIVATE' ? '#475569' : '#b8860b', fontWeight: 600 }}>
                             {ev.visibility === 'PRIVATE' ? <Lock size={11} /> : <Globe size={11} />}
                             {ev.visibility === 'PRIVATE' ? 'Private' : 'Shared'}
                           </span>
-                          <span style={{ fontWeight: 700, color: ev.reviewStatus === 'ACCEPTED' ? '#047857' : ev.reviewStatus === 'REJECTED' ? '#be123c' : '#b45309' }}>
+                          <span style={{ fontWeight: 700, color: ev.reviewStatus === 'ACCEPTED' ? '#854d0e' : ev.reviewStatus === 'REJECTED' ? '#be123c' : '#b45309' }}>
                             {formatLabel(ev.reviewStatus)}
                           </span>
                         </div>

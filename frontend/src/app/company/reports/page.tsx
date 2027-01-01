@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import api from '@/lib/api';
 import toast from 'react-hot-toast';
+import ProcessIntegrityPanel from '@/components/features/ProcessIntegrityPanel';
 
 // ─── Empty fallback overview data ─────────────────────────────────────
 const EMPTY_OVERVIEW = {
@@ -197,7 +198,7 @@ export default function ReportsPage() {
                 {pipelineItems.map((p, i) => (
                   <div key={p.status} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <div style={{ width: 90, fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>{p.status}</div>
-                    <Bar value={p.count} max={maxPipelineCount} color={['#4059aa','#2563eb','#7c3aed','#059669','#b45309','#16a34a'][i]} />
+                    <Bar value={p.count} max={maxPipelineCount} color={['#4059aa','#2563eb','#7c3aed','#a16207','#b45309','#a16207'][i]} />
                     <div style={{ width: 32, fontSize: 13, fontWeight: 700, textAlign: 'right', color: 'var(--text-primary)' }}>{p.count}</div>
                   </div>
                 ))}
@@ -224,7 +225,7 @@ export default function ReportsPage() {
               </div>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 0' }}>
-                <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
+                <DonutRing pct={Number(ev.coverage_pct) || 0} color="#a16207" label="Coverage" />
               </div>
             )}
           </div>
@@ -241,13 +242,13 @@ export default function ReportsPage() {
             ) : (
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-                  <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
+                  <DonutRing pct={Number(ev.coverage_pct) || 0} color="#a16207" label="Coverage" />
                   <DonutRing pct={Math.round((Number(ev.supporting) / Number(ev.total_evidence)) * 100)} color="#2563eb" label="Supporting" />
-                  <DonutRing pct={Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100)} color="#0f766e" label="No Gaps" />
+                  <DonutRing pct={Math.round((1 - Number(ev.gap) / Number(ev.total_evidence)) * 100)} color="#b8860b" label="No Gaps" />
                 </div>
                 <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 96px), 1fr))', gap: 8, textAlign: 'center' }}>
                   {[
-                    { label: 'Supporting', value: ev.supporting, color: '#059669' },
+                    { label: 'Supporting', value: ev.supporting, color: '#a16207' },
                     { label: 'Limited', value: ev.limited, color: '#b45309' },
                     { label: 'Gaps', value: ev.gap, color: '#dc2626' },
                   ].map(item => (
@@ -314,9 +315,9 @@ export default function ReportsPage() {
             </div>
           ) : (
             <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', flexWrap: 'wrap', gap: 24 }}>
-              <DonutRing pct={Number(ev.coverage_pct) || 0} color="#059669" label="Coverage" />
+              <DonutRing pct={Number(ev.coverage_pct) || 0} color="#a16207" label="Coverage" />
               <DonutRing pct={Math.round((Number(ev.supporting) / (Number(ev.total_evidence) || 1)) * 100)} color="#2563eb" label="Supporting" />
-              <DonutRing pct={Math.round((1 - Number(ev.gap) / (Number(ev.total_evidence) || 1)) * 100)} color="#0f766e" label="No Gaps" />
+              <DonutRing pct={Math.round((1 - Number(ev.gap) / (Number(ev.total_evidence) || 1)) * 100)} color="#b8860b" label="No Gaps" />
               <div style={{ display: 'flex', gap: 16, fontSize: 13 }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontWeight: 800, fontSize: 20, color: 'var(--success)' }}>{ev.supporting}</div>
@@ -363,6 +364,7 @@ export default function ReportsPage() {
               Review Signals <ChevronRight size={14} />
             </Link>
           </div>
+          <ProcessIntegrityPanel />
         </div>
       )}
 

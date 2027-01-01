@@ -23,7 +23,7 @@ interface MetricData {
   pendingCompanyVerifications: number;
   vacanciesPendingReview: number;
   publishedVacancies: number;
-  openGovernanceCases?: number | null;
+  openAppeals?: number;
 }
 
 interface ActionQueueCompany {
@@ -234,19 +234,19 @@ export default function AdminOverviewPage() {
           </div>
         </Link>
 
-        {/* Card 4: Open Governance Cases */}
-        <div className="stat-card" style={{ borderTop: '3px solid #64748b' }}>
-          <div className="stat-icon" style={{ background: '#f1f5f9', color: '#475569' }}>
-            <ShieldAlert size={20} />
+        {/* Card 4: Open Verification Appeals */}
+        <Link href="/admin/disputes" style={{ textDecoration: 'none' }}>
+          <div className="stat-card" style={{ borderTop: '3px solid #d4af37', cursor: 'pointer' }}>
+            <div className="stat-icon" style={{ background: '#fffbeb', color: '#854d0e', border: '1px solid #fde68a' }}>
+              <ShieldAlert size={20} />
+            </div>
+            <div className="stat-label">Open Verification Appeals</div>
+            <div className="stat-value">
+              {loading ? '…' : (metrics?.openAppeals ?? 0)}
+            </div>
+            <div className="stat-sub">Candidate evidence appeals awaiting review</div>
           </div>
-          <div className="stat-label">Open Governance Cases</div>
-          <div className="stat-value" style={{ fontSize: '24px', color: '#64748b', marginTop: '4px' }}>
-            —
-          </div>
-          <div className="stat-sub" style={{ color: '#64748b', fontWeight: 600 }}>
-            Governance case module not yet active
-          </div>
-        </div>
+        </Link>
       </div>
 
       {/* Prominent Action Required Section */}
@@ -286,7 +286,7 @@ export default function AdminOverviewPage() {
               border: '1px border var(--border)',
             }}
           >
-            <CheckCircle2 size={32} style={{ color: '#059669', margin: '0 auto 10px' }} />
+            <CheckCircle2 size={32} style={{ color: '#a16207', margin: '0 auto 10px' }} />
             <h4 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
               No governance actions require attention right now.
             </h4>
@@ -454,7 +454,7 @@ export default function AdminOverviewPage() {
         <div className="card-header">
           <div>
             <h3 className="card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={18} style={{ color: '#0f766e' }} />
+              <Clock size={18} style={{ color: '#b8860b' }} />
               Recent administrative activity
             </h3>
             <p className="card-subtitle">Append-only log of platform governance decisions recorded in PostgreSQL</p>
@@ -518,7 +518,7 @@ export default function AdminOverviewPage() {
                         <span style={{ fontSize: '12px', fontWeight: 600 }}>
                           <span style={{ color: '#dc2626' }}>{act.previousState}</span>
                           <span style={{ margin: '0 6px', color: '#94a3b8' }}>→</span>
-                          <span style={{ color: '#059669' }}>{act.newState}</span>
+                          <span style={{ color: '#a16207' }}>{act.newState}</span>
                         </span>
                       ) : (
                         <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Recorded</span>

@@ -75,12 +75,12 @@ export default function AdminSystemPage() {
             { label: 'Last Checked', value: health.timestamp ? new Date(health.timestamp).toLocaleString() : new Date().toLocaleString(), icon: <Clock size={16} />, ok: true },
           ].map(row => (
             <div key={row.label} className="card" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 14 }}>
-              <div style={{ color: row.ok ? '#059669' : '#dc2626' }}>{row.icon}</div>
+              <div style={{ color: row.ok ? '#a16207' : '#dc2626' }}>{row.icon}</div>
               <div style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)' }}>{row.label}</div>
               <span style={{
                 fontSize: 13, fontWeight: 700, padding: '2px 10px', borderRadius: 20,
-                background: row.ok ? '#f0fdf4' : '#fef2f2',
-                color: row.ok ? '#059669' : '#dc2626',
+                background: row.ok ? '#fffdf5' : '#fef2f2',
+                color: row.ok ? '#a16207' : '#dc2626',
               }}>{row.value}</span>
             </div>
           ))}

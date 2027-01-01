@@ -189,7 +189,7 @@ export default function RequirementWorkspacePage() {
               className="card"
               style={{
                 padding: '22px 24px',
-                borderLeft: isRequired ? '4px solid #ef4444' : '4px solid #0f766e',
+                borderLeft: isRequired ? '4px solid #ef4444' : '4px solid #b8860b',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 10 }}>
@@ -227,7 +227,7 @@ export default function RequirementWorkspacePage() {
                       borderRadius: 6,
                       background:
                         state === 'SUPPORTED'
-                          ? '#ecfdf5'
+                          ? '#fffbeb'
                           : state === 'PENDING'
                           ? '#eff6ff'
                           : state === 'LIMITED'
@@ -235,7 +235,7 @@ export default function RequirementWorkspacePage() {
                           : '#f1f5f9',
                       color:
                         state === 'SUPPORTED'
-                          ? '#059669'
+                          ? '#a16207'
                           : state === 'PENDING'
                           ? '#2563eb'
                           : state === 'LIMITED'
@@ -243,7 +243,7 @@ export default function RequirementWorkspacePage() {
                           : '#64748b',
                       border:
                         state === 'SUPPORTED'
-                          ? '1px solid #a7f3d0'
+                          ? '1px solid #fde68a'
                           : state === 'PENDING'
                           ? '1px solid #bfdbfe'
                           : state === 'LIMITED'

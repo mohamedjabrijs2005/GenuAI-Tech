@@ -189,7 +189,8 @@ function isPlatformVerificationAdmin(user) {
 }
 
 /**
- * Reject unsafe URL schemes (e.g., javascript:, data:). Only allow http/https.
+ * Reject unsafe and non-HTTPS URL schemes (e.g., http:, javascript:, data:).
+ * Only allow https: URLs.
  */
 function isSafeHttpUrl(rawUrl) {
   if (!rawUrl) return true;
@@ -197,10 +198,72 @@ function isSafeHttpUrl(rawUrl) {
   if (!trimmed) return true;
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    return parsed.protocol === 'https:';
   } catch {
     return false;
   }
+}
+
+/**
+ * Pure mapping from stored canonical statuses to the narrow v1 proof status set:
+ *   VERIFIED | PENDING | UNCONFIRMED | CLAIMED | NO_CLAIM
+ *
+ * Rules:
+ * - No claim -> NO_CLAIM
+ * - VERIFIED -> VERIFIED
+ * - ASSESSED with passed assessment -> VERIFIED; otherwise -> UNCONFIRMED
+ * - CLAIMED with evidence in SUBMITTED status -> PENDING
+ * - CLAIMED without submitted evidence -> CLAIMED
+ * - REJECTED -> UNCONFIRMED
+ */
+function toV1ProofStatus(claim, evidence = null, assessment = null) {
+  if (!claim) {
+    return 'NO_CLAIM';
+  }
+
+  const status = String(
+    claim.verification_status ?? claim.verificationStatus ?? 'CLAIMED'
+  ).trim().toUpperCase();
+
+  if (status === VERIFICATION_STATUSES.VERIFIED) {
+    return 'VERIFIED';
+  }
+
+  if (status === VERIFICATION_STATUSES.ASSESSED) {
+    const passed = Boolean(
+      assessment === true ||
+      assessment?.passed === true ||
+      assessment?.status === 'PASSED' ||
+      (typeof assessment?.score === 'number' &&
+        typeof assessment?.max_score === 'number' &&
+        assessment.max_score > 0 &&
+        assessment.score / assessment.max_score >= 0.7)
+    );
+    return passed ? 'VERIFIED' : 'UNCONFIRMED';
+  }
+
+  if (status === VERIFICATION_STATUSES.REJECTED) {
+    return 'UNCONFIRMED';
+  }
+
+  const evList = Array.isArray(evidence) ? evidence : (evidence ? [evidence] : []);
+  const hasAccepted = evList.some(
+    (e) =>
+      String(e?.review_status ?? e?.reviewStatus ?? '').toUpperCase() === 'ACCEPTED' &&
+      !NON_VERIFIABLE_EVIDENCE_TYPES.has(String(e?.evidence_type ?? e?.evidenceType ?? '').toUpperCase())
+  );
+  if (hasAccepted) {
+    return 'VERIFIED';
+  }
+
+  const hasSubmitted = evList.some(
+    (e) => String(e?.review_status ?? e?.reviewStatus ?? '').toUpperCase() === 'SUBMITTED'
+  );
+  if (hasSubmitted) {
+    return 'PENDING';
+  }
+
+  return 'CLAIMED';
 }
 
 /**
@@ -309,6 +372,7 @@ module.exports = {
   isAuthorizedReviewer,
   isPlatformVerificationAdmin,
   isSafeHttpUrl,
+  toV1ProofStatus,
   evaluateEvidenceSignals,
   buildEvidenceDuplicateKey,
 };

@@ -50,10 +50,10 @@ export default function PublicPrivacyPage() {
             <div
               style={{
                 padding: '16px 20px',
-                background: '#f0fdf4',
+                background: '#fffdf5',
                 borderRadius: 8,
-                border: '1px solid #bbf7d0',
-                color: '#166534',
+                border: '1px solid #fde68a',
+                color: '#78350f',
                 fontWeight: 600,
               }}
             >

@@ -1,8 +1,10 @@
 const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCandidate } = require('../middleware/auth');
+const { mutationLimiter } = require('../middleware/rateLimiter');
 const { recomputeTargetCoverage } = require('../services/evidenceService');
 const { computeTargetSkillProof } = require('../services/skillProofService');
+const { createSnapshotForTarget } = require('../services/applicationSnapshotService');
 const { sendEmail } = require('../services/email');
 const { trackEvent } = require('../services/analyticsService');
 const candidatePracticeService = require('../services/candidatePracticeService');
@@ -18,6 +20,9 @@ const { recommendRoles } = require('../services/roleRecommendationService');
 const { evaluateAlert, ALERT_THRESHOLD } = require('../config/jobAlerts');
 const { buildLedger } = require('../config/skillLedger');
 const { whatWouldChange } = require('../config/whatWouldChange');
+const { toPublicDecision, toCandidateTrackerLabel } = require('../config/v1Decision');
+const { toV1ProofStatus } = require('../config/skillVerification');
+const { validateEvidenceUrl, inspectEvidenceLink } = require('../utils/evidenceLinkChecker');
 const { lookupSkillKey } = require('../services/skillLibraryService');
 const PROOF_RANK = { claimed: 1, assessed: 2, verified: 3 };
 const router = express.Router();
@@ -295,13 +300,13 @@ router.get('/dashboard', authenticate, requireCandidate, async (req, res) => {
     let upcomingSchedule = null;
     try {
       const interviewRes = await pool.query(
-        `SELECT i.id, i.scheduled_at, i.duration_minutes, i.interview_type, i.status, i.meeting_link,
+        `SELECT i.id, i.scheduled_at, i.duration_mins AS duration_minutes, i.interview_type, i.status, i.video_link AS meeting_link,
                 cr.title AS vacancy_title, c.name AS company_name
          FROM interviews i
-         LEFT JOIN targets t ON t.id = i.target_id
-         LEFT JOIN company_roles cr ON cr.id = t.vacancy_id
-         LEFT JOIN companies c ON c.id = t.company_id
-         WHERE i.candidate_id = $1 AND i.scheduled_at >= NOW() AND i.status != 'CANCELLED'
+         JOIN applications a ON a.id = i.application_id
+         LEFT JOIN company_roles cr ON cr.id = a.role_id
+         LEFT JOIN companies c ON c.id = i.company_id
+         WHERE a.candidate_id = $1 AND i.scheduled_at >= NOW() AND LOWER(i.status) != 'cancelled'
          ORDER BY i.scheduled_at ASC LIMIT 1`,
         [candidateId]
       );
@@ -632,11 +637,11 @@ router.post('/education/replace-from-resume', authenticate, requireCandidate, as
   }
 });
 
-// GET /api/candidate-portal/tracker — applications by stage, plus interests not yet applied
+// GET /api/candidate-portal/tracker — applications & targets by stage, plus interests not yet applied
 router.get('/tracker', authenticate, requireCandidate, async (req, res) => {
   try {
     const candidateId = req.candidateId;
-    const [appsRes, interestsRes] = await Promise.all([
+    const [appsRes, interestsRes, targetsRes] = await Promise.all([
       pool.query(
         `SELECT a.id, a.status, a.verification_status, a.created_at,
                 cr.id AS vacancy_id, cr.title AS vacancy_title, cr.location, cr.work_mode,
@@ -666,15 +671,61 @@ router.get('/tracker', authenticate, requireCandidate, async (req, res) => {
           LIMIT 200`,
         [candidateId]
       ),
+      pool.query(
+        `SELECT t.id AS target_id, t.status AS target_status, t.recruiter_decision,
+                t.recruiter_notes, t.rejection_reasons, t.recruiter_decided_at,
+                t.targeted_at AS applied_at, t.snapshot_id,
+                cr.id AS vacancy_id, cr.title AS vacancy_title, cr.location, cr.work_mode,
+                c.name AS company_name
+           FROM targets t
+           JOIN company_roles cr ON cr.id = t.vacancy_id
+           JOIN companies c ON c.id = cr.company_id
+          WHERE t.candidate_id = $1
+            AND t.status NOT IN ('WITHDRAWN', 'CLOSED')
+          ORDER BY t.targeted_at DESC
+          LIMIT 200`,
+        [candidateId]
+      ),
     ]);
+
+    const targets = targetsRes.rows.map((row) => {
+      const publicDecision = toPublicDecision(row.recruiter_decision);
+      const hasDecision = publicDecision !== 'APPLIED';
+      let decisionReason = null;
+      if (hasDecision) {
+        if (typeof row.recruiter_notes === 'string' && row.recruiter_notes.trim()) {
+          decisionReason = row.recruiter_notes.trim();
+        } else if (Array.isArray(row.rejection_reasons) && row.rejection_reasons.length > 0) {
+          decisionReason = row.rejection_reasons.join(', ');
+        }
+      }
+      return {
+        target_id: row.target_id,
+        vacancy_id: row.vacancy_id,
+        vacancy_title: row.vacancy_title,
+        company_name: row.company_name,
+        location: row.location,
+        work_mode: row.work_mode,
+        status: toCandidateTrackerLabel(row.recruiter_decision),
+        decision: publicDecision,
+        decision_reason: decisionReason,
+        decided_at: hasDecision ? row.recruiter_decided_at : null,
+        applied_at: row.applied_at,
+        snapshot_id: row.snapshot_id || null,
+      };
+    });
 
     const counts = {};
     for (const row of appsRes.rows) counts[row.status] = (counts[row.status] || 0) + 1;
+    const targetCounts = {};
+    for (const row of targets) targetCounts[row.status] = (targetCounts[row.status] || 0) + 1;
 
     return res.json({
       applications: appsRes.rows,
       interests: interestsRes.rows,
+      targets,
       counts,
+      targetCounts,
     });
   } catch (err) {
     console.error('Tracker error:', err);
@@ -1669,7 +1720,7 @@ router.post('/targets/:id/assessment/attempts/:attemptId/evaluate', authenticate
 
 // POST /api/candidate-portal/targets
 // Create a new target for a published vacancy
-router.post('/targets', authenticate, requireCandidate, async (req, res) => {
+router.post('/targets', authenticate, requireCandidate, mutationLimiter, async (req, res) => {
   const { vacancyId } = req.body;
   if (!vacancyId) {
     return res.status(400).json({ error: 'Vacancy ID (vacancyId) is required' });
@@ -1876,6 +1927,15 @@ router.post('/targets', authenticate, requireCandidate, async (req, res) => {
       ]
     );
 
+    // 7b. R5: Capture immutable application snapshot at apply time (inside same transaction)
+    const snapshot = await createSnapshotForTarget(client, target.id, {
+      candidateId,
+      vacancyId,
+      appliedAt: target.targeted_at,
+    });
+    target.snapshot_id = snapshot?.id || null;
+    target.snapshotId = snapshot?.id || null;
+
     await client.query('COMMIT');
 
     await trackEvent('candidate_applied', {
@@ -2077,11 +2137,10 @@ router.get('/targets/:targetId/evidence', authenticate, requireCandidate, async 
 
 // POST /api/candidate-portal/targets/:targetId/evidence
 // Submit or save draft evidence for a specific requirement on this target
-router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async (req, res) => {
+router.post('/targets/:targetId/evidence', authenticate, requireCandidate, mutationLimiter, async (req, res) => {
   const {
     EVIDENCE_TYPES,
     inferProofDimension,
-    isSafeHttpUrl,
     evaluateEvidenceSignals,
     buildEvidenceDuplicateKey,
   } = require('../config/skillVerification');
@@ -2112,8 +2171,17 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
   if (!['PRIVATE', 'SHARED'].includes(visibility)) {
     return res.status(400).json({ error: 'visibility must be PRIVATE or SHARED' });
   }
-  if (!isSafeHttpUrl(externalUrl) || !isSafeHttpUrl(fileUrl)) {
-    return res.status(400).json({ error: 'Evidence URLs must use http or https.' });
+  if (externalUrl) {
+    const extCheck = validateEvidenceUrl(externalUrl);
+    if (!extCheck.valid) {
+      return res.status(400).json({ error: extCheck.reason || 'Evidence URL must use https and a public host.' });
+    }
+  }
+  if (fileUrl) {
+    const fileCheck = validateEvidenceUrl(fileUrl);
+    if (!fileCheck.valid) {
+      return res.status(400).json({ error: fileCheck.reason || 'Evidence file URL must use https and a public host.' });
+    }
   }
 
   const client = await pool.connect();
@@ -2175,13 +2243,21 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
     const reviewStatus = action === 'DRAFT' ? 'DRAFT' : 'SUBMITTED';
     const submittedAt = action === 'DRAFT' ? null : new Date().toISOString();
     const proofDimension = inferProofDimension(evidenceType);
-    const signals = evaluateEvidenceSignals({
+    const linkCheck = externalUrl
+      ? await inspectEvidenceLink({ url: externalUrl.trim(), evidenceType }, { probeGitHub: false }).catch(() => ({ signals: [] }))
+      : { signals: [] };
+    const warnings = Array.isArray(linkCheck?.signals)
+      ? linkCheck.signals.filter((s) => s && (s.severity === 'warning' || s.severity === 'review')).map((s) => s.message || s.code)
+      : [];
+    const baseSignals = evaluateEvidenceSignals({
       evidenceType,
       title,
       description,
       externalUrl,
       fileUrl,
     });
+    const linkSignals = Array.isArray(linkCheck?.signals) ? linkCheck.signals : [];
+    const signals = [...(Array.isArray(baseSignals) ? baseSignals : []), ...linkSignals];
 
     const insertRes = await client.query(
       `INSERT INTO evidence
@@ -2213,6 +2289,11 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
       ]
     );
     const evidenceItem = insertRes.rows[0];
+    const v1ProofStatus = toV1ProofStatus(
+      { verification_status: 'CLAIMED' },
+      [{ review_status: reviewStatus, evidence_type: evidenceType }],
+      null
+    );
 
     // Update target last activity
     await client.query(
@@ -2231,7 +2312,7 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
         evidenceItem.id,
         reviewStatus,
         `Candidate ${action === 'DRAFT' ? 'saved draft' : 'submitted'} evidence for requirement ${reqRes.rows[0].name}`,
-        JSON.stringify({ targetId, requirementId, evidenceType, proofDimension, visibility, title }),
+        JSON.stringify({ targetId, requirementId, evidenceType, proofDimension, visibility, title, v1ProofStatus, warningCount: warnings.length }),
       ]
     );
 
@@ -2245,6 +2326,9 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, async
     return res.status(201).json({
       message: action === 'DRAFT' ? 'Evidence draft saved' : 'Evidence submitted successfully for review',
       evidence: evidenceItem,
+      v1ProofStatus,
+      warnings,
+      linkCheck,
       coverage,
     });
   } catch (err) {
@@ -2367,10 +2451,13 @@ router.get('/targets/:targetId/interview', authenticate, requireCandidate, async
     let interviews = [];
     try {
       const intRes = await pool.query(
-        `SELECT id, scheduled_at, duration_minutes, interview_type, status, meeting_link, location, instructions, created_at
-         FROM interviews
-         WHERE target_id = $1 OR (candidate_id = $2 AND status != 'CANCELLED')
-         ORDER BY scheduled_at ASC`,
+        `SELECT i.id, i.scheduled_at, i.duration_mins AS duration_minutes, i.interview_type, i.status,
+                i.video_link AS meeting_link, i.location, i.notes AS instructions, i.created_at
+         FROM interviews i
+         JOIN applications a ON a.id = i.application_id
+         JOIN targets t ON t.candidate_id = a.candidate_id AND t.vacancy_id = a.role_id
+         WHERE t.id = $1 AND a.candidate_id = $2
+         ORDER BY i.scheduled_at ASC`,
         [targetId, candRes.rows[0].id]
       );
       interviews = intRes.rows;

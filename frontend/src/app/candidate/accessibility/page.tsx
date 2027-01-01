@@ -159,10 +159,10 @@ export default function CandidateAccessibilityPage() {
           <div
             style={{
               padding: '12px 16px',
-              background: '#ecfdf5',
+              background: '#fffbeb',
               border: '1px solid #6ee7b7',
               borderRadius: 8,
-              color: '#065f46',
+              color: '#78350f',
               fontSize: 13,
               fontWeight: 600,
               display: 'flex',
@@ -305,8 +305,8 @@ export default function CandidateAccessibilityPage() {
                     fontWeight: 700,
                     padding: '3px 8px',
                     borderRadius: 6,
-                    background: acc.status === 'APPROVED' ? '#ecfdf5' : '#eff6ff',
-                    color: acc.status === 'APPROVED' ? '#059669' : '#2563eb',
+                    background: acc.status === 'APPROVED' ? '#fffbeb' : '#eff6ff',
+                    color: acc.status === 'APPROVED' ? '#a16207' : '#2563eb',
                   }}
                 >
                   {acc.status}

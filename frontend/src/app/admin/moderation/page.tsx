@@ -106,8 +106,8 @@ export default function ModerationCenterPage() {
             padding: '2px 8px',
             borderRadius: 99,
             textTransform: 'uppercase',
-            background: item.status === 'completed' ? '#ecfdf5' : item.status === 'rejected' ? '#fef2f2' : '#f8fafc',
-            color: item.status === 'completed' ? '#065f46' : item.status === 'rejected' ? '#991b1b' : '#334155',
+            background: item.status === 'completed' ? '#fffbeb' : item.status === 'rejected' ? '#fef2f2' : '#f8fafc',
+            color: item.status === 'completed' ? '#78350f' : item.status === 'rejected' ? '#991b1b' : '#334155',
           }}
         >
           {item.status}
@@ -134,7 +134,7 @@ export default function ModerationCenterPage() {
               disabled={updatingId === item.id}
               onClick={() => handleUpdateStatus(item.id, 'completed')}
               className="btn btn-secondary btn-xs"
-              style={{ color: '#065f46', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              style={{ color: '#78350f', display: 'inline-flex', alignItems: 'center', gap: 4 }}
             >
               <CheckCircle2 size={12} /> Complete
             </button>

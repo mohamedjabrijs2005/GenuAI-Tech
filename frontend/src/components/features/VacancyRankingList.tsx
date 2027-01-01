@@ -137,7 +137,7 @@ export default function VacancyRankingList() {
                   <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>· {v.companyName}</span>
                 </div>
 
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: v.claimedCount > 0 ? '#065f46' : 'var(--text-secondary)' }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: v.claimedCount > 0 ? '#78350f' : 'var(--text-secondary)' }}>
                   {v.claimedText}
                   {nonSkillCount > 0 && (
                     <span style={{ fontWeight: 500, color: 'var(--text-muted)', marginLeft: 8 }}>

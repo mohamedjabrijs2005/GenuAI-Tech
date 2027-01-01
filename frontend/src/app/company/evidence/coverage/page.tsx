@@ -14,7 +14,7 @@ import toast from 'react-hot-toast';
 const COVERAGE_STATUS_CONFIG: Record<string, { label: string; icon: any; color: string; bg: string; border: string }> = {
   'Supporting': {
     label: 'Supporting Evidence', icon: CheckCircle2,
-    color: '#059669', bg: '#ecfdf5', border: '#a7f3d0',
+    color: '#a16207', bg: '#fffbeb', border: '#fde68a',
   },
   'Pending': {
     label: 'Pending Evidence', icon: Clock,
@@ -41,7 +41,7 @@ const COVERAGE_STATUS_CONFIG: Record<string, { label: string; icon: any; color: 
 function CoverageBar({ snapshot }: { snapshot: CoverageSnapshot }) {
   const total = snapshot.total_requirements || 1;
   const sections = [
-    { count: snapshot.supporting_count, color: '#059669', label: 'Supporting' },
+    { count: snapshot.supporting_count, color: '#a16207', label: 'Supporting' },
     { count: snapshot.limited_count, color: '#b45309', label: 'Limited' },
     { count: snapshot.pending_count, color: '#b45309', label: 'Pending' },
     { count: snapshot.gap_count, color: '#ba1a1a', label: 'Gap' },
@@ -88,8 +88,8 @@ function MatrixRow({ row, onUpdateNote }: { row: CoverageMatrix; onUpdateNote: (
             <span style={{ fontWeight: 600, fontSize: 13.5, color: '#1e293b' }}>{row.requirement.name}</span>
             <span style={{
               fontSize: 11, padding: '1px 7px', borderRadius: 10, fontWeight: 600,
-              background: row.requirement.req_type === 'Required' ? '#fee2e2' : '#f0fdf4',
-              color: row.requirement.req_type === 'Required' ? '#991b1b' : '#166534',
+              background: row.requirement.req_type === 'Required' ? '#fee2e2' : '#fffdf5',
+              color: row.requirement.req_type === 'Required' ? '#991b1b' : '#78350f',
             }}>{row.requirement.req_type}</span>
             <span style={{
               fontSize: 11, padding: '1px 7px', borderRadius: 10,
@@ -276,7 +276,7 @@ function CoverageGapsContent() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4 }}>Evidence Coverage</div>
-              <div style={{ fontSize: 32, fontWeight: 700, color: snapshot.coverage_pct >= 70 ? '#059669' : snapshot.coverage_pct >= 40 ? '#b45309' : '#ba1a1a' }}>
+              <div style={{ fontSize: 32, fontWeight: 700, color: snapshot.coverage_pct >= 70 ? '#a16207' : snapshot.coverage_pct >= 40 ? '#b45309' : '#ba1a1a' }}>
                 {snapshot.coverage_pct.toFixed(0)}%
               </div>
               <div style={{ fontSize: 12.5, color: '#64748b' }}>

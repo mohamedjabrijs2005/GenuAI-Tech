@@ -147,7 +147,7 @@ export function CandidateSkillClaimsPanel({
     <div className="card" style={{ padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <ShieldCheck size={18} style={{ color: '#0f766e' }} />
+          <ShieldCheck size={18} style={{ color: '#b8860b' }} />
           <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>
             Skill Claims &amp; Live Proof Status
           </h2>
@@ -177,8 +177,8 @@ export function CandidateSkillClaimsPanel({
                 style={{
                   padding: '12px 14px',
                   borderRadius: 10,
-                  border: `1px solid ${isVerified ? '#99f6e4' : 'var(--border)'}`,
-                  background: isVerified ? '#f0fdfa' : '#f8fafc',
+                  border: `1px solid ${isVerified ? '#fde68a' : 'var(--border)'}`,
+                  background: isVerified ? '#fffbeb' : '#f8fafc',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -273,8 +273,8 @@ export function CandidateSkillClaimsPanel({
                 gap: 8,
                 padding: '6px 10px',
                 borderRadius: 8,
-                border: `1px solid ${c.confirmed_by_candidate ? '#99f6e4' : '#e2e8f0'}`,
-                background: c.confirmed_by_candidate ? '#f0fdfa' : '#f8fafc',
+                border: `1px solid ${c.confirmed_by_candidate ? '#fde68a' : '#e2e8f0'}`,
+                background: c.confirmed_by_candidate ? '#fffbeb' : '#f8fafc',
                 fontSize: 12.5,
               }}
             >
@@ -289,7 +289,7 @@ export function CandidateSkillClaimsPanel({
                   Confirm
                 </button>
               ) : (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 700, color: '#0f766e' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11, fontWeight: 700, color: '#b8860b' }}>
                   <CheckCircle2 size={12} /> Confirmed
                 </span>
               )}

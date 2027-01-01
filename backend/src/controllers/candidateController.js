@@ -2,6 +2,7 @@ const pool = require('../database/pool');
 const { logAudit } = require('../services/auditService');
 const { computeTargetSkillProof } = require('../services/skillProofService');
 const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
+const { validateV1Decision, toPublicDecision } = require('../config/v1Decision');
 
 // True when the candidate has a shortlist-or-later decision for this vacancy.
 async function identityRevealedFor(candidateId, roleId) {
@@ -262,12 +263,17 @@ async function recordCandidateDecision(req, res) {
   try {
     const companyId = req.companyMembership.company_id;
     const { appId } = req.params;
-    const { decision, notes } = req.body;
+    const { decision, reason, notes } = req.body;
+
+    const checked = validateV1Decision({ decision, reason, notes });
+    if (!checked.ok) {
+      return res.status(400).json({ error: checked.error, code: checked.code });
+    }
 
     const result = await pool.query(
-      `UPDATE applications SET status = $1, recruiter_notes = COALESCE($2, recruiter_notes), updated_at = NOW()
+      `UPDATE applications SET status = $1, recruiter_notes = $2, updated_at = NOW()
        WHERE id = $3 AND company_id = $4 RETURNING *`,
-      [decision, notes || null, appId, companyId]
+      [checked.storedDecision, checked.reason, appId, companyId]
     );
     if (!result.rows[0]) return res.status(404).json({ error: 'Application not found' });
 
@@ -278,11 +284,23 @@ async function recordCandidateDecision(req, res) {
       action: 'decision_made',
       entityType: 'application',
       entityId: appId,
-      newStatus: decision,
-      details: { decision, notes },
+      newStatus: checked.storedDecision,
+      reason: checked.reason,
+      details: {
+        decision: checked.publicDecision,
+        storedDecision: checked.storedDecision,
+        reason: checked.reason,
+      },
     });
 
-    return res.json({ application: result.rows[0], message: 'Decision recorded' });
+    return res.json({
+      application: {
+        ...result.rows[0],
+        publicDecision: toPublicDecision(result.rows[0].status),
+      },
+      decision: checked.publicDecision,
+      message: 'Decision recorded',
+    });
   } catch (err) {
     console.error('Decision error:', err);
     return res.status(500).json({ error: 'Failed to record decision' });

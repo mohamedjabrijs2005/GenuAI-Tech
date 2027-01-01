@@ -204,11 +204,11 @@ export default function TargetLearnPage() {
                 style={{
                   padding: '3px 10px',
                   borderRadius: 99,
-                  background: '#f0fdf4',
-                  border: '1px solid #bbf7d0',
+                  background: '#fffdf5',
+                  border: '1px solid #fde68a',
                   fontSize: 11,
                   fontWeight: 700,
-                  color: '#15803d',
+                  color: '#854d0e',
                 }}
               >
                 Requirement-Mapped Curriculum
@@ -258,7 +258,7 @@ export default function TargetLearnPage() {
                 style={{
                   height: '100%',
                   width: `${progressPct}%`,
-                  background: progressPct === 100 ? '#10b981' : 'var(--primary)',
+                  background: progressPct === 100 ? '#b8860b' : 'var(--primary)',
                   borderRadius: 99,
                   transition: 'width 0.3s ease',
                 }}
@@ -396,8 +396,8 @@ export default function TargetLearnPage() {
                           justifyContent: 'space-between',
                           padding: '16px 20px',
                           borderRadius: 10,
-                          background: isDone ? '#f0fdf4' : '#fafaf9',
-                          border: isDone ? '1px solid #bbf7d0' : '1px solid var(--border)',
+                          background: isDone ? '#fffdf5' : '#fafaf9',
+                          border: isDone ? '1px solid #fde68a' : '1px solid var(--border)',
                           flexWrap: 'wrap',
                           gap: 14,
                           transition: 'all 0.2s ease',
@@ -411,8 +411,8 @@ export default function TargetLearnPage() {
                                 fontWeight: 700,
                                 padding: '2px 7px',
                                 borderRadius: 4,
-                                background: isDone ? '#dcfce7' : '#e2e8f0',
-                                color: isDone ? '#166534' : '#475569',
+                                background: isDone ? '#fef9c3' : '#e2e8f0',
+                                color: isDone ? '#78350f' : '#475569',
                                 textTransform: 'uppercase',
                               }}
                             >
@@ -445,7 +445,7 @@ export default function TargetLearnPage() {
                             {res.completedAt && (
                               <>
                                 <span>·</span>
-                                <span style={{ color: '#16a34a', fontWeight: 600 }}>
+                                <span style={{ color: '#a16207', fontWeight: 600 }}>
                                   Completed {new Date(res.completedAt).toLocaleDateString()}
                                 </span>
                               </>
@@ -495,7 +495,7 @@ export default function TargetLearnPage() {
                           >
                             {isDone ? (
                               <>
-                                <Check size={13} style={{ color: '#16a34a' }} />
+                                <Check size={13} style={{ color: '#a16207' }} />
                                 <span>Completed</span>
                               </>
                             ) : (

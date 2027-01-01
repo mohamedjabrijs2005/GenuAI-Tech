@@ -38,7 +38,7 @@ export default function PublicPassportPage() {
           {data.skills.map(s => (
             <li key={s.skill} style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 0', borderTop: '1px solid #e2e8f0', fontSize: 14 }}>
               <span>{s.skill}</span>
-              <span style={{ fontWeight: 700, color: s.level === 'verified' ? '#0f766e' : '#1d4ed8' }}>
+              <span style={{ fontWeight: 700, color: s.level === 'verified' ? '#b8860b' : '#1d4ed8' }}>
                 {s.level === 'verified' ? 'Verified' : 'Assessed'}
               </span>
             </li>

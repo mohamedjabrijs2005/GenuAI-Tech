@@ -57,14 +57,14 @@ interface ShortlistCandidate {
 }
 
 const FIT_BADGE: Record<string, { bg: string; color: string; border: string; label: string }> = {
-  strong: { bg: '#f0fdfa', color: '#0f766e', border: '#99f6e4', label: 'Strong Fit' },
+  strong: { bg: '#fffbeb', color: '#b8860b', border: '#fde68a', label: 'Strong Fit' },
   promising: { bg: '#f8fafc', color: '#334155', border: '#e2e8f0', label: 'Promising Fit' },
   partial: { bg: '#eff6ff', color: '#1e40af', border: '#bfdbfe', label: 'Partial Fit' },
   not_ready: { bg: '#f1f5f9', color: '#475569', border: '#cbd5e1', label: 'Not Ready' },
 };
 
 const PROOF_BADGE: Record<string, { bg: string; color: string; label: string }> = {
-  verified: { bg: '#ccfbf1', color: '#115e59', label: 'Verified' },
+  verified: { bg: '#fef3c7', color: '#854d0e', label: 'Verified' },
   assessed: { bg: '#dbeafe', color: '#1e40af', label: 'Assessed' },
   claimed: { bg: '#f1f5f9', color: '#334155', label: 'Claimed' },
   not_assessed: { bg: '#f1f5f9', color: '#475569', label: 'Not Assessed' },
@@ -264,7 +264,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ShieldCheck size={18} style={{ color: '#0f766e' }} />
+            <ShieldCheck size={18} style={{ color: '#b8860b' }} />
             <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>
               Explainable Shortlist ({data?.candidates?.length ?? 0}{data?.totalCount !== undefined && data.totalCount !== data.candidates?.length ? ` / ${data.totalCount}` : ''})
             </h2>
@@ -395,7 +395,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                       </span>
                     )}
                     {cand.hiringOutcome && (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#f0fdfa', color: '#0f766e', border: '1px solid #99f6e4', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#fffbeb', color: '#b8860b', border: '1px solid #fde68a', textTransform: 'uppercase' }}>
                         Outcome: {cand.hiringOutcome.decision.replace('_', ' ')}
                       </span>
                     )}
@@ -493,7 +493,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, padding: '8px 10px', borderRadius: 8, background: '#f8fafc', border: '1px solid var(--border)', marginBottom: 10 }}>
                   <div>
-                    <strong style={{ color: '#065f46' }}>Skills Met:</strong>{' '}
+                    <strong style={{ color: '#78350f' }}>Skills Met:</strong>{' '}
                     <span style={{ color: 'var(--text-secondary)' }}>
                       {cand.skillsMet && cand.skillsMet.length > 0 ? cand.skillsMet.join(', ') : 'None yet'}
                     </span>
@@ -543,7 +543,7 @@ export function ExplainableShortlistPanel({ vacancyId }: { vacancyId: string }) 
                     )}
                     {cand.interviewFocus.length > 0 && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <MessageSquare size={12} style={{ color: '#0f766e' }} />
+                        <MessageSquare size={12} style={{ color: '#b8860b' }} />
                         <span><strong>Interview Focus:</strong> {cand.interviewFocus[0]}</span>
                       </div>
                     )}

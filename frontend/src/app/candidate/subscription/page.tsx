@@ -11,8 +11,8 @@ const CANDIDATE_PLANS = [
     key: 'free',
     name: 'Candidate Free',
     badge: 'Always free',
-    badgeColor: '#059669',
-    badgeBg: '#ecfdf5',
+    badgeColor: '#a16207',
+    badgeBg: '#fffbeb',
     monthlyPrice: '₹0',
     annualPrice: '₹0',
     monthlyNote: '/ Free',
@@ -42,7 +42,7 @@ const CANDIDATE_PLANS = [
     key: 'plus',
     name: 'Candidate Plus',
     badge: 'Active seekers',
-    badgeColor: '#0f766e',
+    badgeColor: '#b8860b',
     badgeBg: '#f1f5f9',
     monthlyPrice: '₹299',
     annualPrice: '₹2,399',
@@ -162,17 +162,17 @@ export default function CandidateSubscriptionPage() {
 
       {/* Free Access Guarantee */}
       <div style={{
-        background: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%)',
-        border: '1.5px solid #a7f3d0', borderRadius: 12,
+        background: 'linear-gradient(135deg, #fffbeb 0%, #fffdf5 100%)',
+        border: '1.5px solid #fde68a', borderRadius: 12,
         padding: '16px 20px', marginBottom: 28,
         display: 'flex', alignItems: 'flex-start', gap: 14,
       }}>
-        <Check size={20} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} />
+        <Check size={20} style={{ color: '#a16207', flexShrink: 0, marginTop: 2 }} />
         <div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: '#065f46', marginBottom: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: '#78350f', marginBottom: 4 }}>
             Opportunity access stays free — always
           </div>
-          <div style={{ fontSize: 13, color: '#047857', lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: '#854d0e', lineHeight: 1.5 }}>
             Exploring verified vacancies, creating Targets, submitting required evidence, participating in company-required assessments, and receiving recruiter decisions are always free. Premium plans provide optional career preparation tools only.
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function CandidateSubscriptionPage() {
               }}
             >
               {b === 'monthly' ? 'Monthly' : 'Annual'}
-              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#0f766e' : '#0f766e', fontWeight: 800 }}>Best value</span>}
+              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#b8860b' : '#b8860b', fontWeight: 800 }}>Best value</span>}
             </button>
           ))}
         </div>
@@ -230,10 +230,10 @@ export default function CandidateSubscriptionPage() {
         {CANDIDATE_PLANS.map(plan => (
           <div key={plan.key} style={{
             background: '#ffffff', borderRadius: 14,
-            border: plan.recommended ? '2px solid #0f766e' : '1px solid #e2e8f0',
+            border: plan.recommended ? '2px solid #b8860b' : '1px solid #e2e8f0',
             padding: '24px 20px', display: 'flex', flexDirection: 'column',
             justifyContent: 'space-between', position: 'relative',
-            boxShadow: plan.recommended ? '0 6px 24px rgba(15,118,110,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
+            boxShadow: plan.recommended ? '0 6px 24px rgba(184, 134, 11, 0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
           }}>
             {plan.recommended && (
               <div style={{
@@ -249,7 +249,7 @@ export default function CandidateSubscriptionPage() {
             {plan.current && (
               <div style={{
                 position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)',
-                background: '#059669', color: '#fff', fontSize: 11, fontWeight: 800,
+                background: '#a16207', color: '#fff', fontSize: 11, fontWeight: 800,
                 padding: '3px 14px', borderRadius: 99, whiteSpace: 'nowrap',
               }}>
                 ✓ Your Current Plan
@@ -278,8 +278,8 @@ export default function CandidateSubscriptionPage() {
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 14, marginBottom: 16 }}>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {plan.features.map((f, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#0f766e' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
-                      {!f.startsWith('Everything') && <Check size={14} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} />}
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#b8860b' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
+                      {!f.startsWith('Everything') && <Check size={14} style={{ color: '#a16207', flexShrink: 0, marginTop: 2 }} />}
                       <span>{f}</span>
                     </li>
                   ))}
@@ -306,7 +306,7 @@ export default function CandidateSubscriptionPage() {
       {/* Optional Add-ons */}
       <div style={{ background: '#ffffff', borderRadius: 14, border: '1px solid #e2e8f0', padding: '24px 28px', marginBottom: 28 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <Zap size={18} style={{ color: '#0f766e' }} />
+          <Zap size={18} style={{ color: '#b8860b' }} />
           <h2 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>Optional Add-ons</h2>
         </div>
         <p style={{ fontSize: 13.5, color: '#64748b', marginBottom: 20 }}>One-time purchases for specific preparation needs — independent of your subscription plan.</p>
@@ -321,7 +321,7 @@ export default function CandidateSubscriptionPage() {
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>{a.name}</div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{a.desc}</div>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: '#0f766e' }}>{a.price}</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#b8860b' }}>{a.price}</div>
             </div>
           ))}
         </div>

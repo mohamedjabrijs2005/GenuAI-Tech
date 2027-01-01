@@ -94,11 +94,11 @@ export default function CandidateVacanciesPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: 'rgba(5, 150, 105, 0.1)',
-                border: '1px solid rgba(5, 150, 105, 0.25)',
+                background: 'rgba(184, 134, 11, 0.1)',
+                border: '1px solid rgba(184, 134, 11, 0.25)',
                 fontSize: 11,
                 fontWeight: 700,
-                color: '#059669',
+                color: '#a16207',
                 textTransform: 'uppercase',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -192,7 +192,7 @@ export default function CandidateVacanciesPage() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  border: isTargeted ? '1px solid rgba(15,118,110, 0.4)' : isInterested ? '1px solid #e2e8f0' : '1px solid var(--border)',
+                  border: isTargeted ? '1px solid rgba(184, 134, 11, 0.4)' : isInterested ? '1px solid #e2e8f0' : '1px solid var(--border)',
                   background: isTargeted ? '#fffdf7' : isInterested ? '#f8fafc' : '#ffffff',
                 }}
               >
@@ -217,7 +217,7 @@ export default function CandidateVacanciesPage() {
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: 99,
-                          background: 'rgba(15,118,110, 0.2)',
+                          background: 'rgba(184, 134, 11, 0.2)',
                           color: '#334155',
                           display: 'flex',
                           alignItems: 'center',

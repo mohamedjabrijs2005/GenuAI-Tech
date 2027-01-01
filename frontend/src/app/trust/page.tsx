@@ -45,7 +45,7 @@ export default function TrustPage() {
           <div style={{ fontSize: 14, color: '#475569', lineHeight: 1.7, display: 'flex', flexDirection: 'column', gap: 24 }}>
             <section>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <UserCheck size={18} style={{ color: '#059669' }} />
+                <UserCheck size={18} style={{ color: '#a16207' }} />
                 1. Human-Led Hiring Principles
               </h2>
               <p>
@@ -55,7 +55,7 @@ export default function TrustPage() {
 
             <section>
               <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Shield size={18} style={{ color: '#0f766e' }} />
+                <Shield size={18} style={{ color: '#b8860b' }} />
                 2. Company Verification & Vacancy Moderation
               </h2>
               <p>

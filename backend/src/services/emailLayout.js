@@ -7,7 +7,7 @@
 
 const BRAND = Object.freeze({
   name: 'GenuAI Technologies',
-  primary: '#0f766e',
+  primary: '#b8860b',
   accent: '#b45309',
   ink: '#0f172a',
   muted: '#64748b',

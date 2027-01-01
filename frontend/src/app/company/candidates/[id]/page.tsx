@@ -141,7 +141,7 @@ export default function CandidateDetailPage() {
   );
 
   const statusColor: Record<string, string> = {
-    ACTIVE: '#059669', WITHDRAWN: '#dc2626', CLOSED: '#64748b',
+    ACTIVE: '#a16207', WITHDRAWN: '#dc2626', CLOSED: '#64748b',
   };
 
   const needsVerification = skillProfile.filter((s) => s.needsVerification);
@@ -175,7 +175,7 @@ export default function CandidateDetailPage() {
           </div>
           <span style={{
             padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700,
-            background: '#f0fdf4', color: statusColor[candidate.status] || '#64748b',
+            background: '#fffdf5', color: statusColor[candidate.status] || '#64748b',
             border: `1px solid ${statusColor[candidate.status] || '#e2e8f0'}`,
             whiteSpace: 'nowrap',
           }}>
@@ -214,7 +214,7 @@ export default function CandidateDetailPage() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
             {[
-              { label: 'Verified', value: profileSummary.verified, color: '#047857', bg: '#ecfdf5', border: '#a7f3d0', icon: ShieldCheck },
+              { label: 'Verified', value: profileSummary.verified, color: '#854d0e', bg: '#fffbeb', border: '#fde68a', icon: ShieldCheck },
               { label: 'Assessed', value: profileSummary.assessed, color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe', icon: CheckCircle2 },
               { label: 'Claimed', value: profileSummary.claimed, color: '#b45309', bg: '#f8fafc', border: '#e2e8f0', icon: Clock },
               { label: 'Rejected', value: profileSummary.rejected, color: '#be123c', bg: '#fff1f2', border: '#fecdd3', icon: XCircle },
@@ -279,7 +279,7 @@ export default function CandidateDetailPage() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                               <strong>{ev.title}</strong>
                               <span style={{ color: '#64748b' }}>{formatLabel(ev.evidenceType)}</span>
-                              <span style={{ fontWeight: 700, color: ev.reviewStatus === 'ACCEPTED' ? '#047857' : ev.reviewStatus === 'REJECTED' ? '#be123c' : '#b45309' }}>
+                              <span style={{ fontWeight: 700, color: ev.reviewStatus === 'ACCEPTED' ? '#854d0e' : ev.reviewStatus === 'REJECTED' ? '#be123c' : '#b45309' }}>
                                 {formatLabel(ev.reviewStatus)}
                               </span>
                               {ev.reviewerName && <span style={{ color: '#64748b' }}>by {ev.reviewerName}</span>}

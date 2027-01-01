@@ -127,7 +127,7 @@ export default function AgreementPage() {
                   height: 40,
                   borderRadius: 10,
                   background: '#f8fafc',
-                  border: '1px solid rgba(15,118,110,0.3)',
+                  border: '1px solid rgba(184, 134, 11, 0.3)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -187,12 +187,12 @@ export default function AgreementPage() {
                   alignItems: 'flex-start',
                   gap: 16,
                   padding: '16px 18px',
-                  border: `1.5px solid ${isChecked ? 'rgba(15,118,110,0.45)' : 'var(--border)'}`,
+                  border: `1.5px solid ${isChecked ? 'rgba(184, 134, 11, 0.45)' : 'var(--border)'}`,
                   borderRadius: 'var(--r-md)',
                   background: isChecked ? 'rgba(254,252,232,0.6)' : '#f8fafc',
                   cursor: 'pointer',
                   transition: 'all 0.18s ease',
-                  boxShadow: isChecked ? '0 1px 4px rgba(15,118,110,0.1)' : 'none',
+                  boxShadow: isChecked ? '0 1px 4px rgba(184, 134, 11, 0.1)' : 'none',
                 }}
               >
                 {/* Checkbox */}
@@ -210,7 +210,7 @@ export default function AgreementPage() {
                     height: 36,
                     borderRadius: 8,
                     background: isChecked ? '#f8fafc' : 'var(--surface-2)',
-                    border: `1px solid ${isChecked ? 'rgba(15,118,110,0.3)' : 'var(--border)'}`,
+                    border: `1px solid ${isChecked ? 'rgba(184, 134, 11, 0.3)' : 'var(--border)'}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -255,7 +255,7 @@ export default function AgreementPage() {
           }}
         >
           <div className="flex items-center gap-3">
-            <ShieldCheck size={19} style={{ color: '#0f766e', flexShrink: 0 }} />
+            <ShieldCheck size={19} style={{ color: '#b8860b', flexShrink: 0 }} />
             <div>
               <div style={{ fontWeight: 700, fontSize: 13, color: '#ffffff', lineHeight: 1.3 }}>
                 Agreement Status: {allAgreed ? 'Active & Fully Authorized' : 'Partial Permissions Selected'}
@@ -307,10 +307,10 @@ export default function AgreementPage() {
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  background: '#0f766e',
+                  background: '#b8860b',
                   marginTop: 5,
                   flexShrink: 0,
-                  boxShadow: '0 0 0 3px rgba(15,118,110,0.2)',
+                  boxShadow: '0 0 0 3px rgba(184, 134, 11, 0.2)',
                 }}
               />
               <div style={{ flex: 1 }}>

@@ -155,7 +155,7 @@ export default function TargetCoveragePage() {
                   style={{
                     padding: '3px 10px',
                     borderRadius: 99,
-                    background: 'rgba(6, 95, 70, 0.2)',
+                    background: 'rgba(184, 134, 11, 0.2)',
                     fontSize: 11,
                     fontWeight: 700,
                     color: '#6ee7b7',

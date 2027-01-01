@@ -28,7 +28,7 @@ export default function RegisterAccountSelectPage() {
             <div className="sidebar-logo-text gold-gradient-text" style={{ fontSize: 19, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.3px' }}>
               GenuAI Technologies
             </div>
-            <span style={{ fontSize: 10, color: '#0f766e', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
+            <span style={{ fontSize: 10, color: '#b8860b', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
               Recruitment Intelligence
             </span>
           </div>
@@ -72,14 +72,14 @@ export default function RegisterAccountSelectPage() {
               gap: 6,
               padding: '4px 12px',
               borderRadius: 99,
-              background: 'rgba(15,118,110, 0.08)',
-              border: '1px solid rgba(15,118,110, 0.25)',
+              background: 'rgba(184, 134, 11, 0.08)',
+              border: '1px solid rgba(184, 134, 11, 0.25)',
               color: '#334155',
               fontSize: 12,
               fontWeight: 700,
               marginBottom: 14,
             }}>
-              <Sparkles size={13} style={{ color: '#0f766e' }} />
+              <Sparkles size={13} style={{ color: '#b8860b' }} />
               <span>Progressive Account Creation</span>
             </div>
             <h1 style={{
@@ -129,7 +129,7 @@ export default function RegisterAccountSelectPage() {
                     width: 48,
                     height: 48,
                     borderRadius: 12,
-                    background: 'linear-gradient(135deg, rgba(15,118,110, 0.1) 0%, rgba(15,118,110, 0.2) 100%)',
+                    background: 'linear-gradient(135deg, rgba(184, 134, 11, 0.1) 0%, rgba(184, 134, 11, 0.2) 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -160,15 +160,15 @@ export default function RegisterAccountSelectPage() {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                     <span>Direct evidence mapping to role rubrics</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                     <span>Zero automated AI rejection decisions</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                     <span>Step-by-step progressive profile setup</span>
                   </div>
                 </div>
@@ -188,7 +188,7 @@ export default function RegisterAccountSelectPage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  boxShadow: '0 2px 8px rgba(15,118,110, 0.25)',
+                  boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
                 }}
               >
                 <span>Join as Candidate</span>
@@ -245,15 +245,15 @@ export default function RegisterAccountSelectPage() {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                     <span>Verified company workspace &amp; moderation</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                     <span>Candidate evidence review &amp; work samples</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
-                    <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0, marginTop: 2 }} />
+                    <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
                     <span>Draft rubrics prior to formal verification</span>
                   </div>
                 </div>
@@ -297,7 +297,7 @@ export default function RegisterAccountSelectPage() {
             color: '#64748b',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ShieldCheck size={16} style={{ color: '#10b981' }} />
+              <ShieldCheck size={16} style={{ color: '#b8860b' }} />
               <span>Platform Governance &amp; Public Transparency:</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
@@ -313,7 +313,7 @@ export default function RegisterAccountSelectPage() {
                 Trust &amp; Privacy
               </Link>
               <span>&middot;</span>
-              <Link href="/login?role=admin" style={{ color: '#0f766e', fontWeight: 700, textDecoration: 'none' }}>
+              <Link href="/login?role=admin" style={{ color: '#b8860b', fontWeight: 700, textDecoration: 'none' }}>
                 Admin Console &rarr;
               </Link>
             </div>

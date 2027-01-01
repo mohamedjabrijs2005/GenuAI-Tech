@@ -107,10 +107,10 @@ export default function CandidatePrivacyPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: 'rgba(5, 150, 105, 0.1)',
+                background: 'rgba(184, 134, 11, 0.1)',
                 fontSize: 11,
                 fontWeight: 700,
-                color: '#065f46',
+                color: '#78350f',
                 textTransform: 'uppercase',
               }}
             >
@@ -127,20 +127,20 @@ export default function CandidatePrivacyPage() {
       <div
         style={{
           padding: '20px 24px',
-          background: '#f0fdf4',
+          background: '#fffdf5',
           borderRadius: 12,
-          border: '1px solid #bbf7d0',
+          border: '1px solid #fde68a',
           display: 'flex',
           alignItems: 'flex-start',
           gap: 14,
         }}
       >
-        <Shield size={24} style={{ color: '#16a34a', flexShrink: 0, marginTop: 2 }} />
+        <Shield size={24} style={{ color: '#a16207', flexShrink: 0, marginTop: 2 }} />
         <div>
-          <h2 style={{ fontSize: 15, fontWeight: 800, color: '#166534', margin: '0 0 6px' }}>
+          <h2 style={{ fontSize: 15, fontWeight: 800, color: '#78350f', margin: '0 0 6px' }}>
             Multi-Target Data Isolation Guarantee
           </h2>
-          <p style={{ fontSize: 13, color: '#15803d', lineHeight: 1.6, margin: 0 }}>
+          <p style={{ fontSize: 13, color: '#854d0e', lineHeight: 1.6, margin: 0 }}>
             Companies can see only information connected to your target for their vacancy. Your target data for one company is not automatically shared with another company.
           </p>
         </div>
@@ -174,7 +174,7 @@ export default function CandidatePrivacyPage() {
           </div>
 
           <div style={{ padding: '16px', background: '#fafaf9', borderRadius: 8, border: '1px solid var(--border)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: '#059669' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, color: '#a16207' }}>
               <Lock size={18} />
               <h3 style={{ fontSize: 14, fontWeight: 800, margin: 0 }}>Practice Sandbox</h3>
             </div>
@@ -346,7 +346,7 @@ export default function CandidatePrivacyPage() {
                   {req.reason && <span style={{ color: '#64748b' }}> — {req.reason}</span>}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: req.status === 'completed' ? '#ecfdf5' : '#f8fafc', color: req.status === 'completed' ? '#065f46' : '#334155', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99, background: req.status === 'completed' ? '#fffbeb' : '#f8fafc', color: req.status === 'completed' ? '#78350f' : '#334155', textTransform: 'uppercase' }}>
                     {req.status}
                   </span>
                   <span style={{ fontSize: 11.5, color: '#94a3b8', display: 'inline-flex', alignItems: 'center', gap: 4 }}>

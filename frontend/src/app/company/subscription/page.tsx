@@ -105,8 +105,8 @@ const PLANS = [
     key: 'enterprise',
     name: 'Enterprise & Institution',
     badge: 'Large orgs & colleges',
-    badgeColor: '#065f46',
-    badgeBg: '#ecfdf5',
+    badgeColor: '#78350f',
+    badgeBg: '#fffbeb',
     monthlyPrice: 'Custom',
     annualPrice: 'Custom',
     monthlyNote: 'pricing',
@@ -167,7 +167,7 @@ export default function CompanySubscriptionPage() {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16,
       }}>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Current Plan</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Current Plan</div>
           <div style={{ fontSize: 18, fontWeight: 900, color: '#ffffff' }}>Company Starter</div>
           <div style={{ fontSize: 13, color: '#94a3b8', marginTop: 2 }}>Billing: Monthly — Renews next cycle</div>
         </div>
@@ -199,7 +199,7 @@ export default function CompanySubscriptionPage() {
               }}
             >
               {b === 'monthly' ? 'Monthly Billing' : 'Annual Billing'}
-              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#0f766e' : '#0f766e', fontWeight: 800 }}>Save ~17%</span>}
+              {b === 'annual' && <span style={{ fontSize: 10, marginLeft: 6, color: billing === 'annual' ? '#b8860b' : '#b8860b', fontWeight: 800 }}>Save ~17%</span>}
             </button>
           ))}
         </div>
@@ -210,10 +210,10 @@ export default function CompanySubscriptionPage() {
         {PLANS.map(plan => (
           <div key={plan.key} style={{
             background: '#ffffff', borderRadius: 14,
-            border: plan.recommended ? '2px solid #0f766e' : '1px solid #e2e8f0',
+            border: plan.recommended ? '2px solid #b8860b' : '1px solid #e2e8f0',
             padding: '24px 20px', display: 'flex', flexDirection: 'column',
             justifyContent: 'space-between',
-            boxShadow: plan.recommended ? '0 6px 24px rgba(15,118,110,0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
+            boxShadow: plan.recommended ? '0 6px 24px rgba(184, 134, 11, 0.12)' : '0 2px 8px rgba(15,23,42,0.04)',
             position: 'relative',
           }}>
             {plan.recommended && (
@@ -250,8 +250,8 @@ export default function CompanySubscriptionPage() {
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 14, marginBottom: 16 }}>
                 <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {plan.features.map((f, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#0f766e' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
-                      {!f.startsWith('Everything') && <Check size={14} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} />}
+                    <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12.5, color: f.startsWith('Everything') ? '#b8860b' : '#334155', fontWeight: f.startsWith('Everything') ? 700 : 400 }}>
+                      {!f.startsWith('Everything') && <Check size={14} style={{ color: '#a16207', flexShrink: 0, marginTop: 2 }} />}
                       <span>{f}</span>
                     </li>
                   ))}
@@ -286,11 +286,11 @@ export default function CompanySubscriptionPage() {
           ].map(a => (
             <div key={a.name} style={{ background: '#fafaf9', borderRadius: 10, border: '1px solid #e2e8f0', padding: 18 }}>
               <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', marginBottom: 4 }}>{a.name}</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#0f766e', marginBottom: 12 }}>{a.price}</div>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#b8860b', marginBottom: 12 }}>{a.price}</div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {a.features.map(f => (
                   <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#475569' }}>
-                    <Check size={12} style={{ color: '#059669', flexShrink: 0 }} /> {f}
+                    <Check size={12} style={{ color: '#a16207', flexShrink: 0 }} /> {f}
                   </li>
                 ))}
               </ul>
@@ -313,7 +313,7 @@ export default function CompanySubscriptionPage() {
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>{a.name}</div>
                 <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>{a.desc}</div>
               </div>
-              <div style={{ fontSize: 14, fontWeight: 800, color: '#0f766e' }}>{a.price}</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#b8860b' }}>{a.price}</div>
             </div>
           ))}
         </div>

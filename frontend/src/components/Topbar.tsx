@@ -137,8 +137,8 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
         {(() => {
           const isLive = realtimeStatus === 'connected';
           const isReconnecting = realtimeStatus === 'connecting' || realtimeStatus === 'reconnecting';
-          const dotColor = isLive ? '#10b981' : isReconnecting ? '#b45309' : '#94a3b8';
-          const textColor = isLive ? '#059669' : isReconnecting ? '#b45309' : '#64748b';
+          const dotColor = isLive ? '#b8860b' : isReconnecting ? '#b45309' : '#94a3b8';
+          const textColor = isLive ? '#a16207' : isReconnecting ? '#b45309' : '#64748b';
           const label = isLive ? 'Live' : isReconnecting ? 'Syncing…' : 'Offline';
           return (
             <div
@@ -215,10 +215,10 @@ export default function Topbar({ onToggleMobileSidebar }: TopbarProps) {
               <span className="topbar-compact-mobile" style={{
                 fontSize: 11, padding: '4px 10px', whiteSpace: 'nowrap', flexShrink: 0,
                 display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999,
-                background: 'rgba(5, 150, 105, 0.1)', color: '#059669', border: '1px solid rgba(5, 150, 105, 0.25)',
+                background: 'rgba(184, 134, 11, 0.1)', color: '#a16207', border: '1px solid rgba(184, 134, 11, 0.25)',
                 fontWeight: 700,
               }}>
-                <ShieldCheck size={13} style={{ color: '#059669' }} />
+                <ShieldCheck size={13} style={{ color: '#a16207' }} />
                 Approved
               </span>
             );

@@ -15,7 +15,7 @@ const LABEL: Record<Item['level'], string> = {
 };
 
 const COLOR: Record<Item['level'], { bg: string; fg: string }> = {
-  verified: { bg: '#dcfce7', fg: '#166534' },
+  verified: { bg: '#fef9c3', fg: '#78350f' },
   assessed: { bg: '#e0f2fe', fg: '#075985' },
   claimed: { bg: '#f1f5f9', fg: '#92400e' },
   unconfirmed: { bg: '#f1f5f9', fg: '#475569' },
@@ -55,7 +55,7 @@ export default function SkillLedgerPanel() {
   return (
     <div className="card" style={{ padding: '20px 24px' }}>
       <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 800, margin: '0 0 6px', color: 'var(--text-primary)' }}>
-        <ListChecks size={17} style={{ color: '#0f766e' }} /> Skill ledger
+        <ListChecks size={17} style={{ color: '#b8860b' }} /> Skill ledger
       </h2>
       <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', margin: '0 0 14px' }}>
         What you have proven, what is still a claim, and the next step for each skill.{' '}

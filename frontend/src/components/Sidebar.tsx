@@ -20,6 +20,9 @@ interface NavSection {
   items: NavItem[];
 }
 
+const isV1Only = process.env.NEXT_PUBLIC_FEATURE_V1_ONLY === 'true';
+const DEFERRED_COMPANY_HREFS = new Set(['/company/interviews', '/company/reports']);
+
 const NAV: NavSection[] = [
   {
     section: '',
@@ -52,7 +55,10 @@ const NAV: NavSection[] = [
       { label: 'Reports', href: '/company/reports', icon: FileText },
     ],
   },
-];
+].map((group) => ({
+  ...group,
+  items: isV1Only ? group.items.filter((item) => !DEFERRED_COMPANY_HREFS.has(item.href)) : group.items,
+}));
 
 
 
@@ -92,10 +98,10 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
-          background: 'rgba(5, 150, 105, 0.1)', color: '#059669', border: '1px solid rgba(5, 150, 105, 0.25)',
+          background: 'rgba(184, 134, 11, 0.1)', color: '#a16207', border: '1px solid rgba(184, 134, 11, 0.25)',
           flexShrink: 0,
         }}>
-          <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#059669' }} />
+          <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#a16207' }} />
           Approved
         </span>
       );
@@ -105,10 +111,10 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 4,
           fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999,
-          background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb', border: '1px solid rgba(37, 99, 235, 0.25)',
+          background: '#fffbeb', color: '#92400e', border: '1px solid #fde68a',
           flexShrink: 0,
         }}>
-          <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#2563eb' }} />
+          <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#b8860b' }} />
           Under Review
         </span>
       );
@@ -259,11 +265,12 @@ export default function Sidebar({ isMobileOpen = false, onCloseMobile }: Sidebar
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, overflow: 'hidden' }}>
           <div
             style={{
-              width: 32,
-              height: 32,
+              width: 34,
+              height: 34,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #1e293b, #334155)',
-              color: '#0f766e',
+              background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
+              border: '1px solid #d4af37',
+              color: '#854d0e',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

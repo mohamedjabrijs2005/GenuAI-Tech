@@ -177,10 +177,10 @@ export default function DashboardPage() {
         <span style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           padding: '4px 12px', borderRadius: '999px', fontSize: 12, fontWeight: 700,
-          background: 'rgba(5, 150, 105, 0.1)', color: '#059669', border: '1px solid rgba(5, 150, 105, 0.25)',
+          background: 'rgba(184, 134, 11, 0.1)', color: '#a16207', border: '1px solid rgba(184, 134, 11, 0.25)',
           whiteSpace: 'nowrap', flexShrink: 0,
         }}>
-          <ShieldCheck size={14} style={{ color: '#059669' }} />
+          <ShieldCheck size={14} style={{ color: '#a16207' }} />
           Verified & Approved
         </span>
       );
@@ -270,8 +270,8 @@ export default function DashboardPage() {
         {/* Right: Operational Status Strip (No running clock, truthful synchronization) */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: 'var(--text-secondary)' }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
-            <span style={{ fontWeight: 600, color: '#059669' }}>Connected</span>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#b8860b', display: 'inline-block' }} />
+            <span style={{ fontWeight: 600, color: '#a16207' }}>Connected</span>
             <span style={{ color: 'var(--border)' }}>&middot;</span>
             <span>Last synchronized: {lastSyncTime}</span>
             <button
@@ -322,7 +322,7 @@ export default function DashboardPage() {
             padding: '12px 16px', background: '#f8fafc', borderRadius: '8px',
             border: '1px solid #e2e8f0',
           }}>
-            <CheckCircle2 size={16} style={{ color: '#10b981', flexShrink: 0 }} />
+            <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0 }} />
             <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
               <strong style={{ color: 'var(--text-primary)' }}>No action required right now.</strong> All active vacancies are compliant with platform review criteria and applicant queues are up to date.
             </div>
@@ -400,7 +400,7 @@ export default function DashboardPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>Candidates to Review</span>
-              <div style={{ padding: 6, borderRadius: 8, background: '#dcfce7', color: '#059669' }}>
+              <div style={{ padding: 6, borderRadius: 8, background: '#fef9c3', color: '#a16207' }}>
                 <Users size={16} />
               </div>
             </div>
@@ -675,7 +675,7 @@ export default function DashboardPage() {
                   }}
                 >
                   <div style={{
-                    width: 8, height: 8, borderRadius: '50%', background: '#0f766e',
+                    width: 8, height: 8, borderRadius: '50%', background: '#b8860b',
                     marginTop: 5, flexShrink: 0,
                   }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -710,7 +710,7 @@ export default function DashboardPage() {
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <ShieldCheck size={18} style={{ color: '#059669' }} />
+              <ShieldCheck size={18} style={{ color: '#a16207' }} />
               <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
                 Evidence Traceability
               </div>
@@ -728,7 +728,7 @@ export default function DashboardPage() {
 
           <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Active departments: {departments.length}</span>
-            <Link href="/company/departments" style={{ fontSize: 12, fontWeight: 600, color: '#0f766e', textDecoration: 'none' }}>
+            <Link href="/company/departments" style={{ fontSize: 12, fontWeight: 600, color: '#b8860b', textDecoration: 'none' }}>
               Manage Departments &rarr;
             </Link>
           </div>

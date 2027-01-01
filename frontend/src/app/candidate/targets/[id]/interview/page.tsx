@@ -170,8 +170,8 @@ export default function TargetInterviewPage() {
                     fontWeight: 700,
                     padding: '3px 10px',
                     borderRadius: 99,
-                    background: '#ecfdf5',
-                    color: '#059669',
+                    background: '#fffbeb',
+                    color: '#a16207',
                   }}
                 >
                   {int.status || 'SCHEDULED'}

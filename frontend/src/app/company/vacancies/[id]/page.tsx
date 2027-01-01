@@ -340,10 +340,10 @@ export default function VacancyDetailPage() {
                     <td>
                       <span className={`badge ${STAGE_COLOR[c.stage] || 'badge-gray'}`}>{c.stage}</span>
                     </td>
-                    <td className="td-mono font-bold text-emerald-600">{c.score ? `${c.score}%` : '—'}</td>
+                    <td className="td-mono font-bold text-amber-700">{c.score ? `${c.score}%` : '—'}</td>
                     <td className="td-mono font-semibold">{c.evidence}</td>
                     <td>
-                      <span className="text-emerald-600 font-semibold" style={{ fontSize: 12 }}>
+                      <span className="text-amber-700 font-semibold" style={{ fontSize: 12 }}>
                         <CheckCircle2 size={12} style={{ display: 'inline', marginRight: 4 }} /> Clear
                       </span>
                     </td>
@@ -382,7 +382,7 @@ export default function VacancyDetailPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {versions.map(v => {
                 const statusColor: Record<string, string> = {
-                  Active: '#059669', Draft: '#64748b', Verified: '#6366f1',
+                  Active: '#a16207', Draft: '#64748b', Verified: '#6366f1',
                   Paused: '#b45309', Closed: '#ba1a1a', Superseded: '#94a3b8',
                 };
                 const c = statusColor[v.status] || '#64748b';

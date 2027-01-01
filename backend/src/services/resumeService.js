@@ -280,13 +280,25 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       }
     }
 
-    // Replace, do not merge: skills from earlier resumes that this resume no longer contains are withdrawn.
-    // Manually added claims (source <> 'resume') are never touched.
+    // Merge, do not overwrite confirmed or evidenced skills:
+    // Only unconfirmed resume-sourced claims without active evidence absent from the new upload may be withdrawn.
     const newSkillKeys = skills.map((s) => String(s).toLowerCase().trim());
     await client.query(
       `UPDATE skill_claims
           SET withdrawn_at = NOW(), confirmed_by_candidate = FALSE, updated_at = NOW()
-        WHERE candidate_id = $1 AND source = 'resume' AND withdrawn_at IS NULL
+        WHERE candidate_id = $1
+          AND source = 'resume'
+          AND withdrawn_at IS NULL
+          AND COALESCE(confirmed_by_candidate, FALSE) = FALSE
+          AND NOT EXISTS (
+            SELECT 1 FROM evidence e
+             WHERE e.candidate_id = $1
+               AND (
+                 e.skill_claim_id = skill_claims.id
+                 OR (skill_claims.skill_key IS NOT NULL AND e.skill_key = skill_claims.skill_key)
+               )
+               AND COALESCE(e.review_status, 'SUBMITTED') <> 'WITHDRAWN'
+          )
           AND NOT (LOWER(TRIM(skill_name)) = ANY($2::text[]))`,
       [candidateId, newSkillKeys]
     );

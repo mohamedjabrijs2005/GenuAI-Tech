@@ -25,6 +25,7 @@ router.get('/overview', async (req, res) => {
       pendingCompaniesRes,
       pendingVacanciesRes,
       recentAuditRes,
+      openAppealsRes,
     ] = await Promise.all([
       pool.query(`
         SELECT
@@ -92,11 +93,13 @@ router.get('/overview', async (req, res) => {
         ORDER BY al.created_at DESC
         LIMIT 15
       `),
+      pool.query(`SELECT COUNT(*)::int AS count FROM skill_verification_appeals WHERE status IN ('OPEN', 'UNDER_REVIEW')`).catch(() => ({ rows: [{ count: 0 }] })),
     ]);
 
     const compStats = companyCountsRes.rows[0] || {};
     const vacStats = vacancyCountsRes.rows[0] || {};
     const totalUsers = userCountRes.rows[0]?.total_users || 0;
+    const openAppeals = openAppealsRes.rows[0]?.count || 0;
 
     return res.json({
       metrics: {
@@ -112,6 +115,7 @@ router.get('/overview', async (req, res) => {
         vacanciesChangesRequested: vacStats.changes_requested_vacancies || 0,
         rejectedVacancies: vacStats.rejected_vacancies || 0,
         platformUsers: totalUsers,
+        openAppeals,
       },
       actionQueue: {
         pendingCompanies: pendingCompaniesRes.rows.map((c) => ({
@@ -773,10 +777,55 @@ router.get('/assessments', async (req, res) => {
 });
 
 // ============================================================
-// 12. GET /api/admin/disputes
+// 12. GET /api/admin/disputes — Live skill verification appeals queue
 // ============================================================
 router.get('/disputes', async (req, res) => {
-  return res.json({ disputes: [], moduleActive: false, message: 'Governance case module not yet active' });
+  try {
+    const result = await pool.query(
+      `SELECT sva.id,
+              sva.evidence_id,
+              sva.status,
+              sva.reason,
+              sva.supporting_url,
+              sva.resolution_note,
+              sva.created_at,
+              sva.resolved_at,
+              c.first_name AS candidate_first,
+              c.last_name AS candidate_last,
+              c.email AS candidate_email,
+              comp.name AS company_name,
+              ev.title AS evidence_title,
+              ev.review_status AS evidence_status
+         FROM skill_verification_appeals sva
+         JOIN candidates c ON c.id = sva.candidate_id
+         LEFT JOIN companies comp ON comp.id = sva.company_id
+         LEFT JOIN evidence ev ON ev.id = sva.evidence_id
+        ORDER BY CASE WHEN sva.status IN ('OPEN', 'UNDER_REVIEW') THEN 0 ELSE 1 END,
+                 sva.created_at DESC
+        LIMIT 100`
+    );
+
+    const disputes = result.rows.map((r) => ({
+      id: r.id,
+      evidenceId: r.evidence_id,
+      status: r.status,
+      reason: r.reason,
+      supportingUrl: r.supporting_url || null,
+      resolutionNote: r.resolution_note || null,
+      candidateName: `${r.candidate_first || ''} ${r.candidate_last || ''}`.trim() || r.candidate_email || 'Candidate',
+      candidateEmail: r.candidate_email || '',
+      companyName: r.company_name || 'Unassigned',
+      evidenceTitle: r.evidence_title || 'Skill Evidence',
+      evidenceStatus: r.evidence_status || 'PENDING',
+      createdAt: r.created_at ? new Date(r.created_at).toISOString() : null,
+      resolvedAt: r.resolved_at ? new Date(r.resolved_at).toISOString() : null,
+    }));
+
+    return res.json({ disputes, moduleActive: true });
+  } catch (err) {
+    console.error('Admin disputes (appeals) error:', err);
+    return res.status(500).json({ error: 'Failed to load verification appeals' });
+  }
 });
 
 // ============================================================
@@ -1048,6 +1097,15 @@ router.get('/consent-summary', async (req, res) => {
 });
 
 const { findPossibleDuplicates } = require('../services/duplicateCandidates');
+const { logAudit } = require('../services/auditService');
+const { REVEAL_DECISIONS } = require('../config/blindScreening');
+const { NEXT: DECISION_FLOW } = require('../config/decisionFlow');
+const { REJECTION_REASONS } = require('../config/rejectionReasons');
+const { WAIT_DAYS, MAX_RETAKES } = require('../config/retakeRules');
+const { ALERT_THRESHOLD, DIGEST_FREQUENCIES } = require('../config/jobAlerts');
+const { PLAN_LIMITS } = require('../services/targetQuotaPolicy');
+const { CRITERIA: SCORECARD_CRITERIA } = require('../config/scorecard');
+const { MAX_DAYS_AHEAD, MIN_DURATION, MAX_DURATION } = require('../config/rescheduleRules');
 
 // GET /api/admin/duplicate-candidates — read-only review list. Nothing is merged automatically.
 router.get('/duplicate-candidates', async (req, res) => {
@@ -1058,6 +1116,209 @@ router.get('/duplicate-candidates', async (req, res) => {
   } catch (err) {
     console.error('Duplicate candidates error:', err);
     return res.status(500).json({ error: 'Could not load duplicate review' });
+  }
+});
+
+// GET /api/admin/security/overview — live security posture + recent security audit entries
+router.get('/security/overview', async (req, res) => {
+  try {
+    const [userCounts, migrationRes, eventsRes] = await Promise.all([
+      pool.query(
+        `SELECT COUNT(*)::int AS total_users,
+                COUNT(*) FILTER (WHERE is_active = TRUE)::int AS active_users,
+                COUNT(*) FILTER (WHERE is_active = FALSE)::int AS disabled_users,
+                COUNT(*) FILTER (WHERE email_verified = TRUE)::int AS verified_users
+           FROM users`
+      ),
+      pool.query(
+        `SELECT COUNT(*)::int AS count, COALESCE(MAX(NULLIF(regexp_replace(version, '[^0-9]', '', 'g'), '')::int), 0) AS latest_version FROM schema_migrations`
+      ).catch(() => ({ rows: [{ count: 0, latest_version: 0 }] })),
+      pool.query(
+        `SELECT id, actor_role, action, entity_type, entity_id, reason, created_at
+           FROM audit_logs
+          WHERE action IN ('USER_LOGIN', 'USER_SESSIONS_REVOKED', 'COMPANY_SUSPENDED', 'COMPANY_APPROVED', 'COMPANY_REJECTED', 'ADMIN_BROADCAST_SENT')
+          ORDER BY created_at DESC
+          LIMIT 40`
+      ).catch(() => ({ rows: [] })),
+    ]);
+
+    return res.json({
+      posture: {
+        httpOnlyCookieAuth: true,
+        csrfProtection: true,
+        blindScreeningEnabled: true,
+        jwtSecretConfigured: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 32),
+        nodeEnv: process.env.NODE_ENV || 'development',
+        migrationCount: migrationRes.rows[0]?.count ?? 0,
+        latestMigrationVersion: migrationRes.rows[0]?.latest_version ?? 0,
+      },
+      users: userCounts.rows[0],
+      recentEvents: eventsRes.rows,
+    });
+  } catch (err) {
+    console.error('Admin security overview error:', err);
+    return res.status(500).json({ error: 'Could not load security overview' });
+  }
+});
+
+// POST /api/admin/users/:userId/revoke-sessions — invalidate all active tokens for a user
+router.post('/users/:userId/revoke-sessions', async (req, res) => {
+  const { userId } = req.params;
+  const reason = String(req.body?.reason || 'Administrative session revocation').trim().slice(0, 300);
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(userId || ''))) {
+    return res.status(400).json({ error: 'A valid user UUID is required.' });
+  }
+
+  try {
+    const upd = await pool.query(
+      `UPDATE users SET token_version = token_version + 1 WHERE id = $1 RETURNING id, email, token_version`,
+      [userId]
+    );
+    if (upd.rowCount === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    await logAudit(pool, {
+      user: req.user,
+      actorRole: req.user.role,
+      action: 'USER_SESSIONS_REVOKED',
+      entityType: 'User',
+      entityId: userId,
+      reason,
+      details: { targetEmail: upd.rows[0].email, newTokenVersion: upd.rows[0].token_version },
+      ipAddress: req.ip || null,
+    });
+
+    return res.json({
+      success: true,
+      message: `All active sessions revoked for ${upd.rows[0].email}.`,
+      user: upd.rows[0],
+    });
+  } catch (err) {
+    console.error('Admin revoke sessions error:', err);
+    return res.status(500).json({ error: 'Could not revoke user sessions' });
+  }
+});
+
+// GET /api/admin/settings/rules — authoritative live rules read directly from config modules (no secrets)
+router.get('/settings/rules', async (req, res) => {
+  return res.json({
+    environment: {
+      nodeEnv: process.env.NODE_ENV || 'development',
+      databaseConfigured: Boolean(process.env.DATABASE_URL),
+      jwtSecretStrong: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 32),
+      googleOAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+      frontendUrlConfigured: Boolean(process.env.FRONTEND_URL),
+      smtpOrGmailConfigured: Boolean(process.env.SMTP_HOST || process.env.GMAIL_CLIENT_ID || process.env.RESEND_API_KEY),
+    },
+    rules: {
+      blindScreening: { revealDecisions: REVEAL_DECISIONS },
+      decisionFlow: DECISION_FLOW,
+      reconsideration: { waitDays: WAIT_DAYS, maxRetakes: MAX_RETAKES },
+      rejectionReasons: Object.entries(REJECTION_REASONS).map(([code, meta]) => ({ code, ...meta })),
+      jobAlerts: { thresholdPct: Math.round(ALERT_THRESHOLD * 100), digestFrequencies: DIGEST_FREQUENCIES },
+      targetQuotas: PLAN_LIMITS,
+      scorecardCriteria: SCORECARD_CRITERIA,
+      rescheduleGuardrails: { maxDaysAhead: MAX_DAYS_AHEAD, minDurationMins: MIN_DURATION, maxDurationMins: MAX_DURATION },
+    },
+  });
+});
+
+// GET /api/admin/notifications/summary — live queue & broadcast health summary
+router.get('/notifications/summary', async (req, res) => {
+  try {
+    const [pendingCompanies, pendingPrivacy, openAppeals, recentNotifs, emailQueueStats] = await Promise.all([
+      pool.query(`SELECT COUNT(*)::int AS count FROM companies WHERE verification_status = 'PENDING_VERIFICATION'`).catch(() => ({ rows: [{ count: 0 }] })),
+      pool.query(`SELECT COUNT(*)::int AS count FROM candidate_privacy_requests WHERE status IN ('pending', 'in_review')`).catch(() => ({ rows: [{ count: 0 }] })),
+      pool.query(`SELECT COUNT(*)::int AS count FROM skill_verification_appeals WHERE status IN ('OPEN', 'UNDER_REVIEW')`).catch(() => ({ rows: [{ count: 0 }] })),
+      pool.query(
+        `SELECT id, type, title, message, created_at FROM notifications ORDER BY created_at DESC LIMIT 20`
+      ).catch(() => ({ rows: [] })),
+      pool.query(
+        `SELECT COUNT(*) FILTER (WHERE LOWER(status) IN ('pending', 'queued'))::int AS pending,
+                COUNT(*) FILTER (WHERE LOWER(status) = 'sent')::int AS sent,
+                COUNT(*) FILTER (WHERE LOWER(status) = 'failed')::int AS failed
+           FROM email_jobs`
+      ).catch(() => ({ rows: [{ pending: 0, sent: 0, failed: 0 }] })),
+    ]);
+
+    return res.json({
+      queues: {
+        pendingCompanies: pendingCompanies.rows[0]?.count ?? 0,
+        pendingPrivacyRequests: pendingPrivacy.rows[0]?.count ?? 0,
+        openAppeals: openAppeals.rows[0]?.count ?? 0,
+        emailQueue: emailQueueStats.rows[0] || { pending: 0, sent: 0, failed: 0 },
+      },
+      recentNotifications: recentNotifs.rows,
+    });
+  } catch (err) {
+    console.error('Admin notifications summary error:', err);
+    return res.status(500).json({ error: 'Could not load notifications summary' });
+  }
+});
+
+// POST /api/admin/notifications/broadcast — send an in-app governance announcement
+router.post('/notifications/broadcast', async (req, res) => {
+  const audience = String(req.body?.audience || 'COMPANIES').toUpperCase();
+  const title = String(req.body?.title || '').trim();
+  const message = String(req.body?.message || '').trim();
+
+  if (!['COMPANIES', 'CANDIDATES', 'ALL'].includes(audience)) {
+    return res.status(400).json({ error: 'Audience must be COMPANIES, CANDIDATES, or ALL.' });
+  }
+  if (!title || title.length > 140) {
+    return res.status(400).json({ error: 'Title is required (max 140 characters).' });
+  }
+  if (!message || message.length > 1000) {
+    return res.status(400).json({ error: 'Message is required (max 1000 characters).' });
+  }
+
+  try {
+    let companySent = 0;
+    let candidateSent = 0;
+
+    if (audience === 'COMPANIES' || audience === 'ALL') {
+      const compRes = await pool.query(
+        `INSERT INTO notifications (company_id, user_id, type, title, message, entity_type)
+         SELECT cm.company_id, cm.user_id, 'ADMIN_ANNOUNCEMENT', $1, $2, 'platform'
+           FROM company_members cm
+           JOIN users u ON u.id = cm.user_id AND u.is_active = TRUE`,
+        [title, message]
+      );
+      companySent = compRes.rowCount || 0;
+    }
+
+    if (audience === 'CANDIDATES' || audience === 'ALL') {
+      const candRes = await pool.query(
+        `INSERT INTO candidate_notifications (candidate_id, type, title, message, link)
+         SELECT id, 'ADMIN_ANNOUNCEMENT', $1, $2, '/candidate/notifications'
+           FROM candidates`,
+        [title, message]
+      ).catch(() => ({ rowCount: 0 }));
+      candidateSent = candRes.rowCount || 0;
+    }
+
+    await logAudit(pool, {
+      user: req.user,
+      actorRole: req.user.role,
+      action: 'ADMIN_BROADCAST_SENT',
+      entityType: 'platform',
+      reason: title,
+      details: { audience, companySent, candidateSent },
+      ipAddress: req.ip || null,
+    });
+
+    return res.status(201).json({
+      success: true,
+      audience,
+      deliveredCount: companySent + candidateSent,
+      companySent,
+      candidateSent,
+    });
+  } catch (err) {
+    console.error('Admin broadcast error:', err);
+    return res.status(500).json({ error: 'Could not send announcement' });
   }
 });
 

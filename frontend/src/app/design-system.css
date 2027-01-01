@@ -2,14 +2,15 @@
    Loaded after globals.css so these rules win for shared classes. */
 
 :root {
-  --ds-accent: #0f766e;
-  --ds-accent-soft: #f0fdfa;
-  --ds-text: #0f172a;
-  --ds-text-2: #475569;
-  --ds-text-3: #64748b;
-  --ds-border: #e2e8f0;
+  --ds-accent: #b8860b;
+  --ds-accent-dark: #854d0e;
+  --ds-accent-soft: #fffbeb;
+  --ds-text: #1c1917;
+  --ds-text-2: #44403c;
+  --ds-text-3: #78716c;
+  --ds-border: #e9e0c9;
   --ds-surface: #ffffff;
-  --ds-page: #f8fafc;
+  --ds-page: #ffffff;
   --ds-radius: 12px;
   --ds-radius-sm: 8px;
 }
@@ -120,7 +121,7 @@ select, textarea, .form-input, .form-select, .form-textarea, .input-field {
 select { height: auto; }
 textarea { min-height: 80px; }
 input:focus, select:focus, textarea:focus {
-  outline: 2px solid rgba(15, 118, 110, 0.25);
+  outline: 2px solid rgba(184, 134, 11, 0.25);
   outline-offset: 0;
   border-color: var(--ds-accent);
 }

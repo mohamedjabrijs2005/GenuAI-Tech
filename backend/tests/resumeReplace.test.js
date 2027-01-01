@@ -9,8 +9,8 @@ const src = fs.readFileSync(path.join(__dirname, '../src/services/resumeService.
 const upload = src.slice(src.indexOf('async function uploadAndParseResume'), src.indexOf('async function getLatestParsedResume'));
 
 describe('Resume replacement on re-upload (static guards)', () => {
-  test('withdraws resume-sourced claims that the new resume no longer contains', () => {
-    assert.match(upload, /SET withdrawn_at = NOW\(\)[\s\S]*source = 'resume'[\s\S]*NOT \(LOWER\(TRIM\(skill_name\)\) = ANY\(\$2::text\[\]\)\)/);
+  test('withdraws only unconfirmed resume-sourced claims without active evidence absent from new resume', () => {
+    assert.match(upload, /SET withdrawn_at = NOW\(\)[\s\S]*source = 'resume'[\s\S]*COALESCE\(confirmed_by_candidate, FALSE\) = FALSE[\s\S]*NOT EXISTS[\s\S]*FROM evidence[\s\S]*NOT \(LOWER\(TRIM\(skill_name\)\) = ANY\(\$2::text\[\]\)\)/);
   });
 
   test('never withdraws manually added claims', () => {
@@ -18,6 +18,8 @@ describe('Resume replacement on re-upload (static guards)', () => {
     assert.ok(start > 0, 'withdraw statement present');
     const statement = upload.slice(start, upload.indexOf('`', start));
     assert.match(statement, /source = 'resume'/, 'withdraw is limited to resume-sourced claims');
+    assert.match(statement, /COALESCE\(confirmed_by_candidate, FALSE\) = FALSE/, 'confirmed claims are preserved');
+    assert.match(statement, /NOT EXISTS/, 'claims with active evidence are preserved');
   });
 
   test('points candidates.resume_url at the current resume so profile completion updates', () => {

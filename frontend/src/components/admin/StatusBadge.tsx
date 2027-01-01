@@ -76,10 +76,10 @@ export function StatusBadge({ status, variant, size = 'sm', showDot = true }: St
       case 'resolved':
       case 'operational':
         return {
-          bg: '#ecfdf5',
-          text: '#065f46',
-          border: '#a7f3d0',
-          dot: '#10b981',
+          bg: '#fffbeb',
+          text: '#78350f',
+          border: '#fde68a',
+          dot: '#b8860b',
         };
       case 'pending':
       case 'pending_review':

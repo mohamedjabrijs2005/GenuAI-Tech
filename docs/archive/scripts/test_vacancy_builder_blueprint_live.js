@@ -54,7 +54,11 @@ async function run() {
   const compBEmail = `vbuilder_compb_${ts}@genuai.test`;
   const adminEmail = `vbuilder_admin_${ts}@genuai.test`;
   const candEmail = `vbuilder_cand_${ts}@genuai.test`;
-  const password = 'Password123!';
+  const password = process.env.TEST_BLUEPRINT_SUITE_PASSWORD;
+  if (!password) {
+    console.error('Missing required env var: TEST_BLUEPRINT_SUITE_PASSWORD must be set.');
+    process.exit(1);
+  }
 
   let compAToken, compAId, compBToken, compBId, adminToken, candToken, candId;
   let deptAId, roleMasterAId, blueprintSuggestionId, approvedBlueprintId, vacancyId;

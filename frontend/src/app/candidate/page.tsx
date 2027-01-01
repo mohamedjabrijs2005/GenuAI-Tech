@@ -183,7 +183,7 @@ export default function CandidateDashboardPage() {
                   Private Career Workspace
                 </span>
                 <span style={{ fontSize: 11.5, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#b8860b', display: 'inline-block' }} />
                   Connected · {lastSyncTime}
                 </span>
               </div>
@@ -367,7 +367,7 @@ export default function CandidateDashboardPage() {
         ) : (
           <div style={{
             padding: '14px 16px', background: 'var(--success-bg)', borderRadius: 8,
-            border: '1px solid var(--success-border)', fontSize: 13, color: '#166534',
+            border: '1px solid var(--success-border)', fontSize: 13, color: '#78350f',
             display: 'flex', alignItems: 'center', gap: 8,
           }}>
             <CheckCircle2 size={16} />
@@ -386,7 +386,7 @@ export default function CandidateDashboardPage() {
               </h2>
               <span style={{
                 fontSize: 10.5, fontWeight: 700, padding: '2px 8px', borderRadius: 99,
-                background: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0',
+                background: '#fffbeb', color: '#78350f', border: '1px solid #fde68a',
                 textTransform: 'uppercase', letterSpacing: '0.5px',
               }}>
                 Live Roles
@@ -565,7 +565,7 @@ export default function CandidateDashboardPage() {
                     ? { bg: 'var(--surface-container-low)', color: 'var(--text-muted)', border: 'var(--border)' }
                     : t.target_status === 'INTERVIEW'
                     ? { bg: '#dbeafe', color: '#1d4ed8', border: '#bfdbfe' }
-                    : { bg: 'var(--brand-subtle)', color: 'var(--primary)', border: 'rgba(15,118,110,0.3)' };
+                    : { bg: 'var(--brand-subtle)', color: 'var(--primary)', border: 'rgba(184, 134, 11, 0.3)' };
 
                   return (
                     <tr key={t.target_id} style={{ opacity: isWithdrawn ? 0.6 : 1 }}>
@@ -595,7 +595,7 @@ export default function CandidateDashboardPage() {
                           <div style={{ flex: 1, height: 4, background: 'var(--border)', borderRadius: 99, overflow: 'hidden', maxWidth: 80 }}>
                             <div style={{
                               width: `${pct}%`, height: '100%',
-                              background: pct === 100 ? '#10b981' : 'var(--primary)',
+                              background: pct === 100 ? '#b8860b' : 'var(--primary)',
                               borderRadius: 99,
                             }} />
                           </div>

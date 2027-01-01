@@ -15,16 +15,26 @@ const shortlistOverrideValidator = [
   handleValidationErrors,
 ];
 
+const { MIN_DECISION_REASON_LENGTH } = require('../config/v1Decision');
+
 const hiringOutcomeValidator = [
   uuidParam('vacancyId'),
   uuidParam('targetId'),
   body('decision')
     .trim()
     .notEmpty().withMessage('Decision is required')
-    .custom((v) => ['rejected', 'offered', 'joined', 'on_hold'].includes(String(v).toLowerCase()))
-    .withMessage('Invalid decision. Allowed: rejected, offered, joined, on_hold'),
+    .custom((v) => ['shortlisted', 'rejected', 'offered', 'joined', 'on_hold', 'hold'].includes(String(v).toLowerCase()))
+    .withMessage('Invalid decision. Allowed: shortlisted, rejected, hold, on_hold, offered, joined'),
   body('reasonCode').optional({ nullable: true }).trim().isLength({ max: 100 }),
+  body('reason').optional({ nullable: true }).isString().isLength({ max: 4000 }),
   body('notes').optional({ nullable: true }).isString().isLength({ max: 4000 }),
+  body().custom((val) => {
+    const raw = val?.reason !== undefined && val?.reason !== null ? val.reason : val?.notes;
+    if (String(raw || '').trim().length < MIN_DECISION_REASON_LENGTH) {
+      throw new Error(`Decision reason is required and must be at least ${MIN_DECISION_REASON_LENGTH} characters.`);
+    }
+    return true;
+  }),
   handleValidationErrors,
 ];
 

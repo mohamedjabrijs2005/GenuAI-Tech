@@ -1,6 +1,7 @@
 const pool = require('../database/pool');
 const vacancyChecklistService = require('../services/vacancyChecklistService');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
+const { validateVacancyRequirements } = require('../validators/v1RequirementRules');
 
 async function getChecklist(req, res) {
   try {
@@ -173,11 +174,28 @@ async function createRequirement(req, res) {
       resolvedMappingStatus = 'mapped';
     }
 
-    const normalizedReqType = reqType || req.body.type || (importance ? (importance.toUpperCase() === 'REQUIRED' ? 'Required' : 'Preferred') : 'Required');
-    const normalizedImportance = importance || (normalizedReqType ? normalizedReqType.toUpperCase() : 'REQUIRED');
+    const rawReqType = String(reqType || req.body.type || importance || 'Required').trim().toUpperCase();
+    const normalizedReqType = (rawReqType.includes('PREF') || rawReqType.includes('OPT') || rawReqType.includes('NICE') || rawReqType.includes('GOOD'))
+      ? 'Preferred'
+      : 'Required';
+    const normalizedImportance = importance || normalizedReqType.toUpperCase();
     const normalizedType = requirementType || (category ? category.toUpperCase() : 'SKILL');
     const finalEvalMethod = evalMethod || req.body.method || 'Official Technical Assessment';
     const normalizedEvalMethods = evaluationMethods || [finalEvalMethod || 'ASSESSMENT'];
+
+    const existingReqsRes = await pool.query(
+      'SELECT id, name, skill_key, req_type, importance FROM requirements WHERE role_id = $1 AND company_id = $2',
+      [roleId, companyId]
+    );
+    const v1Check = validateVacancyRequirements(
+      existingReqsRes.rows,
+      [{ name, skillKey: cleanSkillKey, reqType: normalizedReqType, importance: normalizedImportance }],
+      { aliasMap: skillLib.aliasMap }
+    );
+    if (!v1Check.ok) {
+      return res.status(v1Check.statusCode || 400).json({ error: v1Check.error, code: v1Check.code });
+    }
+    const derivedSkillKey = cleanSkillKey || v1Check.normalized[0]?.normalizedSkillKey || null;
 
     const result = await pool.query(
       `INSERT INTO requirements
@@ -199,7 +217,7 @@ async function createRequirement(req, res) {
         normalizedImportance,
         JSON.stringify(normalizedEvalMethods),
         weight || 1.0,
-        resolvedMappingStatus === 'mapped' ? cleanSkillKey : null,
+        resolvedMappingStatus === 'mapped' ? cleanSkillKey : (derivedSkillKey && resolvedMappingStatus !== 'non_skill' ? derivedSkillKey : null),
         resolvedMappingStatus,
         resolvedMappingStatus === 'non_skill' ? cleanNonSkillReason : null,
       ]
@@ -273,9 +291,35 @@ async function updateRequirement(req, res) {
       }
     }
 
-    const nextReqType = reqType || type || null;
+    const rawNextReqType = reqType || type || null;
+    const nextReqType = rawNextReqType
+      ? (/(PREF|OPT|NICE|GOOD)/i.test(String(rawNextReqType)) ? 'Preferred' : 'Required')
+      : null;
     const nextImportance = importance || (nextReqType ? nextReqType.toUpperCase() : null);
     const nextEval = evalMethod || method || null;
+
+    if (name !== undefined || nextReqType !== null || nextImportance !== null || hasMappingUpdate) {
+      const siblingReqsRes = await pool.query(
+        'SELECT id, name, skill_key, req_type, importance FROM requirements WHERE role_id = $1 AND company_id = $2',
+        [roleId, companyId]
+      );
+      const currentRow = siblingReqsRes.rows.find((r) => r.id === reqId);
+      if (currentRow) {
+        const others = siblingReqsRes.rows.filter((r) => r.id !== reqId);
+        const { loadSkillLibrary } = require('../services/skillLibraryService');
+        const lib = await loadSkillLibrary(pool);
+        const candidateUpdate = {
+          name: name ? String(name).trim() : currentRow.name,
+          skillKey: hasMappingUpdate ? nextSkillKey : currentRow.skill_key,
+          reqType: nextReqType || currentRow.req_type,
+          importance: nextImportance || currentRow.importance,
+        };
+        const v1Check = validateVacancyRequirements(others, [candidateUpdate], { aliasMap: lib.aliasMap });
+        if (!v1Check.ok) {
+          return res.status(v1Check.statusCode || 400).json({ error: v1Check.error, code: v1Check.code });
+        }
+      }
+    }
 
     const result = await pool.query(
       `UPDATE requirements SET

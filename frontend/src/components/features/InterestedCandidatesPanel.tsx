@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
-import { Sparkles, RefreshCw, MapPin, Mail } from 'lucide-react';
+import { Sparkles, RefreshCw, MapPin, Mail, EyeOff } from 'lucide-react';
 import api from '@/lib/api';
 
 interface InterestedCandidate {
@@ -10,6 +10,8 @@ interface InterestedCandidate {
   last_name?: string;
   email?: string;
   location?: string;
+  candidate_label?: string;
+  identity_revealed?: boolean;
   interest_id: string;
   interested_at: string;
   target_id?: string | null;
@@ -39,11 +41,11 @@ export function InterestedCandidatesPanel({ vacancyId }: { vacancyId: string }) 
   }, [vacancyId, loadInterested]);
 
   return (
-    <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: 14, padding: '22px 24px', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', marginBottom: 24 }}>
+    <div style={{ background: '#ffffff', border: '1px solid #e9e0c9', borderRadius: 14, padding: '20px 24px', boxShadow: '0 1px 3px rgba(184, 134, 11, 0.06)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sparkles size={18} style={{ color: '#2563eb' }} />
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>
+          <Sparkles size={18} style={{ color: '#b8860b' }} />
+          <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: '#0f172a' }}>
             Interested Candidates ({candidates.length})
           </h2>
         </div>
@@ -53,36 +55,46 @@ export function InterestedCandidatesPanel({ vacancyId }: { vacancyId: string }) 
       </div>
 
       {loading ? (
-        <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: 12 }}>Loading interested candidates...</div>
+        <div style={{ fontSize: 13, color: '#64748b', padding: 12 }}>Loading interested candidates…</div>
       ) : error ? (
-        <div style={{ fontSize: 13, color: '#991b1b', padding: 12, background: '#fef2f2', borderRadius: 8 }}>{error}</div>
+        <div style={{ fontSize: 13, color: '#b91c1c', padding: 12, background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8 }}>{error}</div>
       ) : candidates.length === 0 ? (
-        <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: 16, background: '#f8fafc', borderRadius: 8 }}>
+        <div style={{ fontSize: 13, color: '#64748b', padding: 16, background: '#fffdf7', border: '1px solid #e9e0c9', borderRadius: 8 }}>
           No candidates have expressed interest in this vacancy yet.
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
-          {candidates.map((c) => (
-            <div key={c.interest_id} style={{ padding: '12px 14px', borderRadius: 10, border: '1px solid var(--border)', background: '#fcfcfd' }}>
-              <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--text-primary)', marginBottom: 4 }}>
-                {`${c.first_name || ''} ${c.last_name || ''}`.trim() || 'Candidate'}
-              </div>
-              {c.email && (
-                <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 }}>
-                  <Mail size={11} /> {c.email}
+          {candidates.map((c) => {
+            const revealed = c.identity_revealed === true;
+            const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim();
+            const heading = revealed && fullName ? fullName : (c.candidate_label || 'Candidate');
+            return (
+              <div key={c.interest_id} style={{ padding: '12px 14px', borderRadius: 10, border: '1px solid #e9e0c9', background: '#fffdf7' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13.5, color: '#0f172a', marginBottom: 4 }}>
+                  {!revealed && <EyeOff size={12} style={{ color: '#b8860b', flexShrink: 0 }} />}
+                  <span>{heading}</span>
                 </div>
-              )}
-              {c.location && (
-                <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 6 }}>
-                  <MapPin size={11} /> {c.location}
+                {revealed && c.email ? (
+                  <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 }}>
+                    <Mail size={11} /> {c.email}
+                  </div>
+                ) : !revealed ? (
+                  <div style={{ fontSize: 11.5, color: '#92400e', marginBottom: 2 }}>
+                    Identity hidden until shortlisted
+                  </div>
+                ) : null}
+                {revealed && c.location && (
+                  <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 6 }}>
+                    <MapPin size={11} /> {c.location}
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#64748b', marginTop: 6 }}>
+                  <span>{c.target_id ? `Target: ${(c.target_status || 'ACTIVE').replace(/_/g, ' ')}` : 'Interest Expressed'}</span>
+                  <span>{new Date(c.interested_at).toLocaleDateString()}</span>
                 </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: '#64748b', marginTop: 6 }}>
-                <span>{c.target_id ? `Target: ${c.target_status || 'ACTIVE'}` : 'Interest Expressed'}</span>
-                <span>{new Date(c.interested_at).toLocaleDateString()}</span>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

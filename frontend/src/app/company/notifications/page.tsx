@@ -41,19 +41,19 @@ const PREF_ITEMS: Array<{ key: keyof NotificationPrefs; label: string; desc: str
 
 const NOTIF_ICON: Record<string, React.ReactNode> = {
   candidate_applied: <Users size={16} style={{ color: '#2563eb' }} />,
-  assessment_completed: <CheckCircle2 size={16} style={{ color: '#059669' }} />,
+  assessment_completed: <CheckCircle2 size={16} style={{ color: '#a16207' }} />,
   integrity_flag: <AlertTriangle size={16} style={{ color: '#b45309' }} />,
   interview_scheduled: <Calendar size={16} style={{ color: '#7c3aed' }} />,
-  vacancy_verified: <Shield size={16} style={{ color: '#0f766e' }} />,
+  vacancy_verified: <Shield size={16} style={{ color: '#b8860b' }} />,
   evidence_gap: <FileCheck size={16} style={{ color: '#dc2626' }} />,
 };
 
 const NOTIF_BG: Record<string, string> = {
   candidate_applied: 'rgba(37,99,235,0.08)',
-  assessment_completed: 'rgba(5,150,105,0.08)',
+  assessment_completed: 'rgba(184, 134, 11, 0.08)',
   integrity_flag: 'rgba(180,83,9,0.1)',
   interview_scheduled: 'rgba(124,58,237,0.08)',
-  vacancy_verified: 'rgba(15,118,110,0.1)',
+  vacancy_verified: 'rgba(184, 134, 11, 0.1)',
   evidence_gap: 'rgba(220,38,38,0.08)',
 };
 
@@ -186,8 +186,8 @@ export default function NotificationsPage() {
               )}
               <span style={{
                 fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99,
-                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#f1f5f9',
-                color: realtimeStatus === 'connected' ? '#059669' : '#b45309',
+                background: realtimeStatus === 'connected' ? '#fffbeb' : '#f1f5f9',
+                color: realtimeStatus === 'connected' ? '#a16207' : '#b45309',
               }}>
                 {realtimeStatus === 'connected' ? 'Live' : realtimeStatus === 'offline' ? 'Offline' : 'Syncing…'}
               </span>
@@ -341,7 +341,7 @@ export default function NotificationsPage() {
                       borderRadius: 12,
                       border: 'none',
                       padding: 0,
-                      background: enabled ? 'var(--gold-primary, #0f766e)' : '#cbd5e1',
+                      background: enabled ? 'var(--gold-primary, #b8860b)' : '#cbd5e1',
                       cursor: savingPref === item.key ? 'wait' : 'pointer',
                       transition: 'background 0.2s',
                       flexShrink: 0,

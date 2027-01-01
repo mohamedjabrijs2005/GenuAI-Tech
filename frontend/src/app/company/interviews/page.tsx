@@ -6,10 +6,15 @@ import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import InterviewScorecard from '@/components/features/InterviewScorecard';
 import InterviewReschedule from '@/components/features/InterviewReschedule';
+import InterviewPrepPacket from '@/components/features/InterviewPrepPacket';
 
 interface Interview {
   id: string;
   candidate_name?: string;
+  candidate_first?: string;
+  candidate_last?: string;
+  candidate_label?: string;
+  identity_revealed?: boolean;
   vacancy_title?: string;
   interviewer_name?: string;
   interview_date?: string;
@@ -20,8 +25,11 @@ interface Interview {
   feedback?: string;
 }
 
-const STATUS_COLOR: Record<string, string> = {
-  scheduled: '#2563eb', completed: '#059669', cancelled: '#dc2626',
+const STATUS_STYLE: Record<string, { bg: string; color: string; border: string }> = {
+  scheduled: { bg: '#fffbeb', color: '#854d0e', border: '#fde68a' },
+  completed: { bg: '#fef9c3', color: '#78350f', border: '#d4af37' },
+  cancelled: { bg: '#fef2f2', color: '#991b1b', border: '#fecaca' },
+  'no show': { bg: '#fffdf7', color: '#78716c', border: '#e9e0c9' },
 };
 
 export default function InterviewsPage() {
@@ -31,6 +39,8 @@ export default function InterviewsPage() {
   const [filter, setFilter] = useState<'all' | 'scheduled' | 'completed'>('all');
   const [openScorecardId, setOpenScorecardId] = useState<string | null>(null);
   const [openRescheduleId, setOpenRescheduleId] = useState<string | null>(null);
+  const [openPrepId, setOpenPrepId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true); setError('');
@@ -44,7 +54,20 @@ export default function InterviewsPage() {
 
   useEffect(() => { load(); }, []);
 
-  const filtered = interviews.filter(i => filter === 'all' || i.status === filter);
+  const handleCancel = async (id: string) => {
+    setCancellingId(id);
+    try {
+      await api.patch(`/interviews/${id}/cancel`);
+      setInterviews(prev => prev.map(x => x.id === id ? { ...x, status: 'Cancelled' } : x));
+      toast.success('Interview cancelled');
+    } catch (e: any) {
+      toast.error(e.response?.data?.error || 'Could not cancel interview');
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
+  const filtered = interviews.filter(i => filter === 'all' || String(i.status || '').toLowerCase() === filter);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -92,60 +115,89 @@ export default function InterviewsPage() {
 
       {!loading && filtered.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {filtered.map(i => (
-            <div key={i.id} className="card" style={{ padding: '16px 20px' }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  {i.type === 'Video' ? <Video size={18} style={{ color: '#2563eb' }} /> : <Mic size={18} style={{ color: '#7c3aed' }} />}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
-                    {i.candidate_name || 'Candidate'} — {i.vacancy_title || 'Role'}
+          {filtered.map(i => {
+            const normStatus = String(i.status || 'Scheduled').toLowerCase();
+            const badge = STATUS_STYLE[normStatus] || STATUS_STYLE.scheduled;
+            const displayCandidate = i.identity_revealed
+              ? (`${i.candidate_first || ''} ${i.candidate_last || ''}`.trim() || i.candidate_name || i.candidate_label || 'Candidate')
+              : (i.candidate_label || i.candidate_name || 'Candidate');
+            const timeValue = i.scheduled_at || i.interview_date;
+            return (
+              <div key={i.id} className="card" style={{ padding: '16px 20px', borderColor: '#e9e0c9' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 10, background: '#fffbeb', border: '1px solid #fde68a', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    {i.type === 'Video' ? <Video size={18} style={{ color: '#b8860b' }} /> : <Mic size={18} style={{ color: '#854d0e' }} />}
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--text-secondary)' }}>
-                    {i.interviewer_name && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} />{i.interviewer_name}</span>}
-                    {i.interview_date && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} />{new Date(i.interview_date).toLocaleString()}</span>}
-                    {i.type && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} />{i.type}</span>}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>
+                      {displayCandidate} — {i.vacancy_title || 'Role'}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 12, color: 'var(--text-secondary)' }}>
+                      {i.interviewer_name && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} />{i.interviewer_name}</span>}
+                      {timeValue && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} />{new Date(timeValue).toLocaleString()}</span>}
+                      {i.type && <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><MapPin size={12} />{i.type}</span>}
+                    </div>
+                    {i.notes && <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, marginBottom: 0 }}>{i.notes}</p>}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 10 }}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenPrepId(openPrepId === i.id ? null : i.id)}
+                        style={{ fontSize: 12, fontWeight: 700, color: '#854d0e', background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                      >
+                        <FileText size={12} /> {openPrepId === i.id ? 'Hide brief' : 'Interview Brief'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOpenScorecardId(openScorecardId === i.id ? null : i.id)}
+                        style={{ fontSize: 12, fontWeight: 600, color: '#b8860b', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                      >
+                        {openScorecardId === i.id ? 'Hide scorecard' : 'Scorecard'}
+                      </button>
+                      {normStatus !== 'cancelled' && normStatus !== 'completed' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setOpenRescheduleId(openRescheduleId === i.id ? null : i.id)}
+                            style={{ fontSize: 12, fontWeight: 600, color: '#44403c', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                          >
+                            {openRescheduleId === i.id ? 'Close reschedule' : 'Reschedule / .ics'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCancel(i.id)}
+                            disabled={cancellingId === i.id}
+                            style={{ fontSize: 12, fontWeight: 600, color: '#991b1b', background: 'none', border: 'none', padding: 0, cursor: cancellingId === i.id ? 'not-allowed' : 'pointer' }}
+                          >
+                            {cancellingId === i.id ? 'Cancelling…' : 'Cancel'}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {openPrepId === i.id && <InterviewPrepPacket interviewId={i.id} />}
+                    {openRescheduleId === i.id && (
+                      <InterviewReschedule
+                        interviewId={i.id}
+                        currentIso={timeValue}
+                        onMoved={iso => {
+                          setInterviews(prev => prev.map(x => x.id === i.id ? { ...x, scheduled_at: iso, interview_date: iso } : x));
+                          setOpenRescheduleId(null);
+                        }}
+                      />
+                    )}
+                    {openScorecardId === i.id && <InterviewScorecard interviewId={i.id} />}
                   </div>
-                  {i.notes && <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6, marginBottom: 0 }}>{i.notes}</p>}
-                  <button
-                    type="button"
-                    onClick={() => setOpenScorecardId(openScorecardId === i.id ? null : i.id)}
-                    style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: '#0f766e', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                  >
-                    {openScorecardId === i.id ? 'Hide scorecard' : 'Scorecard'}
-                  </button>
-                  {i.status !== 'Cancelled' && i.status !== 'Completed' && (
-                    <button
-                      type="button"
-                      onClick={() => setOpenRescheduleId(openRescheduleId === i.id ? null : i.id)}
-                      style={{ marginTop: 8, marginLeft: 12, fontSize: 12, fontWeight: 600, color: '#334155', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-                    >
-                      {openRescheduleId === i.id ? 'Close reschedule' : 'Reschedule'}
-                    </button>
-                  )}
-                  {openRescheduleId === i.id && (
-                    <InterviewReschedule
-                      interviewId={i.id}
-                      currentIso={i.scheduled_at || i.interview_date}
-                      onMoved={iso => {
-                        setInterviews(prev => prev.map(x => x.id === i.id ? { ...x, scheduled_at: iso, interview_date: iso } : x));
-                        setOpenRescheduleId(null);
-                      }}
-                    />
-                  )}
-                  {openScorecardId === i.id && <InterviewScorecard interviewId={i.id} />}
+                  <span style={{
+                    padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
+                    background: badge.bg,
+                    color: badge.color,
+                    border: `1px solid ${badge.border}`,
+                  }}>
+                    {(i.status || 'Scheduled').charAt(0).toUpperCase() + (i.status || 'Scheduled').slice(1)}
+                  </span>
                 </div>
-                <span style={{
-                  padding: '3px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
-                  background: `${STATUS_COLOR[i.status || 'scheduled']}18`,
-                  color: STATUS_COLOR[i.status || 'scheduled'],
-                }}>
-                  {(i.status || 'scheduled').charAt(0).toUpperCase() + (i.status || 'scheduled').slice(1)}
-                </span>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

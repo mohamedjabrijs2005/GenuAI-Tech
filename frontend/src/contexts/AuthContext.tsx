@@ -24,7 +24,7 @@ interface AuthContextType {
   company: Company | null;
   isLoading: boolean;
   candidateOnboardingSubmitted: boolean;
-  login: (email: string, password: string, persona?: 'candidate' | 'company' | 'admin') => Promise<void>;
+  login: (email: string, password: string, persona?: 'candidate' | 'company' | 'admin', rememberMe?: boolean, nextPath?: string | null) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   refreshAuth: () => Promise<void>;
@@ -92,22 +92,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setCandidateOnboardingSubmitted(false);
       }
     } catch (error: any) {
-      // A network outage should not silently discard an otherwise valid session.
+      // Never treat an unverified localStorage snapshot as an authenticated session.
+      setCsrfToken(null);
       if (error.response?.status === 401 || error.response?.status === 403) {
-        setCsrfToken(null);
-        localStorage.removeItem('genuai_user');
-        localStorage.removeItem('genuai_company');
-        setUser(null);
-        setCompany(null);
-        setCandidateOnboardingSubmitted(false);
-      } else {
         try {
-          const storedUser = localStorage.getItem('genuai_user');
-          const storedCompany = localStorage.getItem('genuai_company');
-          if (storedUser) setUser(JSON.parse(storedUser));
-          if (storedCompany) setCompany(JSON.parse(storedCompany));
+          localStorage.removeItem('genuai_user');
+          localStorage.removeItem('genuai_company');
         } catch (_) {}
       }
+      setUser(null);
+      setCompany(null);
+      setCandidateOnboardingSubmitted(false);
     } finally {
       setIsLoading(false);
     }
@@ -159,10 +154,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [refreshAuth]);
 
-  const login = async (email: string, password: string, persona?: 'candidate' | 'company' | 'admin') => {
+  const login = async (
+    email: string,
+    password: string,
+    persona?: 'candidate' | 'company' | 'admin',
+    rememberMe: boolean = false,
+    nextPath?: string | null
+  ) => {
     const trimmedEmail = email.trim().toLowerCase();
 
-    const { data } = await api.post('/auth/login', { email: trimmedEmail, password, persona });
+    const { data } = await api.post('/auth/login', {
+      email: trimmedEmail,
+      password,
+      persona,
+      rememberMe: rememberMe === true,
+    });
 
     if (!data?.user) {
       throw new Error('Authentication failed: No session received');
@@ -182,12 +188,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setCandidateOnboardingSubmitted(data.candidateOnboardingSubmitted === true);
 
     const role = (data.user?.role || '').toUpperCase();
-    const isAdmin = ['SUPER_ADMIN', 'VERIFICATION_ADMIN', 'SUPPORT_ADMIN', 'GENUAI_ADMIN'].includes(role);
+    const isAdmin = ['SUPER_ADMIN', 'VERIFICATION_ADMIN', 'SUPPORT_ADMIN', 'GENUAI_ADMIN', 'PLATFORM_ADMIN'].includes(role);
     const isCandidate = role === 'CANDIDATE' || role === 'APPLICANT' || role === 'USER';
     const userId = data.user?.id || '';
 
+    const safeNext =
+      typeof nextPath === 'string' && nextPath.startsWith('/') && !nextPath.startsWith('//') && !nextPath.includes('\\')
+        ? nextPath
+        : null;
+
     if (isAdmin) {
-      router.push('/admin');
+      router.push(safeNext && safeNext.startsWith('/admin') ? safeNext : '/admin');
       return;
     }
 
@@ -195,7 +206,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const onboardingDone = data.candidateOnboardingSubmitted === true;
       if (onboardingDone) {
         localStorage.setItem(`genuai_onboarding_done_${userId}`, 'true');
-        router.push('/candidate');
+        router.push(safeNext && safeNext.startsWith('/candidate') ? safeNext : '/candidate');
       } else {
         localStorage.removeItem(`genuai_onboarding_done_${userId}`);
         router.push('/candidate/onboarding');
@@ -208,7 +219,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         router.push('/company/onboarding');
       } else {
         localStorage.setItem(`genuai_onboarding_done_${userId}`, 'true');
-        router.push('/company');
+        router.push(safeNext && safeNext.startsWith('/company') ? safeNext : '/company');
       }
     }
   };

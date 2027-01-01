@@ -4,6 +4,7 @@ const { recomputeTargetCoverage } = require('./evidenceService');
 const { logAudit } = require('./auditService');
 const { trackEvent } = require('./analyticsService');
 const { createCandidateNotification } = require('./notificationService');
+const { MIN_DECISION_REASON_LENGTH, toPublicDecision } = require('../config/v1Decision');
 
 const FIT_ORDER = { strong: 0, promising: 1, partial: 2, not_ready: 3 };
 
@@ -355,14 +356,28 @@ async function overrideShortlistRank(vacancyId, targetId, companyId, user, { ove
   }
 }
 
-async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decision, reasonCode = null, notes = null }) {
-  const normalized = String(decision).toLowerCase();
+async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decision, reasonCode = null, reason = null, notes = null }) {
+  const rawLower = String(decision || '').trim().toLowerCase();
+  const normalized = rawLower === 'hold' ? 'on_hold' : rawLower;
+  const trimmedReason = String(reason !== null && reason !== undefined ? reason : (notes || '')).trim();
+  if (!OUTCOME_TO_TARGET_DECISION[normalized]) {
+    const err = new Error('Invalid decision. Allowed: shortlisted, rejected, hold, on_hold, offered, joined');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (trimmedReason.length < MIN_DECISION_REASON_LENGTH) {
+    const err = new Error(`Decision reason is required and must be at least ${MIN_DECISION_REASON_LENGTH} characters.`);
+    err.statusCode = 400;
+    err.code = 'REASON_REQUIRED';
+    throw err;
+  }
+  const effectiveNotes = trimmedReason;
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
     const tRes = await client.query(
-      `SELECT t.id, t.candidate_id, t.company_id, t.status AS old_status
+      `SELECT t.id, t.candidate_id, t.company_id, t.status AS old_status, t.snapshot_id, t.decision_snapshot_id
        FROM targets t
        WHERE t.id = $1 AND t.vacancy_id = $2 AND t.company_id = $3 FOR UPDATE`,
       [targetId, vacancyId, companyId]
@@ -374,6 +389,7 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       throw err;
     }
     const target = tRes.rows[0];
+    const decisionSnapshotId = target.decision_snapshot_id || target.snapshot_id || null;
 
     const appRes = await client.query(
       `SELECT id FROM applications
@@ -385,10 +401,10 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
 
     const insRes = await client.query(
       `INSERT INTO hiring_outcomes
-         (application_id, target_id, vacancy_id, company_id, candidate_id, decision, reason_code, notes, decided_by, decided_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+         (application_id, target_id, vacancy_id, company_id, candidate_id, decision, reason_code, notes, decision_snapshot_id, decided_by, decided_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
        RETURNING *`,
-      [applicationId, targetId, vacancyId, companyId, target.candidate_id, normalized, reasonCode, notes, user.id]
+      [applicationId, targetId, vacancyId, companyId, target.candidate_id, normalized, reasonCode, effectiveNotes, decisionSnapshotId, user.id]
     );
 
     const mappedRecruiterDecision = OUTCOME_TO_TARGET_DECISION[normalized];
@@ -396,10 +412,11 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       `UPDATE targets
        SET recruiter_decision = $1,
            recruiter_notes = COALESCE($2, recruiter_notes),
+           decision_snapshot_id = COALESCE(decision_snapshot_id, $3),
            recruiter_decided_at = NOW(),
            updated_at = NOW()
-       WHERE id = $3`,
-      [mappedRecruiterDecision, notes, targetId]
+       WHERE id = $4`,
+      [mappedRecruiterDecision, effectiveNotes, decisionSnapshotId, targetId]
     );
 
     if (applicationId) {
@@ -407,7 +424,7 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
         `UPDATE applications
          SET status = $1, recruiter_notes = COALESCE($2, recruiter_notes), updated_at = NOW()
          WHERE id = $3`,
-        [OUTCOME_TO_APP_STATUS[normalized], notes, applicationId]
+        [OUTCOME_TO_APP_STATUS[normalized], effectiveNotes, applicationId]
       );
     }
 
@@ -419,15 +436,23 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       entityType: 'Target',
       entityId: targetId,
       oldStatus: target.old_status,
-      newStatus: normalized,
-      reason: notes || reasonCode || `Recorded hiring outcome: ${normalized}`,
-      details: { vacancyId, applicationId, decision: normalized, reasonCode },
+      newStatus: mappedRecruiterDecision,
+      reason: effectiveNotes,
+      details: {
+        vacancyId,
+        applicationId,
+        decision: toPublicDecision(mappedRecruiterDecision),
+        storedDecision: mappedRecruiterDecision,
+        decisionSnapshotId,
+        reasonCode,
+        reason: effectiveNotes,
+      },
     });
 
     await createCandidateNotification(client, {
       candidateId: target.candidate_id,
-      title: `Hiring Outcome: ${normalized.replace(/_/g, ' ').toUpperCase()}`,
-      message: notes || `A hiring decision (${normalized.replace(/_/g, ' ')}) was recorded for your application.`,
+      title: `Hiring Outcome: ${toPublicDecision(mappedRecruiterDecision).replace(/_/g, ' ')}`,
+      message: effectiveNotes,
       type: 'HIRING_OUTCOME',
       link: `/candidate/targets/${targetId}`,
     });
@@ -440,7 +465,11 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       targetId,
       properties: { decision: normalized, reasonCode },
     });
-    return insRes.rows[0];
+    return {
+      ...insRes.rows[0],
+      publicDecision: toPublicDecision(mappedRecruiterDecision),
+      decision_snapshot_id: decisionSnapshotId,
+    };
   } catch (err) {
     try { await client.query('ROLLBACK'); } catch (_) { }
     throw err;

@@ -201,11 +201,11 @@ export default function VacancyDetailPage() {
                 style={{
                   padding: '3px 10px',
                   borderRadius: 99,
-                  background: 'rgba(5, 150, 105, 0.1)',
-                  border: '1px solid rgba(5, 150, 105, 0.25)',
+                  background: 'rgba(184, 134, 11, 0.1)',
+                  border: '1px solid rgba(184, 134, 11, 0.25)',
                   fontSize: 11,
                   fontWeight: 700,
-                  color: '#059669',
+                  color: '#a16207',
                   textTransform: 'uppercase',
                 }}
               >
@@ -326,7 +326,7 @@ export default function VacancyDetailPage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 4 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: '#b8860b', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: 4 }}>
               Recruitment Transparency Workflow
             </div>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>
@@ -337,11 +337,11 @@ export default function VacancyDetailPage() {
             {interest ? (
               <span style={{
                 padding: '4px 12px', borderRadius: 99,
-                background: '#ecfdf5', border: '1px solid #a7f3d0',
-                fontSize: 11.5, fontWeight: 700, color: '#065f46',
+                background: '#fffbeb', border: '1px solid #fde68a',
+                fontSize: 11.5, fontWeight: 700, color: '#78350f',
                 display: 'inline-flex', alignItems: 'center', gap: 6,
               }}>
-                <CheckCircle2 size={13} style={{ color: '#059669' }} />
+                <CheckCircle2 size={13} style={{ color: '#a16207' }} />
                 Interest Confirmed
               </span>
             ) : (
@@ -402,22 +402,22 @@ export default function VacancyDetailPage() {
               style={{
                 padding: '12px 14px',
                 borderRadius: 10,
-                border: s.done ? '1px solid #a7f3d0' : s.active ? '1px solid #e2e8f0' : '1px solid #f1f5f9',
-                background: s.done ? '#f0fdf4' : s.active ? '#fffdf7' : '#f8fafc',
+                border: s.done ? '1px solid #fde68a' : s.active ? '1px solid #e2e8f0' : '1px solid #f1f5f9',
+                background: s.done ? '#fffdf5' : s.active ? '#fffdf7' : '#f8fafc',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                 <span
                   style={{
                     width: 22, height: 22, borderRadius: '50%',
-                    background: s.done ? '#059669' : s.active ? '#0f766e' : '#94a3b8',
+                    background: s.done ? '#a16207' : s.active ? '#b8860b' : '#94a3b8',
                     color: '#ffffff', fontSize: 11, fontWeight: 800,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                 >
                   {s.done ? '✓' : s.step}
                 </span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: s.done ? '#065f46' : s.active ? '#334155' : '#475569' }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: s.done ? '#78350f' : s.active ? '#334155' : '#475569' }}>
                   {s.title}
                 </span>
               </div>

@@ -67,7 +67,12 @@ async function main() {
   const testCandidateEmail = `cand_oauth_${ts}@genuai.test`;
   const testCompanyEmail = `comp_oauth_${ts}@genuai.test`;
   const testGoogleEmail = `google_pilot_${ts}@genuai.test`;
-  const commonPassword = 'Password123!@#';
+  const commonPassword = process.env.TEST_OAUTH_SUITE_PASSWORD;
+  const newPassword = process.env.TEST_OAUTH_SUITE_NEW_PASSWORD;
+  if (!commonPassword || !newPassword) {
+    console.error('Missing required env vars: TEST_OAUTH_SUITE_PASSWORD and TEST_OAUTH_SUITE_NEW_PASSWORD must be set.');
+    process.exit(1);
+  }
 
   let candidateToken, candidateId;
   let companyToken, companyId;
@@ -159,7 +164,7 @@ async function main() {
       [hashedResetToken, futureExpires, candidateId]
     );
 
-    const newPassword = 'BrandNewPassword123!@#';
+    // newPassword loaded from process.env.TEST_OAUTH_SUITE_NEW_PASSWORD
     const resetSuccessRes = await apiRequest('/auth/reset-password', {
       method: 'POST',
       body: { token: rawResetToken, password: newPassword },
@@ -195,7 +200,7 @@ async function main() {
 
     const expiredResetRes = await apiRequest('/auth/reset-password', {
       method: 'POST',
-      body: { token: expiredRawToken, password: 'AnotherPassword123!' },
+      body: { token: expiredRawToken, password: newPassword },
     });
     assert(expiredResetRes.status === 400, 'Expired token is rejected with 400 Bad Request');
     assert(expiredResetRes.data?.error?.includes('Invalid or expired'), 'Returns "Invalid or expired reset token"');
@@ -206,7 +211,7 @@ async function main() {
     console.log('\n🔒 TEST 3: Reset token cannot be reused (one-time use only)...');
     const reuseAttemptRes = await apiRequest('/auth/reset-password', {
       method: 'POST',
-      body: { token: rawResetToken, password: 'ThirdPassword123!' },
+      body: { token: rawResetToken, password: newPassword },
     });
     assert(reuseAttemptRes.status === 400, 'Previously consumed token cannot be reused (rejected with 400)');
 
@@ -314,7 +319,7 @@ async function main() {
     // TEST 10: Email failure does not expose SMTP credentials
     // -------------------------------------------------------------------------
     console.log('\n🔐 TEST 10: Email failure does not expose SMTP credentials...');
-    const dummySecret = 'SuperSecretGmailAppPassword123!';
+    const dummySecret = crypto.randomBytes(16).toString('hex');
     process.env.SMTP_PASSWORD = dummySecret;
     const sanitized = emailService.sanitizeErrorMessage(`SMTP Error: Login failed with password ${dummySecret} at port 465`);
     assert(!sanitized.includes(dummySecret), 'Sanitized error message does not contain the SMTP password');

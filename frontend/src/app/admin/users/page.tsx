@@ -201,9 +201,9 @@ export default function PlatformUsersPage() {
                         fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: '4px',
-                        background: u.userType === 'GenuAI Admin' ? 'rgba(15,118,110, 0.15)' : '#f1f5f9',
+                        background: u.userType === 'GenuAI Admin' ? 'rgba(184, 134, 11, 0.15)' : '#f1f5f9',
                         color: u.userType === 'GenuAI Admin' ? '#334155' : '#334155',
-                        border: `1px solid ${u.userType === 'GenuAI Admin' ? 'rgba(15,118,110, 0.35)' : '#cbd5e1'}`,
+                        border: `1px solid ${u.userType === 'GenuAI Admin' ? 'rgba(184, 134, 11, 0.35)' : '#cbd5e1'}`,
                       }}
                     >
                       {u.role || u.userType}
@@ -245,7 +245,7 @@ export default function PlatformUsersPage() {
                             setTargetUser(u);
                             setDialogAction('Active');
                           }}
-                          style={{ padding: '5px 10px', borderRadius: '4px', background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', fontSize: '11.5px', fontWeight: 700 }}
+                          style={{ padding: '5px 10px', borderRadius: '4px', background: '#fffbeb', color: '#a16207', border: '1px solid #fde68a', fontSize: '11.5px', fontWeight: 700 }}
                         >
                           Reactivate
                         </button>
@@ -300,7 +300,7 @@ export default function PlatformUsersPage() {
                     type="button"
                     onClick={() => { setTargetUser(u); setDialogAction('Active'); }}
                     className="btn btn-sm"
-                    style={{ flex: '1 1 auto', background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', fontWeight: 700 }}
+                    style={{ flex: '1 1 auto', background: '#fffbeb', color: '#a16207', border: '1px solid #fde68a', fontWeight: 700 }}
                   >
                     Reactivate
                   </button>

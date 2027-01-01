@@ -204,11 +204,97 @@ async function getCompanyTargetProof(targetId, companyId) {
   return { targetId: own.rows[0].id, skills: proof.skills };
 }
 
+async function editClaim(candidateId, claimId, payload = {}, user = null) {
+  const rawName = String(payload.skill_name ?? payload.skillName ?? '').trim();
+  if (!rawName || rawName.length > 255) {
+    const err = new Error('skill_name is required and must be 255 characters or fewer.');
+    err.statusCode = 400;
+    err.code = 'INVALID_INPUT';
+    throw err;
+  }
+
+  const lib = await loadSkillLibrary(pool);
+  const canonicalKey = lookupSkillKey(rawName, lib.aliasMap, lib.skillKeys) || normalizeSkill(rawName);
+  const libItem = lib.skills.find((s) => s.skill_key === canonicalKey);
+  const lower = rawName.toLowerCase();
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const ownRes = await client.query(
+      `SELECT id, candidate_id, skill_name, skill_key, verification_status
+       FROM skill_claims
+       WHERE id = $1 AND withdrawn_at IS NULL`,
+      [claimId]
+    );
+    if (ownRes.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+    const existing = ownRes.rows[0];
+    if (existing.candidate_id !== candidateId) {
+      await client.query('ROLLBACK');
+      const err = new Error('Forbidden: You can only edit your own skill claims.');
+      err.statusCode = 403;
+      err.code = 'FORBIDDEN';
+      throw err;
+    }
+
+    const dupRes = await client.query(
+      `SELECT id FROM skill_claims
+       WHERE candidate_id = $1 AND id <> $2 AND LOWER(TRIM(skill_name)) = $3 AND withdrawn_at IS NULL
+       LIMIT 1`,
+      [candidateId, claimId, lower]
+    );
+    if (dupRes.rowCount > 0) {
+      await client.query('ROLLBACK');
+      const err = new Error(`You already have an active skill claim for "${rawName}".`);
+      err.statusCode = 409;
+      err.code = 'DUPLICATE_CLAIM';
+      throw err;
+    }
+
+    const upd = await client.query(
+      `UPDATE skill_claims
+       SET skill_name = $1,
+           skill_key = $2,
+           skill_category = $3,
+           updated_at = NOW()
+       WHERE id = $4 AND candidate_id = $5 AND withdrawn_at IS NULL
+       RETURNING id, skill_name, skill_key, skill_category, source, verification_status,
+                 confirmed_by_candidate, confirmed_at, updated_at`,
+      [rawName, canonicalKey, libItem?.category || 'General', claimId, candidateId]
+    );
+
+    await recomputeCandidateTargets(client, candidateId);
+    await logAudit(client, {
+      user,
+      actorRole: 'CANDIDATE',
+      action: 'CANDIDATE_SKILL_CLAIM_EDITED',
+      entityType: 'SkillClaim',
+      entityId: claimId,
+      oldStatus: existing.skill_name,
+      newStatus: rawName,
+      details: { candidateId, previousSkillName: existing.skill_name, nextSkillName: rawName },
+    });
+
+    await client.query('COMMIT');
+    return upd.rows[0];
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch (_) {}
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   listClaims,
   createClaims,
   confirmClaim,
   withdrawClaim,
+  editClaim,
   getTargetProof,
   getCompanyTargetProof,
 };

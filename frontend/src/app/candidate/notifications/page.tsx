@@ -87,11 +87,11 @@ export default function CandidateNotificationsPage() {
               style={{
                 padding: '3px 10px',
                 borderRadius: 99,
-                background: realtimeStatus === 'connected' ? '#ecfdf5' : '#f1f5f9',
-                border: realtimeStatus === 'connected' ? '1px solid #a7f3d0' : '1px solid #e2e8f0',
+                background: realtimeStatus === 'connected' ? '#fffbeb' : '#f1f5f9',
+                border: realtimeStatus === 'connected' ? '1px solid #fde68a' : '1px solid #e2e8f0',
                 fontSize: 11,
                 fontWeight: 700,
-                color: realtimeStatus === 'connected' ? '#059669' : '#b45309',
+                color: realtimeStatus === 'connected' ? '#a16207' : '#b45309',
                 textTransform: 'uppercase',
               }}
             >
@@ -137,7 +137,7 @@ export default function CandidateNotificationsPage() {
                   padding: '16px 18px',
                   borderRadius: 8,
                   background: n.is_read ? '#fafaf9' : '#fffdf7',
-                  border: n.is_read ? '1px solid var(--border)' : '1px solid rgba(15,118,110, 0.4)',
+                  border: n.is_read ? '1px solid var(--border)' : '1px solid rgba(184, 134, 11, 0.4)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'flex-start',
@@ -152,7 +152,7 @@ export default function CandidateNotificationsPage() {
                           width: 8,
                           height: 8,
                           borderRadius: '50%',
-                          background: '#0f766e',
+                          background: '#b8860b',
                           display: 'inline-block',
                         }}
                       />

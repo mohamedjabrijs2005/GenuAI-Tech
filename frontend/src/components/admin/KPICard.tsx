@@ -31,13 +31,13 @@ export function KPICard({
   const getHighlightBorder = () => {
     switch (highlight) {
       case 'gold':
-        return '1px solid rgba(15,118,110, 0.4)';
+        return '1px solid rgba(184, 134, 11, 0.4)';
       case 'warning':
         return '1px solid rgba(180,83,9, 0.4)';
       case 'danger':
         return '1px solid rgba(239, 68, 68, 0.4)';
       case 'success':
-        return '1px solid rgba(16, 185, 129, 0.4)';
+        return '1px solid rgba(184, 134, 11, 0.4)';
       default:
         return '1px solid var(--border)';
     }
@@ -46,13 +46,13 @@ export function KPICard({
   const getIconColor = () => {
     switch (highlight) {
       case 'gold':
-        return '#0f766e';
+        return '#b8860b';
       case 'warning':
         return '#b45309';
       case 'danger':
         return '#dc2626';
       case 'success':
-        return '#059669';
+        return '#a16207';
       default:
         return '#64748b';
     }
@@ -61,13 +61,13 @@ export function KPICard({
   const getIconBg = () => {
     switch (highlight) {
       case 'gold':
-        return 'rgba(15,118,110, 0.12)';
+        return 'rgba(184, 134, 11, 0.12)';
       case 'warning':
         return '#f8fafc';
       case 'danger':
         return '#fef2f2';
       case 'success':
-        return '#ecfdf5';
+        return '#fffbeb';
       default:
         return '#f8fafc';
     }
@@ -143,7 +143,7 @@ export function KPICard({
             style={{
               fontSize: '11.5px',
               fontWeight: 600,
-              color: trend.isNeutral ? '#64748b' : trend.isPositive ? '#059669' : '#dc2626',
+              color: trend.isNeutral ? '#64748b' : trend.isPositive ? '#a16207' : '#dc2626',
             }}
           >
             {trend.value}
