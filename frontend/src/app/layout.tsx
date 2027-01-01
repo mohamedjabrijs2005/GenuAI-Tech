@@ -6,8 +6,8 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { RealtimeProvider } from '@/contexts/RealtimeContext';
 
 export const metadata: Metadata = {
-  title: 'GenuAI Technologies — Structured Recruitment Platform',
-  description: 'GenuAI Technologies — Requirement-centered recruitment platform for companies and candidates',
+  title: 'GenuAI Technologies — AI-Assisted Recruitment and Candidate Assessment',
+  description: 'GenuAI is a recruitment platform where candidates submit role-specific evidence and companies make human-led hiring decisions, with verified vacancies and strict company-by-company privacy.',
 };
 
 export const viewport = {
