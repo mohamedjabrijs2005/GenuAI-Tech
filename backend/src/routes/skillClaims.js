@@ -7,6 +7,7 @@ const { inspectEvidenceLink } = require('../utils/evidenceLinkChecker');
 const {
   createSkillClaimsValidator,
   claimIdValidator,
+  editClaimValidator,
   targetIdProofValidator,
   candidateIdParamValidator,
   submitSkillEvidenceValidator,
@@ -25,6 +26,7 @@ router.post('/', createSkillClaimsValidator, skillClaimController.createClaims);
 router.post('/evidence', mutationLimiter, submitSkillEvidenceValidator, skillClaimController.submitSkillEvidence);
 router.post('/evidence/:evidenceId/appeal', mutationLimiter, createAppealValidator, skillClaimController.createAppeal);
 router.get('/appeals', skillClaimController.listCandidateAppeals);
+router.patch('/:claimId', editClaimValidator, skillClaimController.editClaim);
 router.patch('/:claimId/confirm', claimIdValidator, skillClaimController.confirmClaim);
 router.delete('/:claimId', claimIdValidator, skillClaimController.withdrawClaim);
 router.get('/targets/:targetId/proof', targetIdProofValidator, skillClaimController.getTargetProof);

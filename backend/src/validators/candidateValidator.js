@@ -18,10 +18,20 @@ const candidateStageValidator = [
   handleValidationErrors,
 ];
 
+const { MIN_DECISION_REASON_LENGTH } = require('../config/v1Decision');
+
 const candidateDecisionValidator = [
   uuidParam('appId'),
   body('decision').trim().notEmpty().withMessage('Decision is required').isLength({ max: 50 }),
+  body('reason').optional({ nullable: true }).isString().isLength({ max: 4000 }),
   body('notes').optional({ nullable: true }).isString().isLength({ max: 4000 }),
+  body().custom((val) => {
+    const raw = val?.reason !== undefined && val?.reason !== null ? val.reason : val?.notes;
+    if (String(raw || '').trim().length < MIN_DECISION_REASON_LENGTH) {
+      throw new Error(`Decision reason is required and must be at least ${MIN_DECISION_REASON_LENGTH} characters.`);
+    }
+    return true;
+  }),
   handleValidationErrors,
 ];
 

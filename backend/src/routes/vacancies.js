@@ -13,6 +13,8 @@ const {
 const { trackEvent } = require('../services/analyticsService');
 
 const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
+const { validateVacancyRequirements } = require('../validators/v1RequirementRules');
+const { loadSkillLibrary } = require('../services/skillLibraryService');
 const router = express.Router();
 router.use(authenticate, requireCompany);
 
@@ -244,6 +246,18 @@ router.post(
         }
       }
 
+      // Validate batch requirements BEFORE inserting vacancy (max 3 must-haves + normalized dedupe)
+      const reqList = Array.isArray(requirements) && requirements.length > 0 ? requirements : [];
+      let validatedReqList = [];
+      if (reqList.length > 0) {
+        const skillLib = await loadSkillLibrary(pool);
+        const v1Check = validateVacancyRequirements([], reqList, { aliasMap: skillLib.aliasMap });
+        if (!v1Check.ok) {
+          return res.status(v1Check.statusCode || 400).json({ error: v1Check.error, code: v1Check.code });
+        }
+        validatedReqList = v1Check.normalized;
+      }
+
       // STRICT: POST /api/vacancies always creates DRAFT only
       const initialStatus = 'DRAFT';
       const normExp = normalizeExperienceLevel(experienceLevel);
@@ -284,27 +298,28 @@ router.post(
         );
       }
 
-      // 2. Batch-insert any initial requirements provided by the frontend
-      const reqList = Array.isArray(requirements) && requirements.length > 0 ? requirements : [];
-      if (reqList.length > 0) {
+      // 2. Batch-insert any initial requirements provided by the frontend (with normalized skill_key)
+      if (validatedReqList.length > 0) {
         try {
           await pool.query(
             `INSERT INTO requirements
-             (role_id, company_id, name, description, category, req_type, priority, proficiency, eval_method, importance, weight)
-             SELECT $1, $2, r_name, r_desc, r_cat, r_type, r_prio, r_prof, r_method, 'REQUIRED', 1.0
+             (role_id, company_id, name, description, category, req_type, priority, proficiency, eval_method, importance, skill_key, mapping_status, weight)
+             SELECT $1, $2, r_name, r_desc, r_cat, r_type, r_prio, r_prof, r_method, r_imp, r_key, 'mapped', 1.0
              FROM UNNEST(
-               $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::text[]
-             ) AS t(r_name, r_desc, r_cat, r_type, r_prio, r_prof, r_method)`,
+               $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[], $9::text[], $10::text[], $11::text[]
+             ) AS t(r_name, r_desc, r_cat, r_type, r_prio, r_prof, r_method, r_imp, r_key)`,
             [
               vacancy.id,
               companyId,
-              reqList.map((r) => r.name || r.title || 'Core Requirement'),
-              reqList.map((r) => r.description || null),
-              reqList.map((r) => r.category || 'Technical'),
-              reqList.map((r) => r.type || r.reqType || 'Required'),
-              reqList.map((r) => r.priority || 'High'),
-              reqList.map((r) => r.proficiency || 'Intermediate'),
-              reqList.map((r) => r.method || 'Official Technical Assessment'),
+              validatedReqList.map((r) => r.name || 'Core Requirement'),
+              validatedReqList.map((r) => r.description || null),
+              validatedReqList.map((r) => r.category || 'Technical'),
+              validatedReqList.map((r) => r.type || r.reqType || (r.isMustHave ? 'Required' : 'Preferred')),
+              validatedReqList.map((r) => r.priority || 'High'),
+              validatedReqList.map((r) => r.proficiency || 'Intermediate'),
+              validatedReqList.map((r) => r.method || 'Official Technical Assessment'),
+              validatedReqList.map((r) => r.isMustHave ? 'REQUIRED' : 'PREFERRED'),
+              validatedReqList.map((r) => r.normalizedSkillKey || null),
             ]
           );
         } catch (rErr) {

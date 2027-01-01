@@ -68,7 +68,11 @@ async function run() {
   const companyBEmail = `blueprint_comp_b_${ts}@genuai.test`;
   const adminEmail = `blueprint_admin_${ts}@genuai.test`;
   const candidateEmail = `blueprint_cand_${ts}@genuai.test`;
-  const password = 'Password123!';
+  const password = process.env.TEST_BLUEPRINT_SUITE_PASSWORD;
+  if (!password) {
+    console.error('Missing required env var: TEST_BLUEPRINT_SUITE_PASSWORD must be set.');
+    process.exit(1);
+  }
 
   let companyAToken, companyAId, companyBToken, companyBId;
   let adminToken, candidateToken, candidateId;

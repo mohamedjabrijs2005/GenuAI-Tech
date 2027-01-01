@@ -62,8 +62,10 @@ describe('Security, Health Check, Startup Guards & CORS', () => {
     await pool.end().catch(() => {});
   });
 
-  test('GET /api/health returns 200 with status, db, and commit without exposing env values', async () => {
+  test('GET /api/health returns 200 with only status and db publicly (details gated by HEALTH_DETAIL_TOKEN)', async () => {
     const originalQuery = pool.query.bind(pool);
+    const originalToken = process.env.HEALTH_DETAIL_TOKEN;
+    process.env.HEALTH_DETAIL_TOKEN = 'test-health-detail-token-123';
     pool.query = async () => ({ rows: [{ '?column?': 1 }] });
 
     try {
@@ -71,7 +73,8 @@ describe('Security, Health Check, Startup Guards & CORS', () => {
       assert.equal(res.status, 200);
       assert.equal(res.data.status, 'ok');
       assert.equal(res.data.db, 'ok');
-      assert.equal(res.data.commit, process.env.RENDER_GIT_COMMIT || 'dev');
+      assert.equal(res.data.commit, undefined);
+      assert.equal(res.data.migrationVersion, undefined);
       assert.equal(res.data.environment, undefined);
       assert.equal(res.data.databaseError, undefined);
       const serialized = JSON.stringify(res.data);
@@ -79,6 +82,8 @@ describe('Security, Health Check, Startup Guards & CORS', () => {
       assert.equal(serialized.includes(process.env.JWT_SECRET), false);
     } finally {
       pool.query = originalQuery;
+      if (originalToken === undefined) delete process.env.HEALTH_DETAIL_TOKEN;
+      else process.env.HEALTH_DETAIL_TOKEN = originalToken;
     }
   });
 

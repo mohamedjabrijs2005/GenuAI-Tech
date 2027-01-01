@@ -21,9 +21,11 @@ const {
   isAuthorizedReviewer,
   isPlatformVerificationAdmin,
   isSafeHttpUrl,
+  toV1ProofStatus,
   evaluateEvidenceSignals,
   buildEvidenceDuplicateKey,
 } = require('../config/skillVerification');
+const { validateEvidenceUrl, inspectEvidenceLink } = require('../utils/evidenceLinkChecker');
 
 function makeError(message, statusCode = 400, code = 'VERIFICATION_ERROR', details = null) {
   const err = new Error(message);
@@ -468,11 +470,17 @@ async function submitSkillEvidence(candidateId, user, payload = {}) {
   if (!['PRIVATE', 'SHARED'].includes(visibility)) {
     throw makeError('visibility must be PRIVATE or SHARED.', 400, 'INVALID_VISIBILITY');
   }
-  if (!isSafeHttpUrl(externalUrl)) {
-    throw makeError('externalUrl must be a valid http or https URL.', 400, 'INVALID_URL');
+  if (externalUrl) {
+    const extCheck = validateEvidenceUrl(externalUrl);
+    if (!extCheck.valid) {
+      throw makeError(extCheck.reason || 'externalUrl must be a valid https:// URL.', 400, 'INVALID_URL');
+    }
   }
-  if (!isSafeHttpUrl(fileUrl)) {
-    throw makeError('fileUrl must be a valid http or https URL.', 400, 'INVALID_URL');
+  if (fileUrl) {
+    const fileCheck = validateEvidenceUrl(fileUrl);
+    if (!fileCheck.valid) {
+      throw makeError(fileCheck.reason || 'fileUrl must be a valid https:// URL.', 400, 'INVALID_URL');
+    }
   }
   if (!skillName && !requirementId) {
     throw makeError('Either skillName or requirementId is required.', 400, 'INVALID_INPUT');
@@ -596,7 +604,30 @@ async function submitSkillEvidence(candidateId, user, payload = {}) {
       isResubmission: prevRejected.rowCount > 0,
     });
 
-    const metadata = payload.metadata && typeof payload.metadata === 'object' ? payload.metadata : {};
+    const linkWarnings = [];
+    let linkCheck = null;
+    if (externalUrl) {
+      try {
+        linkCheck = await inspectEvidenceLink(
+          { url: externalUrl, evidenceType },
+          { probeGitHub: false }
+        );
+        if (linkCheck && Array.isArray(linkCheck.signals)) {
+          for (const sig of linkCheck.signals) {
+            if (sig.severity === 'review' || sig.severity === 'warning') {
+              linkWarnings.push(sig.message);
+            }
+          }
+        }
+      } catch (linkErr) {
+        linkWarnings.push(`Link check could not complete: ${linkErr.message}`);
+      }
+    }
+
+    const metadata = {
+      ...(payload.metadata && typeof payload.metadata === 'object' ? payload.metadata : {}),
+      ...(linkWarnings.length > 0 ? { linkWarnings } : {}),
+    };
     const ins = await client.query(
       `INSERT INTO evidence
          (target_id, candidate_id, company_id, vacancy_id, vacancy_version_id,
@@ -680,7 +711,12 @@ async function submitSkillEvidence(candidateId, user, payload = {}) {
         }).catch(() => {});
       }
     } catch (_) {}
-    return evidenceItem;
+    return {
+      ...evidenceItem,
+      v1ProofStatus: toV1ProofStatus({ verification_status: 'CLAIMED' }, [evidenceItem], null),
+      warnings: linkWarnings,
+      ...(linkCheck ? { linkCheck } : {}),
+    };
   } catch (err) {
     try { await client.query('ROLLBACK'); } catch (_) {}
     throw err;
@@ -704,15 +740,17 @@ async function reviewEvidenceDecision(evidenceId, reviewerUser, {
     throw makeError('Forbidden: You are not authorized to verify or reject candidate evidence.', 403, 'FORBIDDEN_REVIEWER');
   }
 
-  const normalizedDecision = String(decision || '').toUpperCase();
+  const rawDecision = String(decision || '').trim().toUpperCase();
+  const normalizedDecision = rawDecision === 'ACCEPT'
+    ? 'ACCEPTED'
+    : rawDecision === 'REJECT'
+      ? 'REJECTED'
+      : rawDecision;
   if (!REVIEWER_DECISIONS.includes(normalizedDecision)) {
-    throw makeError(`Decision must be one of: ${REVIEWER_DECISIONS.join(', ')}`, 400, 'INVALID_DECISION');
+    throw makeError(`Decision must be one of: ACCEPT, REJECT, ${REVIEWER_DECISIONS.join(', ')}`, 400, 'INVALID_DECISION');
   }
 
   const trimmedNote = reviewerNote ? String(reviewerNote).trim() : '';
-  if (normalizedDecision === 'REJECTED' && !trimmedNote) {
-    throw makeError('A clear reason is required when rejecting evidence.', 400, 'REJECTION_REASON_REQUIRED');
-  }
 
   const platformAdmin = isPlatformVerificationAdmin(reviewerUser);
   const companyId = companyMembership?.company_id || null;
@@ -738,6 +776,16 @@ async function reviewEvidenceDecision(evidenceId, reviewerUser, {
     }
     const ev = evRes.rows[0];
 
+    // Prevent self-review (candidate cannot review their own evidence)
+    if (reviewerUser?.candidate_id && String(reviewerUser.candidate_id) === String(ev.candidate_id)) {
+      await client.query('ROLLBACK');
+      throw makeError('Forbidden: Reviewers cannot review their own evidence.', 403, 'SELF_REVIEW_BLOCKED');
+    }
+    if (ev.candidate_id && String(ev.candidate_id) === String(reviewerUser?.id)) {
+      await client.query('ROLLBACK');
+      throw makeError('Forbidden: Reviewers cannot review their own evidence.', 403, 'SELF_REVIEW_BLOCKED');
+    }
+
     // Enforce tenant isolation and private evidence protection
     if (!platformAdmin) {
       if (ev.company_id !== companyId) {
@@ -758,6 +806,17 @@ async function reviewEvidenceDecision(evidenceId, reviewerUser, {
 
     // Enforce state machine
     assertValidEvidenceTransition(ev.review_status, normalizedDecision, { viaAppeal });
+
+    if (trimmedNote.length < 5) {
+      await client.query('ROLLBACK');
+      throw makeError(
+        normalizedDecision === 'REJECTED'
+          ? 'A clear reason (at least 5 characters) is required when rejecting evidence.'
+          : 'A reviewer note of at least 5 characters is required.',
+        400,
+        normalizedDecision === 'REJECTED' ? 'REJECTION_REASON_REQUIRED' : 'REVIEW_NOTE_REQUIRED'
+      );
+    }
 
     let resolvedMethod = null;
     if (normalizedDecision === 'ACCEPTED') {
@@ -816,6 +875,13 @@ async function reviewEvidenceDecision(evidenceId, reviewerUser, {
       }
     }
 
+    const oldV1Status = toV1ProofStatus({ verification_status: 'CLAIMED' }, [ev], null);
+    const newV1Status = normalizedDecision === 'ACCEPTED'
+      ? toV1ProofStatus({ verification_status: 'VERIFIED' }, [updated], null)
+      : normalizedDecision === 'REJECTED'
+        ? toV1ProofStatus({ verification_status: 'REJECTED' }, [updated], null)
+        : toV1ProofStatus({ verification_status: 'CLAIMED' }, [updated], null);
+
     await logAudit(client, {
       companyId: ev.company_id,
       user: reviewerUser,
@@ -829,13 +895,17 @@ async function reviewEvidenceDecision(evidenceId, reviewerUser, {
       entityId: evidenceId,
       oldStatus: ev.review_status,
       newStatus: normalizedDecision,
-      reason: trimmedNote || `Reviewer recorded decision: ${normalizedDecision}`,
+      reason: trimmedNote,
       details: {
+        actorId: reviewerUser?.id || null,
         candidateId: ev.candidate_id,
         targetId: ev.target_id,
         requirementId: ev.requirement_id,
         skillKey: ev.skill_key,
         verificationMethod: resolvedMethod,
+        oldV1Status,
+        newV1Status,
+        note: trimmedNote,
         viaAppeal,
       },
     });

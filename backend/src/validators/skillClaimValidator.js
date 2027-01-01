@@ -14,6 +14,18 @@ const claimIdValidator = [
   handleValidationErrors,
 ];
 
+const editClaimValidator = [
+  uuidParam('claimId'),
+  body('skill_name').optional({ nullable: true }).isString().trim().isLength({ min: 1, max: 255 }),
+  body('skillName').optional({ nullable: true }).isString().trim().isLength({ min: 1, max: 255 }),
+  body().custom((value) => {
+    const raw = String(value?.skill_name ?? value?.skillName ?? '').trim();
+    if (!raw) throw new Error('skill_name is required');
+    return true;
+  }),
+  handleValidationErrors,
+];
+
 const {
   EVIDENCE_TYPES,
   VERIFICATION_METHODS,
@@ -47,9 +59,12 @@ const submitSkillEvidenceValidator = [
 
 const verifyEvidenceValidator = [
   uuidParam('evidenceId'),
-  body('decision').isIn(REVIEWER_DECISIONS).withMessage(`decision must be one of: ${REVIEWER_DECISIONS.join(', ')}`),
+  body('decision')
+    .isIn(['ACCEPT', 'REJECT', ...REVIEWER_DECISIONS])
+    .withMessage(`decision must be one of: ACCEPT, REJECT, ${REVIEWER_DECISIONS.join(', ')}`),
   body('verificationMethod').optional({ nullable: true }).isIn(VERIFICATION_METHODS).withMessage(`verificationMethod must be one of: ${VERIFICATION_METHODS.join(', ')}`),
   body('reviewerNote').optional({ nullable: true }).isString().isLength({ max: 2000 }),
+  body('note').optional({ nullable: true }).isString().isLength({ max: 2000 }),
   handleValidationErrors,
 ];
 
@@ -71,6 +86,7 @@ const resolveAppealValidator = [
 module.exports = {
   createSkillClaimsValidator,
   claimIdValidator,
+  editClaimValidator,
   targetIdProofValidator,
   candidateIdParamValidator,
   submitSkillEvidenceValidator,

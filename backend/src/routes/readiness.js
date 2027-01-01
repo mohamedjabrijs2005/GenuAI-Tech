@@ -3,6 +3,8 @@ const { isRevealed, redactRow, REVEAL_DECISIONS } = require('../config/blindScre
 const express = require('express');
 const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
+const { mutationLimiter } = require('../middleware/rateLimiter');
+const { toStoredDecision, toPublicDecision, MIN_DECISION_REASON_LENGTH } = require('../config/v1Decision');
 
 const router = express.Router();
 router.use(authenticate, requireCompany);
@@ -490,12 +492,15 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
 // SHORTLISTED | REQUEST_MORE_EVIDENCE | REJECTED | INTERVIEW_SCHEDULED | INTERVIEWED | OFFERED | HIRED
 // Audit log generated for all actions.
 // ============================================================
-router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
+router.post('/:vacancyId/candidates/:targetId/decision', mutationLimiter, async (req, res) => {
   try {
     const companyId = req.companyMembership.company_id;
     const userId = req.user?.id;
     const { vacancyId, targetId } = req.params;
-    const { decision, notes } = req.body;
+    const rawDecision = req.body?.decision;
+    const rawReason = req.body?.reason !== undefined && req.body?.reason !== null ? req.body.reason : req.body?.notes;
+    const trimmedReason = String(rawReason || '').trim();
+    const decision = toStoredDecision(rawDecision);
 
     const VALID_DECISIONS = [
       'SHORTLISTED',
@@ -511,12 +516,24 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
 
     if (!VALID_DECISIONS.includes(decision)) {
       return res.status(400).json({
-        error: `Invalid decision. Must be one of: ${VALID_DECISIONS.join(', ')}`
+        error: `Invalid decision. Must be one of: SHORTLISTED, REJECTED, HOLD, ${VALID_DECISIONS.join(', ')}`
       });
     }
 
-    const rejection = validateRejection({ decision, reasons: req.body?.rejectionReasons });
-    if (!rejection.ok) return res.status(400).json({ error: rejection.error });
+    const requiresReason = ['SHORTLISTED', 'REJECTED', 'ON_HOLD'].includes(decision);
+    if (requiresReason && trimmedReason.length < MIN_DECISION_REASON_LENGTH) {
+      return res.status(400).json({
+        error: `Decision reason is required and must be at least ${MIN_DECISION_REASON_LENGTH} characters.`,
+        code: 'REASON_REQUIRED',
+      });
+    }
+    const notes = trimmedReason || null;
+
+    let rejection = { ok: true, reasons: null };
+    if (decision === 'REJECTED' && Array.isArray(req.body?.rejectionReasons) && req.body.rejectionReasons.length > 0) {
+      rejection = validateRejection({ decision, reasons: req.body.rejectionReasons });
+      if (!rejection.ok) return res.status(400).json({ error: rejection.error });
+    }
 
     // Refuse decisions that do not follow the current stage (for example Hire before Offer).
     const cur = await pool.query(
@@ -554,13 +571,13 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
            recruiter_decided_at = NOW(),
            updated_at = NOW()
        WHERE id = $3 AND company_id = $4`,
-      [decision, notes || null, targetId, companyId]
+      [decision, notes, targetId, companyId]
     );
 
     if (decision === 'REJECTED') {
       await pool.query(
         `UPDATE targets SET rejection_reasons = $1::jsonb, rejected_at = NOW() WHERE id = $2 AND company_id = $3`,
-        [JSON.stringify(rejection.reasons), targetId, companyId]
+        [JSON.stringify(rejection.reasons || []), targetId, companyId]
       );
     }
 
@@ -569,11 +586,12 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
       `UPDATE applications
        SET status = $1, recruiter_notes = COALESCE($2, recruiter_notes), updated_at = NOW()
        WHERE candidate_id = $3 AND role_id = $4 AND company_id = $5`,
-      [decision, notes || null, target.candidate_id, vacancyId, companyId]
+      [decision, notes, target.candidate_id, vacancyId, companyId]
     ).catch(() => {});
 
     // Create Audit Log
     const actorName = `${req.user.firstName || req.user.first_name || 'Recruiter'} ${req.user.lastName || req.user.last_name || ''}`.trim();
+    const publicDecision = toPublicDecision(decision);
     await pool.query(
       `INSERT INTO audit_logs (company_id, user_id, actor_name, actor_email, actor_role, action, entity_type, entity_id, old_status, new_status, reason, details)
        VALUES ($1, $2, $3, $4, 'RECRUITER', $5, 'Target', $6, $7, $8, $9, $10)`,
@@ -586,12 +604,14 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
         targetId,
         target.old_status,
         decision,
-        notes || `Recruiter set candidate decision to ${decision}`,
+        notes || `Recruiter set candidate decision to ${publicDecision}`,
         JSON.stringify({
           candidateId: target.candidate_id,
           candidateEmail: target.candidate_email,
           vacancyId,
-          decision,
+          decision: publicDecision,
+          storedDecision: decision,
+          reason: notes,
           timestamp: new Date().toISOString()
         })
       ]
@@ -658,8 +678,10 @@ router.post('/:vacancyId/candidates/:targetId/decision', async (req, res) => {
     return res.json({
       success: true,
       targetId,
-      decision,
-      status: decision,
+      decision: publicDecision,
+      storedDecision: decision,
+      status: publicDecision,
+      reason: notes,
       decidedAt: new Date().toISOString()
     });
   } catch (err) {

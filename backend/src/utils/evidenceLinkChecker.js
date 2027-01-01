@@ -48,8 +48,8 @@ function validateEvidenceUrl(rawUrl) {
   } catch {
     return { valid: false, reason: 'Malformed URL.' };
   }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-    return { valid: false, reason: `Unsupported protocol (${parsed.protocol}). Only http and https are allowed.` };
+  if (parsed.protocol !== 'https:') {
+    return { valid: false, reason: `Unsupported protocol (${parsed.protocol}). Evidence URL must use https://.` };
   }
   if (isPrivateOrLocalHostname(parsed.hostname)) {
     return { valid: false, reason: 'Private, loopback, or internal hostnames are not permitted.' };

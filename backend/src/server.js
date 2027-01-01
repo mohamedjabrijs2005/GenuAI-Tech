@@ -31,9 +31,11 @@ const { router: candidateVacancyRoutes } = require('./routes/candidateVacancies'
 const eventsRoutes = require('./routes/events');
 const realtime = require('./services/realtimeService');
 
+const crypto = require('crypto');
 const { requestLogger } = require('./middleware/requestLogger');
 const { sendSuccess, sendError } = require('./utils/apiResponse');
 const { createCsrfMiddleware } = require('./utils/authCookies');
+const { DEFERRED_ROUTE_PREFIXES, deferredRouteGuard } = require('./config/featureFlags');
 
 const app = express();
 
@@ -84,6 +86,13 @@ app.options(/(.*)/, cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(createCsrfMiddleware(isOriginAllowed));
 app.use(requestLogger);
+
+// ============================================================
+// Feature flag gate: hide deferred v1 routes when FEATURE_V1_ONLY=true
+// ============================================================
+for (const prefix of DEFERRED_ROUTE_PREFIXES) {
+  app.use(prefix, deferredRouteGuard);
+}
 
 // ============================================================
 // Routes
@@ -154,6 +163,19 @@ app.get('/api/health', async (req, res) => {
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
   }
+  const detailToken = (process.env.HEALTH_DETAIL_TOKEN || '').trim();
+  const suppliedToken = String(req.headers['x-health-token'] || '').trim();
+  let showDetails = false;
+  if (detailToken && suppliedToken) {
+    const a = Buffer.from(detailToken, 'utf8');
+    const b = Buffer.from(suppliedToken, 'utf8');
+    showDetails = a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+
+  if (!showDetails) {
+    return res.status(200).json({ status: 'ok', db });
+  }
+
   return res.status(200).json({
     status: 'ok',
     db,

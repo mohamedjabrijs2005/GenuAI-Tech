@@ -20,6 +20,9 @@ interface NavSection {
   items: NavItem[];
 }
 
+const isV1Only = process.env.NEXT_PUBLIC_FEATURE_V1_ONLY === 'true';
+const DEFERRED_COMPANY_HREFS = new Set(['/company/interviews', '/company/reports']);
+
 const NAV: NavSection[] = [
   {
     section: '',
@@ -52,7 +55,10 @@ const NAV: NavSection[] = [
       { label: 'Reports', href: '/company/reports', icon: FileText },
     ],
   },
-];
+].map((group) => ({
+  ...group,
+  items: isV1Only ? group.items.filter((item) => !DEFERRED_COMPANY_HREFS.has(item.href)) : group.items,
+}));
 
 
 

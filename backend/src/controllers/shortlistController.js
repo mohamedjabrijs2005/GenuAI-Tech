@@ -1,4 +1,5 @@
 const shortlistService = require('../services/shortlistService');
+const v1CoverageService = require('../services/v1CoverageService');
 const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 async function getShortlist(req, res) {
@@ -79,8 +80,23 @@ async function updateInterviewStage(req, res) {
   }
 }
 
+async function getCoverage(req, res) {
+  try {
+    const companyId = req.companyMembership.company_id;
+    const data = await v1CoverageService.getVacancyV1Coverage(req.params.vacancyId, companyId);
+    if (!data) {
+      return sendError(res, { statusCode: 404, error: 'Vacancy not found or access denied', code: 'NOT_FOUND' });
+    }
+    return sendSuccess(res, data);
+  } catch (err) {
+    console.error('Coverage endpoint error:', err);
+    return sendError(res, { statusCode: 500, error: 'Failed to load v1 candidate coverage' });
+  }
+}
+
 module.exports = {
   getShortlist,
+  getCoverage,
   overrideRank,
   recordHiringOutcome,
   updateInterviewStage,
