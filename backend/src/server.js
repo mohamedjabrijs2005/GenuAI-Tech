@@ -28,6 +28,7 @@ const { router: shortlistRoutes } = require('./routes/shortlist');
 const { router: skillClaimRoutes, companyRouter: companySkillClaimRoutes } = require('./routes/skillClaims');
 const { router: resumeRoutes } = require('./routes/resumes');
 const { router: candidateVacancyRoutes } = require('./routes/candidateVacancies');
+const { router: publicVacancyRoutes } = require('./routes/publicVacancies');
 const eventsRoutes = require('./routes/events');
 const realtime = require('./services/realtimeService');
 
@@ -122,6 +123,7 @@ app.use('/api/company/skill-claims', companySkillClaimRoutes);
 app.use('/api/candidate/skill-claims', skillClaimRoutes);
 app.use('/api/candidate/resumes', resumeRoutes);
 app.use('/api/candidate/vacancies', candidateVacancyRoutes);
+app.use('/api/public/vacancies', publicVacancyRoutes);
 app.use('/api/events', eventsRoutes);
 
 // Health check

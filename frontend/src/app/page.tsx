@@ -401,6 +401,16 @@ export default function HomePage() {
               >
                 Get Started <ArrowRight size={16} />
               </Link>
+              <Link
+                href="/vacancies"
+                style={{
+                  padding: '14px 28px', borderRadius: 11, color: '#ffffff', fontSize: 15, fontWeight: 700,
+                  textDecoration: 'none', border: '1px solid rgba(255,255,255,0.45)',
+                  display: 'inline-flex', alignItems: 'center', gap: 8,
+                }}
+              >
+                Browse Vacancies
+              </Link>
               <a
                 href="#how-it-works"
                 style={{
@@ -1146,6 +1156,7 @@ export default function HomePage() {
               <li><a href="#for-candidates" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'none' }}>For Candidates</a></li>
               <li><a href="#for-companies" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'none' }}>For Companies</a></li>
               <li><a href="#pricing" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'none' }}>Pricing</a></li>
+              <li><Link href="/vacancies" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'none' }}>Vacancies</Link></li>
             </ul>
           </div>
 
