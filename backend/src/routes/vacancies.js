@@ -314,7 +314,7 @@ router.post(
               validatedReqList.map((r) => r.name || 'Core Requirement'),
               validatedReqList.map((r) => r.description || null),
               validatedReqList.map((r) => r.category || 'Technical'),
-              validatedReqList.map((r) => r.type || r.reqType || (r.isMustHave ? 'Required' : 'Preferred')),
+              validatedReqList.map((r) => (r.isMustHave ? 'Required' : 'Preferred')),
               validatedReqList.map((r) => r.priority || 'High'),
               validatedReqList.map((r) => r.proficiency || 'Intermediate'),
               validatedReqList.map((r) => r.method || 'Official Technical Assessment'),

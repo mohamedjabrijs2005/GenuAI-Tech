@@ -5,6 +5,11 @@ const pool = require('../database/pool');
 const { authenticate, requireCompany } = require('../middleware/auth');
 const { mutationLimiter } = require('../middleware/rateLimiter');
 const { toStoredDecision, toPublicDecision, MIN_DECISION_REASON_LENGTH } = require('../config/v1Decision');
+const {
+  computeV1CoverageFromSnapshot,
+  computeLiveReviewFromSnapshot,
+  collectSnapshotEvidenceIds,
+} = require('../services/v1CoverageService');
 
 const router = express.Router();
 router.use(authenticate, requireCompany);
@@ -372,12 +377,14 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
     const targetRes = await pool.query(
       `SELECT t.id AS target_id, t.candidate_id, t.company_id, t.vacancy_id, t.status AS target_status,
               t.targeted_at, t.last_activity_at, t.recruiter_notes, t.recruiter_decision, t.recruiter_decided_at,
+              t.snapshot_id, t.decision_snapshot_id, s.payload AS snapshot_payload,
               c.first_name, c.last_name, c.email, c.phone, c.location AS candidate_location,
               c.education, c.experience_summary, c.general_skills, c.resume_url, c.github_url, c.portfolio_url, c.linkedin_url,
               tc.coverage_pct, tc.supported_count, tc.limited_count, tc.gap_count, tc.pending_count
        FROM targets t
        JOIN candidates c ON c.id = t.candidate_id
        LEFT JOIN target_coverage tc ON tc.target_id = t.id
+       LEFT JOIN application_snapshots s ON s.id = t.snapshot_id
        WHERE t.id = $1 AND t.vacancy_id = $2 AND t.company_id = $3`,
       [targetId, vacancyId, companyId]
     );
@@ -441,6 +448,7 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
 
     const revealed = isRevealed(targetData.recruiter_decision);
     const redactedTarget = redactRow(targetData, { revealed, idField: 'candidate_id' });
+    delete redactedTarget.snapshot_payload;
     const redactedCandidate = redactRow(
       {
         id: targetData.candidate_id,
@@ -460,6 +468,32 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
       { revealed, idField: 'id' }
     );
 
+    let snapshotSummary = null;
+    let liveSummary = null;
+    let liveReview = null;
+    if (targetData.snapshot_payload) {
+      const snapCov = computeV1CoverageFromSnapshot(targetData.snapshot_payload);
+      snapshotSummary = snapCov.summary;
+      const snapEvIds = new Set(collectSnapshotEvidenceIds(targetData.snapshot_payload));
+      const liveEvMap = new Map();
+      for (const ev of evidenceList) {
+        if (snapEvIds.has(String(ev.id))) {
+          liveEvMap.set(String(ev.id), ev);
+        }
+      }
+      const rawLiveReview = computeLiveReviewFromSnapshot(targetData.snapshot_payload, liveEvMap);
+      const redactedLive = redactRow({ ...rawLiveReview, candidate_id: targetData.candidate_id }, { revealed, idField: 'candidate_id' });
+      liveReview = {
+        verified: redactedLive.verified,
+        pending: redactedLive.pending,
+        gaps: redactedLive.gaps,
+        summary: redactedLive.summary,
+        label: redactedLive.label,
+        reviewed_after_apply: Boolean(redactedLive.reviewed_after_apply),
+      };
+      liveSummary = liveReview.summary;
+    }
+
     return res.json({
       target: redactedTarget,
       vacancy,
@@ -471,6 +505,11 @@ router.get('/:vacancyId/candidates/:targetId', async (req, res) => {
         gap_count: targetData.gap_count || 0,
         pending_count: targetData.pending_count || 0,
       },
+      snapshot_id: targetData.snapshot_id || null,
+      decision_snapshot_id: targetData.decision_snapshot_id || null,
+      snapshot_summary: snapshotSummary,
+      live_summary: liveSummary,
+      live_review: liveReview,
       requirements: requirementsWithStatus,
       evidence: evidenceList,
       assessment: assessRes.rows[0] || null,
@@ -550,8 +589,8 @@ router.post('/:vacancyId/candidates/:targetId/decision', mutationLimiter, async 
 
     // Verify target belongs to this company's vacancy
     const tRes = await pool.query(
-      `SELECT t.id, t.candidate_id, t.status AS old_status, c.email AS candidate_email,
-              cr.title AS vacancy_title, co.name AS company_name
+      `SELECT t.id, t.candidate_id, t.status AS old_status, t.snapshot_id, t.decision_snapshot_id,
+              c.email AS candidate_email, cr.title AS vacancy_title, co.name AS company_name
        FROM targets t
        JOIN candidates c ON c.id = t.candidate_id
        JOIN company_roles cr ON cr.id = t.vacancy_id
@@ -561,17 +600,23 @@ router.post('/:vacancyId/candidates/:targetId/decision', mutationLimiter, async 
     );
     if (tRes.rowCount === 0) return res.status(404).json({ error: 'Target not found or access denied' });
     const target = tRes.rows[0];
+    const decisionSnapshotId = target.decision_snapshot_id || target.snapshot_id || null;
 
     // Update target status and recruiter decision
+    // Note: targets_status_check (migrate_v24) allows 'HOLD' (not 'ON_HOLD'),
+    // while targets.recruiter_decision stores canonical 'ON_HOLD'.
+    // decision_snapshot_id is locked via COALESCE so re-apply cannot overwrite it.
+    const targetStatus = decision === 'ON_HOLD' ? 'HOLD' : decision;
     await pool.query(
       `UPDATE targets
        SET status = $1,
-           recruiter_decision = $1,
-           recruiter_notes = COALESCE($2, recruiter_notes),
+           recruiter_decision = $2,
+           recruiter_notes = COALESCE($3, recruiter_notes),
+           decision_snapshot_id = COALESCE(decision_snapshot_id, $4),
            recruiter_decided_at = NOW(),
            updated_at = NOW()
-       WHERE id = $3 AND company_id = $4`,
-      [decision, notes, targetId, companyId]
+       WHERE id = $5 AND company_id = $6`,
+      [targetStatus, decision, notes, decisionSnapshotId, targetId, companyId]
     );
 
     if (decision === 'REJECTED') {
@@ -611,6 +656,7 @@ router.post('/:vacancyId/candidates/:targetId/decision', mutationLimiter, async 
           vacancyId,
           decision: publicDecision,
           storedDecision: decision,
+          decisionSnapshotId,
           reason: notes,
           timestamp: new Date().toISOString()
         })
@@ -681,6 +727,7 @@ router.post('/:vacancyId/candidates/:targetId/decision', mutationLimiter, async 
       decision: publicDecision,
       storedDecision: decision,
       status: publicDecision,
+      decision_snapshot_id: decisionSnapshotId,
       reason: notes,
       decidedAt: new Date().toISOString()
     });

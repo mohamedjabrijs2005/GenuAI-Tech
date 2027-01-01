@@ -2249,16 +2249,15 @@ router.post('/targets/:targetId/evidence', authenticate, requireCandidate, mutat
     const warnings = Array.isArray(linkCheck?.signals)
       ? linkCheck.signals.filter((s) => s && (s.severity === 'warning' || s.severity === 'review')).map((s) => s.message || s.code)
       : [];
-    const signals = {
-      ...evaluateEvidenceSignals({
-        evidenceType,
-        title,
-        description,
-        externalUrl,
-        fileUrl,
-      }),
-      linkWarnings: warnings,
-    };
+    const baseSignals = evaluateEvidenceSignals({
+      evidenceType,
+      title,
+      description,
+      externalUrl,
+      fileUrl,
+    });
+    const linkSignals = Array.isArray(linkCheck?.signals) ? linkCheck.signals : [];
+    const signals = [...(Array.isArray(baseSignals) ? baseSignals : []), ...linkSignals];
 
     const insertRes = await client.query(
       `INSERT INTO evidence

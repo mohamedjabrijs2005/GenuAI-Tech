@@ -21,6 +21,15 @@ interface CoverageSkill {
   hasEvidence: boolean;
 }
 
+interface LiveReview {
+  verified: number;
+  pending: number;
+  gaps: number;
+  summary: string;
+  label: string;
+  reviewed_after_apply: boolean;
+}
+
 interface CoverageCandidate {
   targetId: string;
   candidateId: string;
@@ -40,6 +49,7 @@ interface CoverageCandidate {
   gapsCount: number;
   summary: string;
   skills: CoverageSkill[];
+  live_review?: LiveReview;
 }
 
 function isSafeHttpsUrl(raw?: string | null): boolean {
@@ -235,6 +245,38 @@ export function V1CoverageTable({ vacancyId }: { vacancyId: string }) {
                       </td>
                       <td style={{ padding: '12px' }}>
                         <div style={{ fontWeight: 700, color: '#854d0e' }}>{c.summary}</div>
+                        <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+                          Apply-time snapshot (used for ordering)
+                        </div>
+                        {c.live_review?.reviewed_after_apply && (
+                          <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                  fontSize: 11,
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: 999,
+                                  background: '#eff6ff',
+                                  color: '#1d4ed8',
+                                  border: '1px solid #bfdbfe',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                {c.live_review.label || 'Reviewed after apply'}
+                              </span>
+                              <span style={{ fontSize: 12, fontWeight: 600, color: '#1e3a8a' }}>
+                                {c.live_review.summary}
+                              </span>
+                            </div>
+                            <span style={{ fontSize: 11, color: '#64748b' }}>
+                              Informational only — not used for decision
+                            </span>
+                          </div>
+                        )}
                       </td>
                       <td style={{ padding: '12px' }}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

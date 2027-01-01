@@ -43,3 +43,7 @@ services:
         sync: false
       - key: ALLOW_DEVELOPMENT_SEED
         value: "false"
+      - key: FEATURE_V1_ONLY
+        value: "true"
+      - key: HEALTH_DETAIL_TOKEN
+        sync: false

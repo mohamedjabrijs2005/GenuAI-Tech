@@ -377,7 +377,7 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
     await client.query('BEGIN');
 
     const tRes = await client.query(
-      `SELECT t.id, t.candidate_id, t.company_id, t.status AS old_status
+      `SELECT t.id, t.candidate_id, t.company_id, t.status AS old_status, t.snapshot_id, t.decision_snapshot_id
        FROM targets t
        WHERE t.id = $1 AND t.vacancy_id = $2 AND t.company_id = $3 FOR UPDATE`,
       [targetId, vacancyId, companyId]
@@ -389,6 +389,7 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       throw err;
     }
     const target = tRes.rows[0];
+    const decisionSnapshotId = target.decision_snapshot_id || target.snapshot_id || null;
 
     const appRes = await client.query(
       `SELECT id FROM applications
@@ -400,10 +401,10 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
 
     const insRes = await client.query(
       `INSERT INTO hiring_outcomes
-         (application_id, target_id, vacancy_id, company_id, candidate_id, decision, reason_code, notes, decided_by, decided_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+         (application_id, target_id, vacancy_id, company_id, candidate_id, decision, reason_code, notes, decision_snapshot_id, decided_by, decided_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
        RETURNING *`,
-      [applicationId, targetId, vacancyId, companyId, target.candidate_id, normalized, reasonCode, effectiveNotes, user.id]
+      [applicationId, targetId, vacancyId, companyId, target.candidate_id, normalized, reasonCode, effectiveNotes, decisionSnapshotId, user.id]
     );
 
     const mappedRecruiterDecision = OUTCOME_TO_TARGET_DECISION[normalized];
@@ -411,10 +412,11 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       `UPDATE targets
        SET recruiter_decision = $1,
            recruiter_notes = COALESCE($2, recruiter_notes),
+           decision_snapshot_id = COALESCE(decision_snapshot_id, $3),
            recruiter_decided_at = NOW(),
            updated_at = NOW()
-       WHERE id = $3`,
-      [mappedRecruiterDecision, effectiveNotes, targetId]
+       WHERE id = $4`,
+      [mappedRecruiterDecision, effectiveNotes, decisionSnapshotId, targetId]
     );
 
     if (applicationId) {
@@ -436,7 +438,15 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
       oldStatus: target.old_status,
       newStatus: mappedRecruiterDecision,
       reason: effectiveNotes,
-      details: { vacancyId, applicationId, decision: toPublicDecision(mappedRecruiterDecision), storedDecision: mappedRecruiterDecision, reasonCode, reason: effectiveNotes },
+      details: {
+        vacancyId,
+        applicationId,
+        decision: toPublicDecision(mappedRecruiterDecision),
+        storedDecision: mappedRecruiterDecision,
+        decisionSnapshotId,
+        reasonCode,
+        reason: effectiveNotes,
+      },
     });
 
     await createCandidateNotification(client, {
@@ -458,6 +468,7 @@ async function recordHiringOutcome(vacancyId, targetId, companyId, user, { decis
     return {
       ...insRes.rows[0],
       publicDecision: toPublicDecision(mappedRecruiterDecision),
+      decision_snapshot_id: decisionSnapshotId,
     };
   } catch (err) {
     try { await client.query('ROLLBACK'); } catch (_) { }

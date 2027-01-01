@@ -174,8 +174,11 @@ async function createRequirement(req, res) {
       resolvedMappingStatus = 'mapped';
     }
 
-    const normalizedReqType = reqType || req.body.type || (importance ? (importance.toUpperCase() === 'REQUIRED' ? 'Required' : 'Preferred') : 'Required');
-    const normalizedImportance = importance || (normalizedReqType ? normalizedReqType.toUpperCase() : 'REQUIRED');
+    const rawReqType = String(reqType || req.body.type || importance || 'Required').trim().toUpperCase();
+    const normalizedReqType = (rawReqType.includes('PREF') || rawReqType.includes('OPT') || rawReqType.includes('NICE') || rawReqType.includes('GOOD'))
+      ? 'Preferred'
+      : 'Required';
+    const normalizedImportance = importance || normalizedReqType.toUpperCase();
     const normalizedType = requirementType || (category ? category.toUpperCase() : 'SKILL');
     const finalEvalMethod = evalMethod || req.body.method || 'Official Technical Assessment';
     const normalizedEvalMethods = evaluationMethods || [finalEvalMethod || 'ASSESSMENT'];
@@ -288,7 +291,10 @@ async function updateRequirement(req, res) {
       }
     }
 
-    const nextReqType = reqType || type || null;
+    const rawNextReqType = reqType || type || null;
+    const nextReqType = rawNextReqType
+      ? (/(PREF|OPT|NICE|GOOD)/i.test(String(rawNextReqType)) ? 'Preferred' : 'Required')
+      : null;
     const nextImportance = importance || (nextReqType ? nextReqType.toUpperCase() : null);
     const nextEval = evalMethod || method || null;
 

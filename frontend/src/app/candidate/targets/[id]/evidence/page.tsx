@@ -63,6 +63,14 @@ export default function TargetEvidencePage() {
     if (!form.title.trim() || !form.url.trim() || !form.description.trim()) {
       return toast.error('Title, URL, and explanation are required');
     }
+    try {
+      const parsed = new URL(form.url.trim());
+      if (parsed.protocol !== 'https:') {
+        return toast.error('Evidence URL must start with https://');
+      }
+    } catch {
+      return toast.error('Please enter a valid https:// URL');
+    }
     setSubmitting(true);
     try {
       await api.post(`/candidate-portal/targets/${targetId}/evidence`, {

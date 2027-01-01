@@ -40,6 +40,7 @@ const REQUIRED_TABLES = [
   'skills',
   'skill_aliases',
   'skill_verification_appeals',
+  'application_snapshots',
   'schema_migrations'
 ];
 
@@ -66,7 +67,10 @@ const REQUIRED_COLUMNS = [
   { table: 'evidence', column: 'proof_dimension' },
   { table: 'evidence', column: 'visibility' },
   { table: 'target_skill_proof', column: 'assessment_attempt_id' },
-  { table: 'target_skill_proof', column: 'project_ownership_status' }
+  { table: 'target_skill_proof', column: 'project_ownership_status' },
+  { table: 'targets', column: 'snapshot_id' },
+  { table: 'targets', column: 'decision_snapshot_id' },
+  { table: 'hiring_outcomes', column: 'decision_snapshot_id' }
 ];
 
 async function verifySchema() {
