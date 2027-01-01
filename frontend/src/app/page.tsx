@@ -29,7 +29,7 @@ export default function HomePage() {
     { num: '03', title: 'Target', desc: 'Candidates select a specific published vacancy to create an isolated Target.' },
     { num: '04', title: 'Evidence', desc: 'Candidates submit projects, work samples, and portfolio items against requirements.' },
     { num: '05', title: 'Review', desc: 'Recruiters evaluate evidence coverage with role-specific rubrics.' },
-    { num: '06', title: 'Decision', desc: 'Recruiters record hiring outcomes. Zero automated AI rejections.' },
+    { num: '06', title: 'Decision', desc: 'Recruiters record hiring outcomes. No automatic AI rejections.' },
   ];
 
   const FAQS = [
@@ -155,7 +155,7 @@ export default function HomePage() {
               marginTop: 2,
               transition: 'color 0.3s',
             }}>
-              Recruitment Intelligence
+              AI-Assisted Recruitment
             </span>
           </Link>
 
@@ -342,7 +342,7 @@ export default function HomePage() {
               boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
             }}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#4ade80', display: 'inline-block' }} />
-              Requirement-Centered Recruitment Intelligence · Live
+              Requirement-Centered Recruitment · Live
             </div>
 
             {/* Headline */}
@@ -355,13 +355,13 @@ export default function HomePage() {
               margin: '0 0 22px',
               textShadow: '0 3px 24px rgba(0,0,0,0.3)',
             }}>
-              Prepare for the role.<br />
+              AI-assisted recruitment<br />
               <span style={{
                 background: '#f8fafc',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}>
-                Show relevant evidence.
+                with role-specific evidence.
               </span>
             </h1>
 
@@ -463,7 +463,7 @@ export default function HomePage() {
               { icon: <CheckCircle2 size={16} color="#059669" />, text: 'Verified company & vacancy listings' },
               { icon: <FileCheck size={16} color="#0f766e" />, text: 'Requirement-linked evidence verification' },
               { icon: <Lock size={16} color="#0284c7" />, text: 'Strict company-by-company data separation' },
-              { icon: <UserCheck size={16} color="#334155" />, text: 'Zero automated AI rejections' },
+              { icon: <UserCheck size={16} color="#334155" />, text: 'No automatic AI rejections' },
               { icon: <FileText size={16} color="#64748b" />, text: 'Auditable hiring workflow history' },
             ].map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -783,12 +783,15 @@ export default function HomePage() {
                 <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
                   Evidence Review Queue
                 </div>
+                <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 10, fontStyle: 'italic' }}>
+                  Illustrative example. Names and IDs are placeholders.
+                </div>
 
                 {/* Queue Items */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
                   {[
-                    { name: 'Alex M.', role: 'Target #8492', status: 'All Evidence Verified', action: 'Schedule Interview', pillBg: '#ecfdf5', pillColor: '#065f46' },
-                    { name: 'Jordan L.', role: 'Target #8487', status: '2/3 Requirements Met', action: 'Request Work Sample', pillBg: '#f8fafc', pillColor: '#92400e' },
+                    { name: 'Candidate A', role: 'Target #8492', status: 'All Evidence Verified', action: 'Schedule Interview', pillBg: '#ecfdf5', pillColor: '#065f46' },
+                    { name: 'Candidate B', role: 'Target #8487', status: '2/3 Requirements Met', action: 'Request Work Sample', pillBg: '#f8fafc', pillColor: '#92400e' },
                   ].map((cand, idx) => (
                     <div
                       key={idx}
@@ -835,7 +838,7 @@ export default function HomePage() {
                 }}>
                   <UserCheck size={14} color="#059669" />
                   <span style={{ fontSize: 11.5, color: '#065f46', fontWeight: 600 }}>
-                    100% Human Hiring Authority · Zero Automated AI Disqualification
+                    100% Human Hiring Authority · No Automated AI Disqualification
                   </span>
                 </div>
               </div>
@@ -1127,7 +1130,7 @@ export default function HomePage() {
               GenuAI Technologies
             </span>
             <span style={{ fontSize: 10, color: 'rgba(15,118,110,0.8)', fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginBottom: 14 }}>
-              Recruitment Intelligence
+              AI-Assisted Recruitment
             </span>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, margin: 0 }}>
               Requirement-centered recruitment platform connecting verified vacancies with candidate evidence and human decisions.
@@ -1186,7 +1189,7 @@ export default function HomePage() {
           color: 'rgba(255,255,255,0.45)',
         }}>
           <span>© {new Date().getFullYear()} GenuAI Technologies. All rights reserved.</span>
-          <span>Requirement-Centered Recruitment Intelligence</span>
+          <span>Requirement-Centered Recruitment</span>
         </div>
       </footer>
 
