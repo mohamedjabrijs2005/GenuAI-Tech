@@ -782,21 +782,7 @@ router.post('/:id/publish', requireApprovedCompany, requireRole('COMPANY_OWNER')
       );
     }
 
-    await client.query(
-      `INSERT INTO audit_logs (company_id, actor_user_id, actor_role, action, entity_type, entity_id, old_status, new_status, metadata, old_value, new_value, ip_address)
-       VALUES ($1, $2, $3, 'VACANCY_PUBLISHED', 'Vacancy', $4, $5, 'PUBLISHED', $6, $7, $8, $9)`,
-      [
-        companyId,
-        req.user.id,
-        req.user.role || 'COMPANY_OWNER',
-        id,
-        vacancy.status,
-        JSON.stringify({ title: vacancy.title }),
-        JSON.stringify({ status: vacancy.status }),
-        JSON.stringify({ status: 'PUBLISHED' }),
-        req.ip || null,
-      ]
-    );
+    await logAudit(client, { companyId, user: req.user, actorRole: req.user.role || 'COMPANY_OWNER', action: 'VACANCY_PUBLISHED', entityType: 'Vacancy', entityId: id, newStatus: 'PUBLISHED', ipAddress: req.ip || null });
 
     await client.query('COMMIT');
 
@@ -892,11 +878,7 @@ router.post('/:id/close', requireRole('COMPANY_OWNER'), async (req, res) => {
       return res.status(400).json({ error: 'Vacancy not found or cannot be closed from current status' });
     }
 
-    await pool.query(
-      `INSERT INTO audit_logs (company_id, actor_user_id, actor_role, action, entity_type, entity_id, old_status, new_status, ip_address)
-       VALUES ($1, $2, $3, 'VACANCY_CLOSED', 'Vacancy', $4, 'ACTIVE', 'CLOSED', $5)`,
-      [companyId, req.user.id, req.user.role, id, req.ip || null]
-    );
+    await logAudit(pool, { companyId, user: req.user, actorRole: req.user.role, action: 'VACANCY_CLOSED', entityType: 'Vacancy', entityId: id, newStatus: 'CLOSED', ipAddress: req.ip || null });
 
     return res.json({ vacancy: result.rows[0], message: 'Vacancy closed' });
   } catch (err) {
