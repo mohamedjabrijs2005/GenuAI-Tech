@@ -111,6 +111,7 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
   const workHistory = [];
   const education = [];
   let inExperienceSection = false;
+  let currentEntry = null; // only the entry being read inside the Experience section can take wrapped lines
   const dateRangePattern = /(19|20)\d{2}\s*[-–—to]+\s*((19|20)\d{2}|present|current)/i;
 
   for (let i = 0; i < lines.length; i++) {
@@ -121,6 +122,7 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
     }
     if (/^(education|skills|certifications|projects|summary|languages)\b/i.test(line) && line.length < 40) {
       inExperienceSection = false;
+      currentEntry = null;
       continue;
     }
 
@@ -135,12 +137,12 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
     }
 
     // PDF line wraps: a line that starts lowercase continues the previous entry.
-    const last = workHistory[workHistory.length - 1];
-    if (last && /^[a-z]/.test(line) && !dateRangePattern.test(line)) {
-      last.raw = `${last.raw} ${line}`;
-      last.title = `${last.title} ${line}`;
+    if (currentEntry && inExperienceSection && /^[a-z]/.test(line) && !dateRangePattern.test(line) && line.length <= 160) {
+      currentEntry.raw = `${currentEntry.raw} ${line}`;
+      currentEntry.title = `${currentEntry.title} ${line}`;
       continue;
     }
+    currentEntry = null;
 
     if (dateRangePattern.test(line) || (inExperienceSection && line.length >= 10 && line.length <= 160)) {
       const periodMatch = line.match(dateRangePattern);
@@ -149,6 +151,7 @@ function parseResumeText(rawText, knownSkills = getCachedSkills().map((s) => s.d
         period: periodMatch ? periodMatch[0] : null,
         raw: line,
       });
+      currentEntry = workHistory[workHistory.length - 1];
       if (workHistory.length >= 12) break;
     }
   }
