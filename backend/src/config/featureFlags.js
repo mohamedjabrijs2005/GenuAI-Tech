@@ -20,12 +20,12 @@ const DEFERRED_ROUTE_PREFIXES = Object.freeze([
 
 // Routes that stay available in v1 even though their parent prefix is deferred.
 // The audit trail is part of the compliance promise, so it is kept on.
-const V1_ALLOWED_PATHS = Object.freeze(['/api/reports/audit']);
+const V1_ALLOWED_PATHS = Object.freeze(['/api/reports/audit', '/api/reports/notifications']);
 
 function deferredRouteGuard(req, res, next) {
   if (!isV1Only()) return next();
   const fullPath = String(req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '');
-  if (V1_ALLOWED_PATHS.includes(fullPath)) return next();
+  if (V1_ALLOWED_PATHS.some((a) => fullPath === a || fullPath.startsWith(a + '/'))) return next();
   return res.status(404).json({
     error: 'This feature is not enabled in v1.',
     code: 'FEATURE_DEFERRED',
