@@ -80,7 +80,7 @@ export default async function VacancyDetailPage({ params }: Props) {
 
         <section style={{ marginTop: 32, padding: 22, borderRadius: 14, background: '#ffffff', border: '1px solid #e7e5e4' }}>
           <p style={{ margin: 0, color: '#334155', lineHeight: 1.6 }}>
-            Apply through GenuAI by submitting evidence for each requirement. Hiring decisions are made by people, not by automated AI rejection.
+            Apply through GenuAI by submitting evidence for each requirement. Hiring decisions are made by people. AI output supports review and does not decide on its own.
           </p>
           <Link
             href="/login?mode=register&role=candidate"

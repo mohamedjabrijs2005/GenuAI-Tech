@@ -29,7 +29,7 @@ export default function HomePage() {
     { num: '03', title: 'Target', desc: 'Candidates select a specific published vacancy to create an isolated Target.' },
     { num: '04', title: 'Evidence', desc: 'Candidates submit projects, work samples, and portfolio items against requirements.' },
     { num: '05', title: 'Review', desc: 'Recruiters evaluate evidence coverage with role-specific rubrics.' },
-    { num: '06', title: 'Decision', desc: 'Recruiters record hiring outcomes. No automatic AI rejections.' },
+    { num: '06', title: 'Decision', desc: 'Recruiters record hiring outcomes. Every hiring decision is made by a person.' },
   ];
 
   const FAQS = [
@@ -471,7 +471,7 @@ export default function HomePage() {
               { icon: <CheckCircle2 size={16} color="#a16207" />, text: 'Verified company & vacancy listings' },
               { icon: <FileCheck size={16} color="#b8860b" />, text: 'Requirement-linked evidence verification' },
               { icon: <Lock size={16} color="#0284c7" />, text: 'Strict company-by-company data separation' },
-              { icon: <UserCheck size={16} color="#334155" />, text: 'No automatic AI rejections' },
+              { icon: <UserCheck size={16} color="#334155" />, text: 'Every hiring decision is made by a person' },
               { icon: <FileText size={16} color="#64748b" />, text: 'Auditable hiring workflow history' },
             ].map((item, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -845,7 +845,7 @@ export default function HomePage() {
                 }}>
                   <UserCheck size={14} color="#a16207" />
                   <span style={{ fontSize: 11.5, color: '#78350f', fontWeight: 600 }}>
-                    100% Human Hiring Authority · No Automated AI Disqualification
+                    100% Human Hiring Authority · AI is decision support only
                   </span>
                 </div>
               </div>
