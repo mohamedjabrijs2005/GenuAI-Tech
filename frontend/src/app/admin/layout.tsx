@@ -6,6 +6,7 @@ import { AdminShell } from '@/components/admin/AdminShell';
 export const metadata: Metadata = {
   title: 'GenuAI Technologies — Platform Governance & Trust Console',
   description: 'Enterprise console for GenuAI platform verification, integrity, and governance',
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
