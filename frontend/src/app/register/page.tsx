@@ -188,7 +188,6 @@ export default function RegisterAccountSelectPage() {
                   fontSize: 14,
                   fontWeight: 800,
                   textDecoration: 'none',
-                  boxShadow: '0 2px 8px rgba(184, 134, 11, 0.25)',
                 }}
               >
                 <span>Join as Candidate</span>

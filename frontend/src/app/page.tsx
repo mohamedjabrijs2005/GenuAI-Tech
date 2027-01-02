@@ -220,7 +220,6 @@ export default function HomePage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                boxShadow: '0 2px 10px rgba(148,106,10,0.35)',
               }}
             >
               Get Started <ArrowRight size={13} />
@@ -575,7 +574,6 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 3px 14px rgba(184, 134, 11, 0.28)',
                 }}
               >
                 Candidate Workspace <ArrowRight size={15} />
@@ -889,7 +887,6 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 3px 14px rgba(184, 134, 11, 0.28)',
                 }}
               >
                 Company Workspace <ArrowRight size={15} />
@@ -1095,7 +1092,6 @@ export default function HomePage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  boxShadow: '0 4px 18px rgba(184, 134, 11, 0.4)',
                 }}
               >
                 Join as Candidate <ArrowRight size={15} />
