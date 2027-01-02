@@ -165,7 +165,7 @@ export default function RegisterAccountSelectPage() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
                     <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />
-                    <span>Zero automated AI rejection decisions</span>
+                    <span>Every hiring decision is made by a person</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#334155' }}>
                     <CheckCircle2 size={16} style={{ color: '#b8860b', flexShrink: 0, marginTop: 2 }} />

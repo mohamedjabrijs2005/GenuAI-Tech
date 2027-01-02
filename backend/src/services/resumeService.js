@@ -229,6 +229,18 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       throw err;
     }
 
+    // Block re-uploading the same file to the same candidate (prevents duplicate resume rows)
+    const sameOwner = await client.query(
+      `SELECT id FROM public.resumes WHERE file_sha256 = $1 AND candidate_id = $2 LIMIT 1`,
+      [fileSha256, candidateId]
+    );
+    if (sameOwner.rowCount > 0) {
+      const err = new Error('This resume is already on your profile. Upload a different file to replace it.');
+      err.statusCode = 409;
+      err.code = 'RESUME_DUPLICATE';
+      throw err;
+    }
+
     // Mark prior resumes non-primary for this candidate
     await client.query(`UPDATE resumes SET is_primary = FALSE WHERE candidate_id = $1`, [candidateId]);
 
