@@ -141,7 +141,7 @@ export default function ReportsPage() {
       </div>
 
       {/* KPI STATS */}
-      <div className="stats-grid" style={{ marginBottom: 24 }}>
+      <div className="stats-grid" style={{ marginBottom: 24, display: loadError === 'deferred' ? 'none' : undefined }}>
         <div className="stat-card stat-card-gold">
           <div className="stat-icon stat-icon-gold"><Briefcase size={20} /></div>
           <div className="stat-label">Total Vacancies</div>
