@@ -2886,3 +2886,11 @@ input[type="password"]::-ms-clear {
 }
 
 
+
+
+/* Accessibility: keyboard users must always see where focus is.
+   Some components remove the default outline; this restores a visible ring for keyboard focus only. */
+:focus-visible {
+  outline: 2px solid #946a0a;
+  outline-offset: 2px;
+}
