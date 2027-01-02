@@ -37,7 +37,7 @@ export default function ContactPage() {
         <div className="card" style={{ padding: '36px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
             <Mail size={24} style={{ color: 'var(--primary)' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)',  letterSpacing: '0' }}>
               GenuAI Technologies
             </span>
           </div>
@@ -123,7 +123,7 @@ export default function ContactPage() {
                 style={{
                   padding: '12px 24px',
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+                  background: '#946a0a',
                   color: '#ffffff',
                   fontSize: 14,
                   fontWeight: 800,

@@ -28,7 +28,7 @@ export default function RegisterAccountSelectPage() {
             <div className="sidebar-logo-text gold-gradient-text" style={{ fontSize: 19, fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.3px' }}>
               GenuAI Technologies
             </div>
-            <span style={{ fontSize: 10, color: '#b8860b', fontWeight: 700, letterSpacing: '0.6px', textTransform: 'uppercase', display: 'block', marginTop: 2 }}>
+            <span style={{ fontSize: 10, color: '#b8860b', fontWeight: 700, letterSpacing: '0',  display: 'block', marginTop: 2 }}>
               Recruitment Intelligence
             </span>
           </div>
@@ -140,7 +140,7 @@ export default function RegisterAccountSelectPage() {
                   <span style={{
                     fontSize: 11,
                     fontWeight: 700,
-                    textTransform: 'uppercase',
+                    
                     letterSpacing: '0.5px',
                     color: '#334155',
                     background: '#f1f5f9',
@@ -183,7 +183,7 @@ export default function RegisterAccountSelectPage() {
                   gap: 8,
                   padding: '12px 20px',
                   borderRadius: 10,
-                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+                  background: '#946a0a',
                   color: '#ffffff',
                   fontSize: 14,
                   fontWeight: 800,
@@ -225,7 +225,7 @@ export default function RegisterAccountSelectPage() {
                   <span style={{
                     fontSize: 11,
                     fontWeight: 700,
-                    textTransform: 'uppercase',
+                    
                     letterSpacing: '0.5px',
                     color: '#0f172a',
                     background: '#f1f5f9',
