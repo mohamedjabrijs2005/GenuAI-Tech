@@ -232,16 +232,37 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
       throw err;
     }
 
-    // Block re-uploading the same file to the same candidate (prevents duplicate resume rows)
+    // Same file already stored for this candidate: make that copy current instead of
+    // creating a duplicate row or failing. Nothing is re-parsed or re-stored.
     const sameOwner = await client.query(
-      `SELECT id FROM public.resumes WHERE file_sha256 = $1 AND candidate_id = $2 LIMIT 1`,
+      `SELECT id, candidate_id, file_name, mime_type, file_size_bytes, is_primary, uploaded_at
+         FROM public.resumes WHERE file_sha256 = $1 AND candidate_id = $2
+        ORDER BY uploaded_at DESC LIMIT 1`,
       [fileSha256, candidateId]
     );
     if (sameOwner.rowCount > 0) {
-      const err = new Error('This resume is already on your profile. Upload a different file to replace it.');
-      err.statusCode = 409;
-      err.code = 'RESUME_DUPLICATE';
-      throw err;
+      const existing = sameOwner.rows[0];
+      await client.query(
+        `UPDATE resumes SET is_primary = (id = $2) WHERE candidate_id = $1`,
+        [candidateId, existing.id]
+      );
+      const parsed = await client.query(
+        `SELECT id, resume_id, candidate_id, parser_source, extracted_skills, extracted_experience,
+                extracted_education, confirmed_by_candidate, created_at
+           FROM public.parsed_resumes WHERE resume_id = $1 ORDER BY created_at DESC LIMIT 1`,
+        [existing.id]
+      );
+      await client.query('COMMIT');
+      return {
+        resume: {
+          ...existing,
+          is_primary: true,
+          downloadUrl: `/api/candidate/resumes/${existing.id}/download`,
+        },
+        parsedResume: parsed.rows[0] || null,
+        skillClaims: [],
+        alreadyOnProfile: true,
+      };
     }
 
     // Mark prior resumes non-primary for this candidate
