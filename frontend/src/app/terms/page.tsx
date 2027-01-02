@@ -29,7 +29,7 @@ export default function PublicTermsPage() {
         <div className="card" style={{ padding: '36px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
             <FileText size={24} style={{ color: 'var(--primary)' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>
               GenuAI Technologies
             </span>
           </div>

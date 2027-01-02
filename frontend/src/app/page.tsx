@@ -341,7 +341,7 @@ export default function HomePage() {
               boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
             }}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#d4af37', display: 'inline-block' }} />
-              Requirement-Centered Recruitment · Live
+              Recruitment for verified roles
             </div>
 
             {/* Headline */}
@@ -442,11 +442,11 @@ export default function HomePage() {
               fontWeight: 600,
               textShadow: '0 1px 4px rgba(0,0,0,0.3)',
             }}>
-              <span>✓ Human-led hiring decisions</span>
+              <span>Human-led hiring decisions</span>
               <span style={{ opacity: 0.4 }}>|</span>
-              <span>✓ Target-specific privacy isolation</span>
+              <span>Target-specific privacy isolation</span>
               <span style={{ opacity: 0.4 }}>|</span>
-              <span>✓ Requirement-linked evidence verification</span>
+              <span>Requirement-linked evidence verification</span>
             </div>
           </div>
         </section>
@@ -602,7 +602,7 @@ export default function HomePage() {
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b45309', opacity: 0.8 }} />
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b8860b', opacity: 0.8 }} />
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8 }}>
-                    Candidate Workspace · Target Review
+                    Candidate workspace, target review
                   </span>
                 </div>
                 <span style={{
@@ -684,7 +684,7 @@ export default function HomePage() {
                         background: item.bg,
                         color: item.color,
                       }}>
-                        ✓ {item.status}
+                        {item.status}
                       </span>
                     </div>
                   ))}
@@ -703,7 +703,7 @@ export default function HomePage() {
                 }}>
                   <Lock size={14} color="#b8860b" />
                   <span style={{ fontSize: 11.5, color: '#334155', fontWeight: 600 }}>
-                    Isolated to Your Company · Private from other employers
+                    Private to your company
                   </span>
                 </div>
               </div>
@@ -744,7 +744,7 @@ export default function HomePage() {
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b45309', opacity: 0.8 }} />
                   <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#b8860b', opacity: 0.8 }} />
                   <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8 }}>
-                    Recruiter Decision Portal · Your Company
+                    Recruiter decision portal
                   </span>
                 </div>
                 <span style={{
@@ -756,7 +756,7 @@ export default function HomePage() {
                   color: '#1e40af',
                   border: '1px solid #bfdbfe',
                 }}>
-                  Rubric v2.1 Live
+                  Rubric v2.1
                 </span>
               </div>
 
@@ -772,7 +772,7 @@ export default function HomePage() {
                 }}>
                   <div>
                     <div style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>Backend Developer (Senior)</div>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Engineering Dept · 8 Active Evidence Packages</div>
+                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Engineering, 8 active evidence packages</div>
                   </div>
                   <span style={{
                     fontSize: 11,
@@ -815,7 +815,7 @@ export default function HomePage() {
                       <div>
                         <div style={{ fontSize: 13, fontWeight: 800, color: '#0f172a' }}>{cand.name}</div>
                         <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                          {cand.role} · <span style={{ color: cand.pillColor, fontWeight: 700 }}>{cand.status}</span>
+                          {cand.role}, <span style={{ color: cand.pillColor, fontWeight: 700 }}>{cand.status}</span>
                         </div>
                       </div>
                       <span style={{
@@ -845,7 +845,7 @@ export default function HomePage() {
                 }}>
                   <UserCheck size={14} color="#a16207" />
                   <span style={{ fontSize: 11.5, color: '#78350f', fontWeight: 600 }}>
-                    100% Human Hiring Authority · AI is decision support only
+                    Hiring decisions stay with people. AI supports review only.
                   </span>
                 </div>
               </div>

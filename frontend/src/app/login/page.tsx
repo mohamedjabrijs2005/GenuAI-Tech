@@ -918,7 +918,7 @@ export default function AuthPage() {
                   cursor: 'pointer',
                 }}
               >
-                {forgotSent ? '✓ Reset Link Sent!' : 'Send Reset Link'}
+                {forgotSent ? 'Reset link sent' : 'Send reset link'}
               </button>
             </form>
           </div>
