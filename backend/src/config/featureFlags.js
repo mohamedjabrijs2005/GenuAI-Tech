@@ -18,8 +18,14 @@ const DEFERRED_ROUTE_PREFIXES = Object.freeze([
   '/api/candidate-portal/public-passport',
 ]);
 
+// Routes that stay available in v1 even though their parent prefix is deferred.
+// The audit trail is part of the compliance promise, so it is kept on.
+const V1_ALLOWED_PATHS = Object.freeze(['/api/reports/audit']);
+
 function deferredRouteGuard(req, res, next) {
   if (!isV1Only()) return next();
+  const fullPath = String(req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '');
+  if (V1_ALLOWED_PATHS.includes(fullPath)) return next();
   return res.status(404).json({
     error: 'This feature is not enabled in v1.',
     code: 'FEATURE_DEFERRED',
@@ -28,6 +34,7 @@ function deferredRouteGuard(req, res, next) {
 
 module.exports = {
   isV1Only,
+  V1_ALLOWED_PATHS,
   DEFERRED_ROUTE_PREFIXES,
   deferredRouteGuard,
 };

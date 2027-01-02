@@ -54,13 +54,21 @@ export default function ReportsPage() {
   const [dateRange, setDateRange] = useState('30d');
   const [isLoading, setIsLoading] = useState(false);
 
+  const [loadError, setLoadError] = useState<'deferred' | 'failed' | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     setIsLoading(true);
+    setLoadError(null);
     api.get('/reports/overview')
       .then(r => { if (r.data) setOverview(r.data); })
-      .catch(() => {}) // fallback to empty
+      .catch((err: any) => {
+        // Never show zeros for a failed request: a disabled feature and an empty company look different.
+        const code = err?.response?.data?.code;
+        setLoadError(code === 'FEATURE_DEFERRED' ? 'deferred' : 'failed');
+      })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [reloadKey]);
 
   const { vacancies: vs, pipeline: pl, evidence: ev, integrity: ig } = overview;
 
@@ -88,6 +96,8 @@ export default function ReportsPage() {
           <div>
             <h1 className="page-title">Reports & Analytics</h1>
             <p className="page-subtitle">Evidence-based recruitment insights across all vacancies and candidate pipelines.</p>
+      {loadError === 'deferred' && (<div style={{ marginTop: 14, padding: 14, borderRadius: 10, background: '#fffbeb', color: '#92400e', fontSize: 14 }}>Reports are not enabled in this version. Figures shown here are not available yet.</div>)}
+      {loadError === 'failed' && (<div style={{ marginTop: 14, padding: 14, borderRadius: 10, background: '#fef2f2', color: '#991b1b', fontSize: 14 }}>Could not load reports. <button type="button" onClick={() => setReloadKey(k => k + 1)} style={{ marginLeft: 8, background: 'none', border: 'none', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Try again</button></div>)}
           </div>
           <div className="flex gap-2">
             <select
