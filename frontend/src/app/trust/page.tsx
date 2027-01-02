@@ -29,7 +29,7 @@ export default function TrustPage() {
         <div className="card" style={{ padding: '36px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
             <ShieldCheck size={26} style={{ color: 'var(--primary)' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>
               GenuAI Technologies
             </span>
           </div>
