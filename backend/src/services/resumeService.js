@@ -242,10 +242,10 @@ async function uploadAndParseResume(candidateId, user, { fileName, mimeType, fil
     );
     if (sameOwner.rowCount > 0) {
       const existing = sameOwner.rows[0];
-      await client.query(
-        `UPDATE resumes SET is_primary = (id = $2) WHERE candidate_id = $1`,
-        [candidateId, existing.id]
-      );
+      // Two steps: clear every flag first, then set the target. A single UPDATE can set the
+      // target TRUE before the old primary is cleared, which breaks resumes_one_primary_per_candidate.
+      await client.query(`UPDATE resumes SET is_primary = FALSE WHERE candidate_id = $1`, [candidateId]);
+      await client.query(`UPDATE resumes SET is_primary = TRUE WHERE id = $1 AND candidate_id = $2`, [existing.id, candidateId]);
       const parsed = await client.query(
         `SELECT id, resume_id, candidate_id, parser_source, extracted_skills, extracted_experience,
                 extracted_education, confirmed_by_candidate, created_at
