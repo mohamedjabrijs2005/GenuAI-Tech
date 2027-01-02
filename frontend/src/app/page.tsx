@@ -403,8 +403,8 @@ export default function HomePage() {
               <Link
                 href="/vacancies"
                 style={{
-                  padding: '14px 28px', borderRadius: 11, color: '#ffffff', fontSize: 15, fontWeight: 700,
-                  textDecoration: 'none', border: '1px solid rgba(255,255,255,0.45)',
+                  padding: '14px 28px', borderRadius: 11, color: '#0f172a', fontSize: 15, fontWeight: 700,
+                  textDecoration: 'none', background: '#ffffff', border: '1px solid #d6d3d1',
                   display: 'inline-flex', alignItems: 'center', gap: 8,
                 }}
               >
