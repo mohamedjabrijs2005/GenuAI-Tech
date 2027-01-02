@@ -756,7 +756,7 @@ export default function AuthPage() {
               border: 'none',
               background: loading
                 ? '#b8860b'
-                : 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+                : '#946a0a',
               color: '#ffffff',
               fontSize: 14,
               fontWeight: 800,
@@ -766,7 +766,6 @@ export default function AuthPage() {
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              boxShadow: '0 4px 18px rgba(184, 134, 11, 0.35)',
               transition: 'all 0.2s ease',
               marginTop: 4,
               letterSpacing: '0',
@@ -917,7 +916,6 @@ export default function AuthPage() {
                   fontWeight: 800,
                   fontFamily: 'inherit',
                   cursor: 'pointer',
-                  boxShadow: '0 3px 12px rgba(184, 134, 11, 0.25)',
                 }}
               >
                 {forgotSent ? '✓ Reset Link Sent!' : 'Send Reset Link'}
@@ -958,7 +956,6 @@ export default function AuthPage() {
                 fontFamily: 'inherit',
                 cursor: 'pointer',
                 marginTop: 18,
-                boxShadow: '0 3px 12px rgba(184, 134, 11, 0.25)',
               }}
             >
               I Understand & Agree
