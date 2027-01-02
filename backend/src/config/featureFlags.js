@@ -20,7 +20,7 @@ const DEFERRED_ROUTE_PREFIXES = Object.freeze([
 
 // Routes that stay available in v1 even though their parent prefix is deferred.
 // The audit trail is part of the compliance promise, so it is kept on.
-const V1_ALLOWED_PATHS = Object.freeze(['/api/reports/audit', '/api/reports/notifications']);
+const V1_ALLOWED_PATHS = Object.freeze(['/api/reports/audit', '/api/reports/notifications', '/api/candidate-portal/alert-preferences']);
 
 function deferredRouteGuard(req, res, next) {
   if (!isV1Only()) return next();
