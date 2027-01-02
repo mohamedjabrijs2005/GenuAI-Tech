@@ -399,7 +399,7 @@ export default function AuthPage() {
                 color: '#334155',
                 fontWeight: 800,
                 letterSpacing: '0.8px',
-                textTransform: 'uppercase',
+                
                 textAlign: 'center',
                 marginTop: 4,
               }}
@@ -769,7 +769,7 @@ export default function AuthPage() {
               boxShadow: '0 4px 18px rgba(184, 134, 11, 0.35)',
               transition: 'all 0.2s ease',
               marginTop: 4,
-              letterSpacing: '0.1px',
+              letterSpacing: '0',
             }}
           >
             {loading ? (
@@ -795,7 +795,7 @@ export default function AuthPage() {
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '18px 0 14px' }}>
               <div style={{ flex: 1, height: 1, background: '#ece9e0' }} />
-              <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>or</span>
+              <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600,  letterSpacing: '0' }}>or</span>
               <div style={{ flex: 1, height: 1, background: '#ece9e0' }} />
             </div>
 
@@ -911,7 +911,7 @@ export default function AuthPage() {
                   height: 44,
                   borderRadius: 10,
                   border: 'none',
-                  background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+                  background: '#946a0a',
                   color: '#ffffff',
                   fontSize: 13.5,
                   fontWeight: 800,
@@ -951,7 +951,7 @@ export default function AuthPage() {
                 height: 44,
                 borderRadius: 10,
                 border: 'none',
-                background: 'linear-gradient(135deg, #946a0a 0%, #a87a0e 100%)',
+                background: '#946a0a',
                 color: '#ffffff',
                 fontSize: 13.5,
                 fontWeight: 800,
@@ -989,7 +989,7 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 700,
   color: '#374151',
   marginBottom: 5,
-  letterSpacing: '0.1px',
+  letterSpacing: '0',
 };
 
 const inputWrapStyle: React.CSSProperties = {
