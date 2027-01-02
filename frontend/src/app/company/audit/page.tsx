@@ -65,13 +65,17 @@ export default function AuditTrailPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     setIsLoading(true);
+    setLoadError(null);
     api.get('/reports/audit')
       .then(r => { setLogs(Array.isArray(r.data?.logs) ? r.data.logs : []); })
-      .catch(() => { setLogs([]); })
+      .catch(() => { setLogs([]); setLoadError('Could not load the audit log.'); })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [reloadKey]);
 
   const filtered = logs.filter(log => {
     const actorLabel = (log.actor_name || log.actor_email || 'System').toString();
@@ -106,7 +110,8 @@ export default function AuditTrailPage() {
         <div className="page-header-row">
           <div>
             <h1 className="page-title">Audit Trail</h1>
-            <p className="page-subtitle">Immutable log of all actions taken within your company workspace. Every change is recorded for compliance and accountability.</p>
+            <p className="page-subtitle">A record of actions taken within your company workspace, including vacancy changes and hiring decisions.</p>
+{loadError && (<div style={{ marginTop: 14, padding: 14, borderRadius: 10, background: '#fef2f2', color: '#991b1b', fontSize: 14 }}>{loadError} <button type="button" onClick={() => setReloadKey(k => k + 1)} style={{ marginLeft: 8, background: 'none', border: 'none', color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>Try again</button></div>)}
           </div>
           <div className="flex gap-2">
             <button className="btn btn-secondary btn-sm" onClick={() => setIsLoading(true)}>
@@ -120,24 +125,6 @@ export default function AuditTrailPage() {
       </div>
 
       {/* Preview Notice */}
-      <div style={{
-        background: '#f8fafc',
-        border: '1px solid #e2e8f0',
-        borderRadius: 8,
-        padding: '10px 16px',
-        marginBottom: 20,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        fontSize: 12.5,
-        color: '#92400e',
-        fontWeight: 600,
-      }}>
-        <Info size={15} style={{ flexShrink: 0, color: '#b45309' }} />
-        <span>
-          <strong>Preview:</strong> This module displays illustrative sample data when the audit API is unavailable. Real audit persistence is in development.
-        </span>
-      </div>
 
       <div className="stats-grid" style={{ marginBottom: 24 }}>
         {[
@@ -175,7 +162,7 @@ export default function AuditTrailPage() {
         </select>
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 'auto', alignSelf: 'center' }}>
           <Shield size={12} style={{ display: 'inline', marginRight: 4 }} />
-          Immutable — read only
+          Read only
         </div>
       </div>
 

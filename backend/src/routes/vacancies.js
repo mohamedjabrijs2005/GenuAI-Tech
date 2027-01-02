@@ -15,6 +15,7 @@ const { trackEvent } = require('../services/analyticsService');
 const { isRevealed, redactRow, REVEAL_DECISIONS_SQL } = require('../config/blindScreening');
 const { validateVacancyRequirements } = require('../validators/v1RequirementRules');
 const { loadSkillLibrary } = require('../services/skillLibraryService');
+const { logAudit } = require('../services/auditService');
 const router = express.Router();
 router.use(authenticate, requireCompany);
 
@@ -854,11 +855,17 @@ router.post('/:id/pause', async (req, res) => {
       return res.status(400).json({ error: 'Vacancy not found or not in PUBLISHED status' });
     }
 
-    await pool.query(
-      `INSERT INTO audit_logs (company_id, actor_user_id, actor_role, action, entity_type, entity_id, old_status, new_status, ip_address)
-       VALUES ($1, $2, $3, 'VACANCY_PAUSED', 'Vacancy', $4, 'PUBLISHED', 'PAUSED', $5)`,
-      [companyId, req.user.id, req.user.role, id, req.ip || null]
-    );
+    await logAudit(pool, {
+      companyId,
+      user: req.user,
+      actorRole: req.user.role,
+      action: 'VACANCY_PAUSED',
+      entityType: 'Vacancy',
+      entityId: id,
+      oldStatus: 'PUBLISHED',
+      newStatus: 'PAUSED',
+      ipAddress: req.ip || null,
+    });
 
     return res.json({ vacancy: result.rows[0], message: 'Vacancy paused' });
   } catch (err) {
